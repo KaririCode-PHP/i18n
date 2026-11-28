@@ -5,9 +5,79 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [4.0.1] — 2026-09-30
+## [4.0.1] — 2026-11-28
 
-### Changed — BREAKING (Spec V4.0 conformance, executed toolchain)
+First release published from this repository: no 4.0.x was ever
+installable. It was prepared in passes — the deep reviews and the review of
+2026-09-30, whose lists start at "Breaking" below, and the conformance pass
+of 2026-11-28 to KaririCode Specification V4.3.3, summarised first.
+
+### Spec V4.3.3 conformance (2026-11-28)
+
+**Breaking**
+
+- `I18nException` is an interface (it was a non-final `\RuntimeException`)
+  that declares `$errorCode`; `catch (I18nException $e)` works as before.
+  Each exception extends the kariricode/exception base of one
+  kariricode/contract family, so the SPL parent follows the family:
+  configuration and validation failures are no longer `\RuntimeException`s
+  (ADR-I18N-008).
+- Codes are `I18nCode` cases: `$e->errorCode` replaces `errorCode()`, which
+  returned the string `'I18N_9110'`, and `getCode()` returns the number
+  (it returned 0). Messages start with `[I18N_91xx]`.
+- `LoaderException::fileNotFound()` moved to the new
+  `CatalogNotFoundException` (NotFound, 9110). `InvalidLocaleException`
+  keeps the rejected tag in `$subject` and out of the message (E-047).
+- The four factories that were never called are gone; 9102, 9121, 9131 and
+  9132 join 9112 as retired codes.
+- `CacheBridge` stores catalogs as plain arrays: entries written by
+  earlier builds are misses and get replaced on the next load.
+- `ChainLoader::withDefaults()` no longer ends with an `ArrayLoader`; a
+  catalog path no loader supports fails when it is registered.
+- Requires `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2.
+
+**Fixed**
+
+- `GetTextLoader` decoded `"Line 1\nLine 2"` as `Line 1nLine 2` and lost an
+  escaped quote at the end of a literal; literals are now C-unescaped as
+  gettext writes them, two entries without a blank line between them no
+  longer collapse, and an unquoted literal is a parse error with its line.
+- `CacheBridge` read catalogs back with `unserialize()`, letting whoever
+  writes the cache backend choose the objects PHP builds (Spec V4.3.3
+  §23.4).
+- A catalog in an unsupported format (`.yaml`, a binary `.mo`) loaded as an
+  empty catalog through the default chain's `ArrayLoader`.
+- The provider's coverage analyzer saw only catalogs a translation had
+  already loaded, so a fresh audit reported every key missing;
+  `MessageResolver::catalog()` loads them.
+- `UrlDetector` accepted a locale tag followed by a newline (`$` instead of
+  `\z`), and so did `Locale::of()`.
+
+**Changed**
+
+- The quality gates run through KaririCode Devkit with the root configs:
+  `composer check` (PER-CS 3.0, PHPStan max with the strict, PHPUnit and
+  cognitive rules on `src` and `tests`, Psalm level 1, the complexity
+  budgets of §13, the three suites, mutation testing with MSI ≥ 80),
+  `composer security` and `composer sbom` (ADR-I18N-007).
+  `CldrMessageFormatter` renders through `IcuMessageRenderer`, a parser
+  object with its own cursor.
+- Type docblocks follow the comment criteria C1–C5 of §17; the ARFA claim
+  is level 1 with P1, P4 and P5 (E-009); calls with three or more
+  arguments name them (§30).
+
+**Added**
+
+- `Exception\I18nCode`, `Exception\CatalogNotFoundException`,
+  `MessageResolver::catalog()`.
+- The ecosystem conformance suite (`ArfaConformanceTest`, 26 rules, and
+  `CodeBlockRegistryTest`); tests for the detectors, the ICU parser paths,
+  the loader chain, configuration errors and reports.
+- ADR-I18N-007, ADR-I18N-008, SECURITY.md, CONTRIBUTING.md,
+  `docs/quality/QD-V433-COMPLIANCE.md` (replacing QD-V40), `tools/` and the
+  CI workflow.
+
+### Breaking (review of 2026-09-30: KaririCode Specification V4.0 conformance, executed toolchain)
 
 - `TranslationManager` → **`MessageTranslator`**; `LocaleManager` → **`LocaleContext`**
   (`final readonly`; `current` must be supported; `withLocale()` returns a new context).
@@ -50,7 +120,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
   provider, bridge, chain-formatter and exception-factory tests (326 tests in total).
 - Tooling: PHPStan 2 (level max, src + tests), Psalm 6, PHP-CS-Fixer (PER-CS 2.0),
   `phpunit.xml.dist`, `#[\Override]` on contract implementations, `LICENSE`, `.gitattributes`.
-- `docs/quality/QD-V40-COMPLIANCE.md` (measured) and `docs/README.md`.
+- `docs/quality/QD-V40-COMPLIANCE.md` (measured; replaced by QD-V433 in the conformance pass) and `docs/README.md`.
 
 ### Added (Deep Review — Pure-PHP Plural Delivery)
 
@@ -144,7 +214,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `tests/Conformance/ArfaConformanceTest.php` — 13 structural checks: readonly VOs, no HTTP in Core, strict_types, error codes in range, no backed enums, one class per file, composer.json arfa level
 - `phpstan.neon` — PHPStan level 9 configuration
 - `composer.json extra.arfa.level = 1, extra.arfa.version = "1.3"` — ARFA 1.3 conformance declaration
-- Event classes (`CatalogLoaded`, `FallbackTriggered`, `LocaleChanged`, `TranslationMissing`) promoted to `final readonly class` per Spec V4.0 Type Taxonomy
+- Event classes (`CatalogLoaded`, `FallbackTriggered`, `LocaleChanged`, `TranslationMissing`) promoted to `final readonly class` per the type taxonomy of KaririCode Specification V4.0
 - ARFA 1.3 compliance sections appended to all 4 existing ADRs and 2 existing SPECs
 - Tests: `XliffLoaderTest` (8 cases incl. XLIFF 2.0 namespace), `FallbackChainTest` (8 cases), `LocaleManagerTest` (10 cases), `TranslationKeyTest` (9 cases), `InMemoryCatalogCacheTest` (7 cases), Spanish/Turkish/French plural tests, multi-line .po continuation tests
 
@@ -156,7 +226,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 Complete rewrite. KaririCode\I18n V4.0 supersedes V3.1 ARFA 1.2.
 
-ARFA 1.3 / Spec V4.0 compliance achieved.
+ARFA 1.3 / KaririCode Specification V4.0 compliance claimed.
 
 ### Added
 

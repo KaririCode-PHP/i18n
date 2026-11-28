@@ -1,11 +1,12 @@
 # ADR-I18N-001: Locale as RFC 5646 Value Object
 
-**Status:** Accepted  
-**Date:** 2026-03-07  
-**Component:** KaririCode\I18n V4.0  
-**Deciders:** Walmir Silva
+## Status
 
----
+Accepted — V4.0.0
+
+## Date
+
+2026-03-07
 
 ## Context
 
@@ -34,7 +35,12 @@ Introduce `Locale` as a PHP 8.4 `readonly` value object that:
 - All public APIs accept `Locale` not `string` — minor ergonomic friction.
   Mitigated by `Locale::of('pt-BR')` factory that accepts both forms.
 
-## Alternatives Rejected
+## Alternatives Considered
 
 - **Raw strings:** Normalisation logic duplicated everywhere. Rejected.
 - **PHP intl `Locale` class:** Only available with ext-intl. Violates ARFA 1.3 Zero External Dependencies. Rejected.
+
+## References
+
+- RFC 5646, Tags for Identifying Languages — https://www.rfc-editor.org/rfc/rfc5646
+- KaririCode Specification V4.3.3 §5.2 (value objects). ARFA 1.3 P1.

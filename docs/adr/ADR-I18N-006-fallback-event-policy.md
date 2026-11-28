@@ -1,11 +1,12 @@
 # ADR-I18N-006: FallbackMode Event Dispatch Policy
 
-**Status:** Accepted
-**Date:** 2026-03-08
-**Component:** KaririCode\I18n V4.0  
-**Deciders:** Walmir Silva
+## Status
 
----
+Accepted — V4.0.1
+
+## Date
+
+2026-03-08
 
 ## Context
 

@@ -2,7 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Approved  
-**Date:** 2026-03-07
+**Date:** 2026-03-07  
+**Revised:** 2026-11-28 (4.0.1)
 
 ---
 
@@ -111,17 +112,24 @@ Base key maps to `msgstr[0]` for simple lookups.
 
 ext-gettext is **not** required — pure PHP parser.
 
+> **4.0.1:** string literals are C-unescaped as gettext writes them (`\n`, `\t`,
+> `\"`, `\\`, octal, hex); a line that is not a quoted string raises I18N_9111 with
+> its line number; a blank line, a comment or a second `msgid` ends an entry;
+> `msgctxt` is read but is not part of the key; untranslated entries are skipped.
+
 ---
 
 ## 7. Error Codes
 
-| Code | Condition |
-|---|---|
-| `I18N_9110` | File not found |
-| `I18N_9111` | Parse error (JSON / XML / PHP syntax) |
-| `I18N_9112` | Unsupported file extension |
-| `I18N_9113` | Invalid catalog structure (e.g. JSON root not object) |
-| `I18N_9114` | No loader found in ChainLoader |
+| Code | Exception (family) | Condition |
+|---|---|---|
+| `I18N_9110` | `CatalogNotFoundException` (NotFound) | File not found |
+| `I18N_9111` | `LoaderException` (Configuration) | Parse error (JSON, XML, PO literal) |
+| `I18N_9113` | `LoaderException` | Invalid catalog structure (e.g. JSON root not an object, PHP file not returning an array) |
+| `I18N_9114` | `LoaderException` | No loader supports the resource |
+| `I18N_9115` | `LoaderException` | A message is not text |
+
+9112 (unsupported extension) was retired in 4.0.1; ADR-I18N-008 has the full table.
 
 ---
 
@@ -133,4 +141,4 @@ ext-gettext is **not** required — pure PHP parser.
 | P4 (Protocol Agnostic) | Loaders read from filesystem or arrays, not from HTTP context |
 | Level 1 (Structural) | All loaders work on PHP-FPM — no persistent runtime required |
 
-Reference: KaririCode Specification V4.0 — ARFA 1.3
+Reference: KaririCode Specification V4.3.3 — ARFA 1.3

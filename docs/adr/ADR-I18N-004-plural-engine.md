@@ -1,10 +1,12 @@
 # ADR-I18N-004: Pure PHP CLDR Plural Engine with ext-intl Opt-In
 
-**Status:** Accepted  
-**Date:** 2026-03-07
-**Component:** KaririCode\I18n V4.0  
+## Status
 
----
+Accepted — V4.0.0 · Revised V4.0.1
+
+## Date
+
+2026-03-07 · revised 2026-09-30
 
 ## Context
 
@@ -70,7 +72,7 @@ or without ext-intl.
 - The pure-PHP formatter recognises ICU `{name}` placeholders inside branches but not the
   Laravel-style `:name` syntax (that remains `SimpleFormatter`'s responsibility).
 
-## Alternatives Rejected
+## Alternatives Considered
 
 - **Hard dependency on ext-intl:** Breaks Alpine/minimal builds. Rejected.
 - **Porting full ICU CLDR XML rules to PHP:** 400+ locale files, 50k lines. Overkill. Rejected.
@@ -85,3 +87,9 @@ or without ext-intl.
   `''`, quoted `'{'`, `offset:`, `#` scoped to its own plural branch, missing arguments rendered
   as `{name}`, numeric strings as numbers, mandatory `other`. The one deliberate difference is
   number rendering without locale symbols (`1.5`, not `1,5`); `selectordinal` requires ext-intl.
+
+## References
+
+- CLDR language plural rules — https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
+- ICU MessageFormat — https://unicode-org.github.io/icu/userguide/format_parse/messages/
+- KaririCode Specification V4.3.3 §5. ARFA 1.3 P4.

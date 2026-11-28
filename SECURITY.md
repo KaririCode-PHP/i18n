@@ -1,0 +1,95 @@
+# Security Policy — kariricode/i18n
+
+Part of the KaririCode Framework. Security baseline: OWASP ASVS 5.0, target
+level 2 (`extra.kariricode.asvs` in `composer.json`), KaririCode
+Specification V4.3.3 §20–§24 and §32.
+
+## Reporting a vulnerability
+
+E-mail **walmir.silva@kariricode.org** with a description, the affected
+version and a minimal reproduction. Do not open a public issue for
+vulnerabilities. The fix timeline is agreed per report.
+
+## Supported Versions
+
+| Version | Status |
+|---|---|
+| 4.0.1 | Release pending (see `docs/quality/QD-V433-COMPLIANCE.md`) |
+| < 4.0.1 | Not supported: never published |
+
+## Threat Model
+
+The translator runs in the application's process. Two kinds of input
+reach it. Locale signals come from requests — the URL, the query string,
+Accept-Language, a cookie — and are hostile until validated. Catalogs,
+message patterns and the configuration ship with the application and are
+trusted as code is; a cache backend sits in between.
+
+```
+request ──► detectors (URL, header, cookie) ──► Locale::of() ──► LocaleContext
+                                                                     │
+catalog files ──► loaders ──► MessageCatalogImpl ◄──► CacheBridge ◄──► PSR-16 backend
+                                     │
+key + parameters ──► MessageResolver ──► formatter ──► text (not escaped for any sink)
+```
+
+| Threat | Control in this package | Residual risk | ASVS 5.0 |
+|---|---|---|---|
+| Malformed or hostile locale tags from requests | `Locale::of()` accepts only `language[-subtag]*` (2–8 letters, then 1–8 alphanumerics), anchored with `\z`; detectors return a locale only when it is supported, else "no opinion"; a rejected tag is kept in `InvalidLocaleException::$subject` and never echoed into a message (E-047) | Any well-formed tag passes `CookieDetector` when it is built without a supported set | V2.2 Input Validation |
+| Poisoned catalog cache | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalogImpl`, which validates every message; an entry of another format, locale or domain is a miss; nothing is unserialized (Spec V4.3.3 §23.4) | Whoever writes the backend can still put wrong text into a catalog; the backend's own serialization is outside this package | V1.5 Safe Deserialization |
+| Code execution through catalog files | Only the configured paths are read; a path in a format no loader supports fails at bootstrap (I18N_9114) | `PhpLoader` includes, and so runs, the file: PHP catalogs must be files the deployment controls, never uploads | V5 File Handling, V15.3 Defensive Coding |
+| XML attacks on XLIFF catalogs | `simplexml_load_file()` without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities are not resolved; libxml errors are collected, not printed | libxml's own limits bound entity expansion | V1.5 Safe Deserialization |
+| Parameter injection into messages | `SimpleFormatter` substitutes whole tokens in one pass, so a value such as `{code}` is never expanded again; the ICU parser never evaluates code | The output is not escaped for HTML, SQL or shells: escape it where it is written | V1.2 Injection Prevention, V3 Web Frontend Security |
+| Reflected content through missing keys | `FallbackMode::ReturnKey` returns the key as text | A key built from request data comes back verbatim when it is missing: never translate user input as a key, or escape the result | V3 Web Frontend Security |
+| Misconfiguration surfacing at run time | `I18nConfiguration` rejects unknown options and malformed values at bootstrap (I18N_9160, 9161); catalog paths are checked against the loaders | Listener callables are checked with `is_callable()` only; their signatures fail when an event reaches them | V13 Configuration |
+| Information disclosure through errors | Messages carry an `[I18N_91xx]` code and name option names, paths, keys, domains and patterns through `quote()` (control characters escaped, cut at 128 characters), never configuration values or rejected tags | `getPrevious()` keeps the JSON or ICU error that caused a parse failure | V16.5 Error Handling |
+
+## ASVS 5.0
+
+Level 2 is the target. The controls above map to these requirements, each
+with a test:
+
+| Control | Test |
+|---|---|
+| Only supported, well-formed tags leave the detectors | `SignalDetectorsTest`, `DetectorChainTest::testCookieOutsideTheSupportedSetHasNoOpinion` |
+| A rejected tag stays out of the exception message | `ExceptionTest::testTheRejectedTagIsTheSubjectNotPartOfTheMessage` |
+| The cache holds plain arrays, and invalid entries are misses | `CacheBridgeTest::testTheBackendHoldsAPlainArray`, `::testAnEntryThatIsNotAValidCatalogIsAMiss` |
+| A catalog in an unsupported format fails at bootstrap | `I18nServiceProviderTest::testACatalogInAnUnsupportedFormatFailsAtBootstrap`, `ChainLoaderTest` |
+| A substituted value is never expanded again | `SimpleFormatterTest::testReplacedValuesAreNeverExpandedAgain` |
+| Malformed configuration fails at bootstrap | `I18nConfigurationTest::testMalformedOptionIsRejected`, `::testUnknownOptionIsRejected` |
+| Malformed message patterns fail with their reason | `IcuMessageRendererTest::testMalformedPatternsAreRejectedWithTheReason` |
+| No secrets committed | `tools/secret-scan.php` and its self-test |
+
+## Supply Chain
+
+- Runtime dependencies are interfaces and exception bases only:
+  `psr/event-dispatcher`, `psr/simple-cache`, `kariricode/contract` and
+  `kariricode/exception`, which builds on the contract alone. ext-intl and
+  ext-simplexml are suggestions, needed only by `IcuFormatter` and
+  `XliffLoader`.
+- `composer.lock` is committed, resolved from Packagist with a clean
+  Composer home, with no path repository.
+- `composer security` validates the manifest and the lock, audits the
+  runtime lock and the toolchain lock (`.kcode/composer.lock`) for
+  advisories, and scans the tree for secrets.
+- `composer sbom` writes a CycloneDX 1.5 document; CI keeps it as a build
+  artifact.
+- The toolchain is pinned in `devkit.php`; CI installs kcode with a verified
+  checksum, pins every action by its full commit SHA and runs the
+  dependency review on pull requests.
+- Release tags are created by the maintainer (Spec V4.3.3 §32).
+
+## Hardening checklist for applications
+
+- Keep PHP catalogs inside the deployment; use JSON, XLIFF or gettext for
+  catalogs that others edit or upload.
+- Build `CookieDetector` with the supported locales.
+- Escape translated text for the sink that receives it.
+- Never use request data as a translation key.
+- Point `CacheBridge` at a backend that untrusted parties cannot write.
+
+## References
+
+- OWASP ASVS 5.0: https://owasp.org/www-project-application-security-verification-standard/
+- RFC 5646, Tags for Identifying Languages: https://www.rfc-editor.org/rfc/rfc5646
+- OWASP XML External Entity Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html

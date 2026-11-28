@@ -2,7 +2,8 @@
 
 **Version:** 1.0
 **Status:** Approved
-**Date:** 2026-03-08
+**Date:** 2026-03-08  
+**Revised:** 2026-11-28 (4.0.1)
 
 ---
 
@@ -98,7 +99,7 @@ wants the default."
 | Principle | How |
 |---|---|
 | P4 (Protocol Agnostic) | Context bag abstraction — detectors never import HTTP classes |
-| P5 (Observability) | `LocaleChanged` event dispatched when active locale differs from default |
+| P5 (Observability) | `LocaleChanged` is an application event: the package never switches the active locale, so the code that switches it dispatches the event (ADR-I18N-006) |
 
 ## Behaviour notes (4.0.1)
 

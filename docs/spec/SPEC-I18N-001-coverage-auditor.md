@@ -2,7 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Approved  
-**Date:** 2026-03-07
+**Date:** 2026-03-07  
+**Revised:** 2026-11-28 (4.0.1)
 
 ---
 
@@ -65,7 +66,9 @@ Recommended `.github/workflows/i18n.yml` gate:
 ## 6. Domain Multi-Pass
 
 `analyzeAll()` runs analysis for all configured locales in a single pass,
-returning `list<CoverageReport>` sorted by coverage ascending (lowest first).
+returning `list<CoverageReport>` in the order of the supported locales, the
+reference locale excluded. The analyzer that `I18nServiceProvider::coverageAnalyzer()`
+builds loads every catalog it compares through `MessageResolver::catalog()`.
 
 ---
 

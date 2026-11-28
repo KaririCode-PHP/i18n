@@ -6,7 +6,12 @@
 
 Enterprise-grade internationalization for PHP 8.4+.
 
-ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 · GNU Gettext · RTL Detection · Coverage Auditor · Zero Hard Dependencies.
+ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 · GNU Gettext · RTL Detection · Coverage Auditor · Interface-only Dependencies.
+
+**ARFA 1.3:** Level 1 (structural) — P1 immutable locales, catalogs and
+translators, P4 detection over a plain context bag, P5 events, statistics
+and coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
+[§14](#14-testing-and-quality-gates).
 
 ---
 
@@ -24,7 +29,9 @@ ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 
 10. [Coverage Auditor](#10-coverage-auditor)
 11. [Ecosystem Integration](#11-ecosystem-integration)
 12. [ARFA 1.3 Compliance](#12-arfa-13-compliance)
-13. [Architecture Decisions](#13-architecture-decisions)
+13. [Error Codes](#13-error-codes)
+14. [Testing and Quality Gates](#14-testing-and-quality-gates)
+15. [Architecture Decisions](#15-architecture-decisions)
 
 ---
 
@@ -32,7 +39,7 @@ ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 
 
 - **RFC 5646 / BCP-47 Locale** — canonical value object; POSIX normalisation; RTL auto-detection for Arabic, Hebrew, Farsi, Urdu and more
 - **ICU MessageFormat** — `{count, plural, one {# item} other {# items}}`; the **plural/select** sub-grammar works with *or without* ext-intl (pure-PHP `CldrMessageFormatter`). With ext-intl, the full grammar (selectordinal/number/date/spellout) is available
-- **Pure PHP CLDR Plural Engine** — 43 CLDR 47 locale rules (incl. `pt-PT`), zero ext-intl; verified against ICU 77.1 on 11,911 (locale, number) pairs
+- **Pure PHP CLDR Plural Engine** — 43 CLDR 47 locale rules (incl. `pt-PT`), zero ext-intl; a parity suite compares them with ext-intl (0 mismatches on 11,911 (locale, number) pairs with ICU 77.1 in the review)
 - **Five loader formats** — PHP array (OPcache), JSON, XLIFF 1.2/2.0, GNU Gettext (.po), in-memory array
 - **RFC 4647 locale negotiation** — Accept-Language header parsing with progressive subtag pruning
 - **Priority-ordered detection chain** — URL → Accept-Language → Cookie → default
@@ -40,7 +47,7 @@ ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 
 - **Coverage auditor** — missing/extra/empty-value gap analysis; CI-friendly `passes($threshold)`
 - **PSR-16 cache adapter** — `CacheBridge` for Redis/APCu via kariricode/cache
 - **PSR-14 event dispatch** — `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`
-- **Minimal dependencies** — only the PSR interface packages `psr/simple-cache` and `psr/event-dispatcher`; ext-intl and a concrete event dispatcher are optional
+- **Interface-only dependencies** — `psr/simple-cache`, `psr/event-dispatcher`, `kariricode/contract` and `kariricode/exception` (the exception bases); ext-intl and a concrete event dispatcher are optional
 
 ---
 
@@ -49,6 +56,15 @@ ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 
 ```bash
 composer require kariricode/i18n
 ```
+
+| Requirement | Needed by |
+|---|---|
+| PHP >= 8.4 | everything |
+| `kariricode/contract` ^2.11, `kariricode/exception` ^2.0.2 | the exception families and `I18nCode` |
+| `psr/event-dispatcher` ^1.0 | `EventDispatcherBridge` |
+| `psr/simple-cache` ^3.0 | `CacheBridge` |
+| ext-intl (optional) | `IcuFormatter`: selectordinal, number, date and spellout |
+| ext-simplexml (bundled) | `XliffLoader` |
 
 For full ICU MessageFormat support:
 
@@ -63,6 +79,7 @@ extension=intl
 
 ```php
 use KaririCode\I18n\Provider\I18nServiceProvider;
+use KaririCode\I18n\ValueObject\Locale;
 
 $provider = I18nServiceProvider::create([
     'default_locale'    => 'en',
@@ -172,9 +189,15 @@ msgstr[1] "%d itens"
 
 ```php
 use KaririCode\I18n\Loader\ChainLoader;
+use KaririCode\I18n\Loader\PhpLoader;
 
-$loader = ChainLoader::withDefaults();
-$loader->add(new MyDatabaseLoader($pdo)); // prepend custom loader
+$loader = (new ChainLoader())
+    ->add(new MyDatabaseLoader($pdo))    // probed first
+    ->add(new PhpLoader());
+
+// withDefaults() registers the XLIFF, JSON, PHP and gettext loaders; a path
+// none of them supports fails with LoaderException (I18N_9114) — at
+// bootstrap, when it is registered with MessageResolver::addPath().
 ```
 
 ---
@@ -239,7 +262,7 @@ $supported  = [Locale::of('en'), Locale::of('pt-BR'), Locale::of('fr')];
 $chain = (new DetectorChain())
     ->add(new UrlDetector(['en', 'pt-BR', 'fr']))          // priority 10
     ->add(new HeaderDetector($negotiator, $supported))     // priority 30
-    ->add(new CookieDetector('locale'))                    // priority 40
+    ->add(new CookieDetector('locale', $supported))        // priority 40
     ->add(new DefaultDetector(Locale::of('en')));          // priority 90
 
 // PSR-7 / Minimal API context bag
@@ -275,12 +298,8 @@ $fallback->addCustomChain('nb', [Locale::of('no'), Locale::of('da'), Locale::of(
 ## 10. Coverage Auditor
 
 ```php
-use KaririCode\I18n\Core\CoverageAnalyzerImpl;
-
-$analyzer = new CoverageAnalyzerImpl(
-    supportedLocales: [Locale::of('pt-BR'), Locale::of('es'), Locale::of('fr')],
-    catalogLoader: fn (Locale $l, string $d) => $resolver->getCatalog($l, $d),
-);
+// The provider's analyzer loads the catalogs it compares
+$analyzer = $provider->coverageAnalyzer();
 
 $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
 
@@ -307,8 +326,11 @@ $reports = $analyzer->analyzeAll(Locale::of('en'), 'messages');
 ```php
 use KaririCode\I18n\Integration\CacheBridge;
 
-$bridge = new CacheBridge($psrCache, ttl: 3600);
-// Pass $bridge as CatalogCache to MessageResolver
+$cache = new CacheBridge($psrCache, defaultTtl: 3600);
+$provider = I18nServiceProvider::create($config, $cache);
+
+// Catalogs are stored as plain arrays and validated again on read; nothing
+// is unserialized. Entries that do not match are misses (ADR-I18N-003).
 ```
 
 ### PSR-14 Event Dispatcher (kariricode/event-dispatcher)
@@ -316,9 +338,8 @@ $bridge = new CacheBridge($psrCache, ttl: 3600);
 ```php
 use KaririCode\I18n\Integration\EventDispatcherBridge;
 
-$bridge    = new EventDispatcherBridge($psr14Dispatcher);
-$listeners = $bridge->listeners();
-// Pass $listeners to MessageResolver constructor
+$bridge = new EventDispatcherBridge($psr14Dispatcher);
+$provider = I18nServiceProvider::create([...$config, 'event_listeners' => $bridge->listeners()]);
 ```
 
 ### KaririCode\Configurator
@@ -335,24 +356,75 @@ $translator = ConfiguratorBridge::build($config->get('i18n'));
 
 | Principle | Implementation |
 |---|---|
-| **P1 Immutable State** | `Locale`, `MessageCatalogImpl`, `CoverageReport` are `readonly`; `withLocale()`/`withDomain()` return new instances |
-| **P2 Reactive Flow** | `MessageResolver` pipeline: cache → load → resolve → fallback → event |
-| **P3 Adaptive Context** | `DetectorChain`: URL → header → cookie → default; `FallbackChain` custom overrides |
-| **P4 Protocol Agnostic** | Context bag `array<string, mixed>` works for HTTP, CLI, queue; no PSR-7 hard dep |
-| **P5 Continuous Observability** | `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded` events; `CoverageReport`; `CatalogStats` |
+| **P1 Immutable State** | `Locale`, `MessageCatalogImpl`, `LocaleContext`, events and reports are `readonly`; `withLocale()`/`withDomain()` return new instances |
+| **P4 Protocol Agnostic** | Detectors read a context bag `array<string, mixed>` (plain or PSR-7 header maps); no HTTP type reaches the core |
+| **P5 Continuous Observability** | `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`; `CatalogStats`; `CoverageReport`; coded exceptions |
+| P2, P3 | Not claimed: a level 1 (structural) component; the Specification reserves them for level 2 runtimes (E-009) |
 
 ---
 
-## 13. Architecture Decisions
+## 13. Error Codes
 
-Full index: [docs/README.md](docs/README.md) · Conformance report: [QD-V40](docs/quality/QD-V40-COMPLIANCE.md)
+Every exception implements `I18nException`, whose `$errorCode` is an
+`I18nCode` case (`getCode()` is its integer); messages start with
+`[I18N_91xx]`, and each class extends the kariricode/exception base of one
+kariricode/contract family (ADR-I18N-008). Block 9100–9199, prefix I18N.
+
+| Code | Exception | Family | Meaning |
+|---|---|---|---|
+| 9100 | `InvalidLocaleException` | Validation | Malformed BCP-47 tag (the tag is in `$subject`, not the message) |
+| 9101 | `InvalidLocaleException` | Validation | Locale not supported |
+| 9110 | `CatalogNotFoundException` | NotFound | Catalog file not found |
+| 9111 | `LoaderException` | Configuration | Catalog does not parse |
+| 9113 | `LoaderException` | Configuration | Catalog is not a message map |
+| 9114 | `LoaderException` | Configuration | No loader supports the resource |
+| 9115 | `LoaderException` | Configuration | A message is not text |
+| 9120 | `FormatterException` | Configuration | ICU pattern does not parse |
+| 9122 | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
+| 9123 | `FormatterException` | Configuration | No formatter supports the template |
+| 9130 | `TranslationNotFoundException` | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
+| 9133–9135 | `InvalidTranslationKeyException` | Validation | Key empty, too long or too deep |
+| 9160 | `ConfigurationException` | Configuration | Malformed option |
+| 9161 | `ConfigurationException` | Configuration | Unknown option |
+
+Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
+
+---
+
+## 14. Testing and Quality Gates
+
+The toolchain comes from `devkit.php` through
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-I18N-007):
+
+```bash
+composer install     # the runtime, from composer.lock
+kcode init           # the pinned toolchain, into .kcode/
+composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
+composer security    # validate, audit of both locks, secret scan
+```
+
+Results are in [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md);
+CI runs the same gates on PHP 8.4, and the suites on PHP 8.5 with the
+lowest dependencies, both with ext-intl so the ICU parity suites run.
+Security: [SECURITY.md](SECURITY.md). Contributing:
+[CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## 15. Architecture Decisions
+
+Full index: [docs/README.md](docs/README.md)
 
 | ADR | Decision |
 |---|---|
 | [ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md) | RFC 5646 Locale value object |
 | [ADR-I18N-002](docs/adr/ADR-I18N-002-flat-catalog.md) | Immutable flat-indexed catalog (O(1) lookup) |
-| [ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md) | Two-level cache (L1 in-process + L2 PSR-16) |
+| [ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md) | Two-level cache (L1 in-process + L2 PSR-16), plain arrays in the backend |
 | [ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md) | Pure PHP CLDR engine with ext-intl opt-in |
+| [ADR-I18N-005](docs/adr/ADR-I18N-005-arfa-conformance.md) | ARFA 1.3 level 1 and the error-code block |
+| [ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md) | When missing keys raise events |
+| [ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
+| [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
 
 ---
 

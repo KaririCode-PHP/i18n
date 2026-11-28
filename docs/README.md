@@ -6,11 +6,11 @@
 MessageTranslator (Translator)
 ├── LocaleContext          immutable: default · current · supported
 ├── MessageResolver        catalog registry → fallback chain → FallbackMode
-│   ├── ChainLoader        Xliff · Json · Php · GetText · Array
+│   ├── ChainLoader        Xliff · Json · Php · GetText (ArrayLoader on request)
 │   ├── CatalogCache       InMemory · Null · CacheBridge (PSR-16)
 │   └── events             TranslationMissing · FallbackTriggered · CatalogLoaded
 └── ChainFormatter         IcuFormatter (ext-intl)
-                           | CldrMessageFormatter → CldrPluralEngine
+                           | CldrMessageFormatter → IcuMessageRenderer → CldrPluralEngine
                            + SimpleFormatter
 DetectorChain              Url(10) → Header(30) → Cookie(40) → Default(90)
 I18nServiceProvider        wires the graph from I18nConfiguration
@@ -28,8 +28,8 @@ src/
 ├── Detector/      ( 5)
 ├── Enum/          ( 3)
 ├── Event/         ( 4)
-├── Exception/     ( 7)
-├── Formatter/     ( 4)
+├── Exception/     ( 9)
+├── Formatter/     ( 5)
 ├── Integration/   ( 3)
 ├── Loader/        ( 6)
 ├── Plural/        ( 1)
@@ -55,12 +55,15 @@ src/
 | [ADR-I18N-004](adr/ADR-I18N-004-plural-engine.md) | Pure PHP CLDR Plural Engine with ext-intl Opt-In |
 | [ADR-I18N-005](adr/ADR-I18N-005-arfa-conformance.md) | ARFA 1.3 Conformance Level and Error Code Allocation |
 | [ADR-I18N-006](adr/ADR-I18N-006-fallback-event-policy.md) | FallbackMode Event Dispatch Policy |
+| [ADR-I18N-007](adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality Gates through KaririCode Devkit, with the Root Configs |
+| [ADR-I18N-008](adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception Bases, Codes in I18nCode |
 
 ## Quality
 
 | Document | Description |
 |---|---|
-| [QD-V40](quality/QD-V40-COMPLIANCE.md) | Measured Spec V4.0 / ARFA 1.3 conformance report |
+| [QD-V433](quality/QD-V433-COMPLIANCE.md) | Measured KaririCode Spec V4.3.3 / ARFA 1.3 conformance record |
+| [Security](../SECURITY.md) | Threat model, ASVS 5.0 controls, supply chain |
 | [Competitive analysis](COMPETITIVE-ANALYSIS.md) | Symfony Translation, Laravel, ICU/CLDR, gettext |
 
 ## References

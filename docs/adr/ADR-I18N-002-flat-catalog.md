@@ -1,10 +1,12 @@
 # ADR-I18N-002: Immutable Flat-Indexed Message Catalog
 
-**Status:** Accepted  
-**Date:** 2026-03-07
-**Component:** KaririCode\I18n V4.0  
+## Status
 
----
+Accepted — V4.0.0 · Revised V4.0.1
+
+## Date
+
+2026-03-07 · revised 2026-11-28
 
 ## Context
 
@@ -31,13 +33,18 @@ PHP clone + array merge is O(n) but only called at boot/warm-up, not per request
 **Positive:**
 - O(1) `trans()` call — zero traversal cost.
 - Thread-safe — immutable after construction (safe under Swoole coroutines).
-- Serialisable — catalog can be stored in opcode cache as-is.
+- Storable as it is: CacheBridge keeps the flat map as a plain array (ADR-I18N-003).
 
 **Negative:**
 - Memory: one extra string allocation per nested key separator level.
   Acceptable — typical catalog has ~200 keys × ~20 chars overhead = ~4 KB per catalog.
 
-## Alternatives Rejected
+## Alternatives Considered
 
 - **Lazy traversal on get():** O(depth) per call. Rejected.
 - **Mutable catalog with set():** Breaks thread safety. Rejected.
+
+## References
+
+- Unicode TR35 (LDML) — https://unicode.org/reports/tr35/
+- KaririCode Specification V4.3.3 §5.2. ARFA 1.3 P1.

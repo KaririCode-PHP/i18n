@@ -52,6 +52,37 @@ final class MessageResolverTest extends TestCase
         self::assertSame([], $this->events);
     }
 
+    public function testFindCatalogNeverLoadsButReadsTheCache(): void
+    {
+        $en = Locale::of('en');
+        $loader = new ArrayLoader();
+        $loader->addMessages($en, 'messages', ['a' => 'A']);
+        $cache = new InMemoryCatalogCache();
+        $resolver = $this->resolver($loader, $cache);
+        $resolver->addPath('en', 'messages', 'memory://en');
+
+        $beforeCaching = $resolver->findCatalog($en, 'messages');
+        self::assertNull($beforeCaching, 'a registered path is not loaded by findCatalog()');
+
+        $cache->set(new MessageCatalogImpl($en, 'messages', ['a' => 'cached']));
+
+        self::assertSame('cached', $resolver->findCatalog($en, 'messages')?->get('a'));
+        self::assertSame('cached', $resolver->resolve('a', $en, 'messages'), 'the cache hit is kept for later lookups');
+        self::assertSame([], $this->events, 'no catalog was read through the loader');
+    }
+
+    public function testACacheHitIsServedWithoutTheLoader(): void
+    {
+        $en = Locale::of('en');
+        $cache = new InMemoryCatalogCache();
+        $cache->set(new MessageCatalogImpl($en, 'messages', ['a' => 'cached']));
+        $resolver = $this->resolver(new ArrayLoader(), $cache);
+        $resolver->addPath('en', 'messages', 'memory://en');
+
+        self::assertSame('cached', $resolver->resolve('a', $en, 'messages'));
+        self::assertSame([], $this->events);
+    }
+
     /**
      * A catalog path no loader supports fails when it is registered, at
      * bootstrap, not when the catalog is first needed.

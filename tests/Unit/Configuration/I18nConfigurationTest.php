@@ -84,6 +84,16 @@ final class I18nConfigurationTest extends TestCase
         yield 'paths not nested' => [['translation_paths' => ['en' => '/lang/en.php']]];
         yield 'listener not callable' => [['event_listeners' => ['not a callable']]];
         yield 'fallbacks not a list' => [['custom_fallbacks' => ['pt-BR' => 'pt']]];
+        yield 'supported tag not a string' => [['supported_locales' => ['en', 7]]];
+        yield 'paths not a map' => [['translation_paths' => '/lang']];
+        yield 'path not a string' => [['translation_paths' => ['en' => ['messages' => 7]]]];
+        yield 'empty path' => [['translation_paths' => ['en' => ['messages' => '']]]];
+        yield 'numeric domain' => [['translation_paths' => ['en' => [0 => '/lang/en.php']]]];
+        yield 'fallbacks not a map' => [['custom_fallbacks' => 'pt']];
+        yield 'fallback tag not a string' => [['custom_fallbacks' => ['pt-BR' => [7]]]];
+        yield 'fallback chain not a list' => [['custom_fallbacks' => ['pt-BR' => ['first' => 'pt']]]];
+        yield 'listeners not a list' => [['event_listeners' => ['a' => 'strlen']]];
+        yield 'listeners not an array' => [['event_listeners' => 'strlen']];
     }
 
     public function testMalformedLocaleTagIsRejected(): void

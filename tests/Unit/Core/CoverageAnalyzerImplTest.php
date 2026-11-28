@@ -113,4 +113,25 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertSame(50.0, $report->coveragePercent());
         self::assertFalse($report->passes(80.0));
     }
+
+    public function testAnalyzeAllReportsEverySupportedLocaleButTheReference(): void
+    {
+        $es = Locale::of('es');
+        $catalogs = [
+            'en' => new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']),
+            'pt-BR' => new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']),
+            'es' => new MessageCatalogImpl($es, 'messages', ['a' => 'A', 'b' => 'B']),
+        ];
+
+        $analyzer = new CoverageAnalyzerImpl(
+            [$this->en, $this->ptBr, $es],
+            static fn(Locale $locale, string $domain): ?MessageCatalogImpl => $catalogs[$locale->tag] ?? null,
+        );
+
+        $reports = $analyzer->analyzeAll($this->en, 'messages');
+
+        self::assertSame(['pt-BR', 'es'], array_map(static fn($report): string => $report->locale->tag, $reports));
+        self::assertSame([['b'], []], array_map(static fn($report): array => $report->missingKeys, $reports));
+        self::assertSame([0, 1], array_keys($reports));
+    }
 }

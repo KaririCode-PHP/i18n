@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Core;
+
+use KaririCode\I18n\Contract\CatalogCache;
+use KaririCode\I18n\Contract\FallbackStrategy;
+use KaririCode\I18n\Contract\Loader;
+use KaririCode\I18n\Contract\MessageCatalog;
+use KaririCode\I18n\Enum\FallbackMode;
+use KaririCode\I18n\Event\CatalogLoaded;
+use KaririCode\I18n\Event\FallbackTriggered;
+use KaririCode\I18n\Event\TranslationMissing;
+use KaririCode\I18n\Exception\TranslationNotFoundException;
+use KaririCode\I18n\ValueObject\Locale;
+
+// ── Core: MessageResolver ────────────────────────────────────────────
+// ARFA 1.3 P2 — Reactive pipeline:
+//   1. Check cache → 2. Load catalog → 3. Resolve key → 4. Fallback chain
+//   → 5. FallbackMode action → 6. Event dispatch
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolves a translation key to a raw message template string.
+ *
+ * Sits between Translator and Formatter: handles catalog loading,
+ * cache lookups, fallback chain traversal, and missing-key policies.
+ * Does NOT format parameters — that is the Formatter's responsibility.
+ */
+final class MessageResolver
+{
+    /** @var array<string, MessageCatalog> In-process catalog registry (locale:domain → catalog) */
+    private array $loaded = [];
+
+    /** @var array<string, array<string, string>> Two-level translation paths: locale → domain → path */
+    private array $translationPaths = [];
+
+    /**
+     * @param list<callable(object): void> $eventListeners Optional PSR-14-style listeners
+     */
+    public function __construct(
+        private readonly Loader $loader,
+        private readonly CatalogCache $cache,
+        private readonly FallbackStrategy $fallbackStrategy,
+        private readonly FallbackMode $fallbackMode = FallbackMode::ReturnKeyAndDispatchEvent,
+        private readonly array $eventListeners = [],
+    ) {}
+
+    // ── Public API ───────────────────────────────────────────────────────
+
+    /**
+     * Check whether $key exists in the primary catalog only.
+     *
+     * Unlike resolve(), peek() never traverses the fallback chain,
+     * never dispatches TranslationMissing, and never applies FallbackMode.
+     * Used exclusively by Translator::has() to avoid observer side-effects.
+     */
+    public function peek(string $key, Locale $locale, string $domain): bool
+    {
+        $catalog = $this->getCatalog($locale, $domain);
+
+        return $catalog !== null && $catalog->has($key);
+    }
+
+    /**
+     * Resolve $key in $locale/$domain to its raw template string.
+     *
+     * On a miss the key itself (or an empty string) comes back, depending
+     * on $fallbackMode — never throws unless FallbackMode::ThrowException.
+     */
+    public function resolve(string $key, Locale $locale, string $domain): string
+    {
+        // 1. Primary catalog lookup
+        $catalog = $this->getCatalog($locale, $domain);
+        $message = $catalog?->get($key);
+
+        if ($message !== null) {
+            return $message;
+        }
+
+        // 2. Fallback chain traversal
+        foreach ($this->fallbackStrategy->fallbacksFor($locale) as $fallbackLocale) {
+            $fallbackCatalog = $this->getCatalog($fallbackLocale, $domain);
+            $fallbackMessage = $fallbackCatalog?->get($key);
+
+            if ($fallbackMessage !== null) {
+                $this->dispatch(new FallbackTriggered($key, $locale, $fallbackLocale, $domain));
+
+                return $fallbackMessage;
+            }
+        }
+
+        // 3. Missing key — apply FallbackMode policy
+        return $this->applyFallbackMode($key, $locale, $domain);
+    }
+
+    /**
+     * Register a translation path for lazy loading.
+     *
+     * Path pattern: /translations/{locale}/messages.php
+     * The resolver loads the catalog on first access (P3 lazy context).
+     */
+    public function addPath(string $locale, string $domain, string $path): void
+    {
+        $this->translationPaths[$locale][$domain] = $path;
+    }
+
+    /**
+     * Find a loaded catalog without triggering disk load or events.
+     *
+     * Returns null if the catalog has not been loaded yet.
+     * Used by CoverageAnalyzerImpl to inspect the in-process registry.
+     */
+    public function findCatalog(Locale $locale, string $domain): ?MessageCatalog
+    {
+        $key = $this->cacheKey($locale, $domain);
+
+        if (isset($this->loaded[$key])) {
+            return $this->loaded[$key];
+        }
+
+        // Try persistent cache — populates L1 on hit
+        $cached = $this->cache->get($locale, $domain);
+        if ($cached !== null) {
+            $this->loaded[$key] = $cached;
+
+            return $cached;
+        }
+
+        return null;
+    }
+
+    /**
+     * Pre-load a catalog directly (bypasses loader — used in tests and warm-up).
+     */
+    public function addCatalog(MessageCatalog $catalog): void
+    {
+        $cacheKey = $this->cacheKey($catalog->locale(), $catalog->domain());
+        $this->loaded[$cacheKey] = $catalog;
+    }
+
+    // ── Internal ─────────────────────────────────────────────────────────
+
+    private function getCatalog(Locale $locale, string $domain): ?MessageCatalog
+    {
+        $key = $this->cacheKey($locale, $domain);
+
+        if (isset($this->loaded[$key])) {
+            return $this->loaded[$key];
+        }
+
+        // Try persistent cache first
+        $cached = $this->cache->get($locale, $domain);
+        if ($cached !== null) {
+            $this->loaded[$key] = $cached;
+
+            return $cached;
+        }
+
+        // Try registered paths
+        $path = $this->translationPaths[$locale->tag][$domain]
+            ?? $this->translationPaths[$locale->language][$domain]
+            ?? null;
+
+        if ($path === null || !$this->loader->supports($path)) {
+            return null;
+        }
+
+        $catalog = $this->loader->load($path, $locale, $domain);
+
+        $this->loaded[$key] = $catalog;
+        $this->cache->set($catalog);
+        $this->dispatch(new CatalogLoaded($locale, $domain, $catalog->stats()));
+
+        return $catalog;
+    }
+
+    private function applyFallbackMode(string $key, Locale $locale, string $domain): string
+    {
+        // Dispatch TranslationMissing only for modes that explicitly opt-in to observability
+        $shouldDispatch = match ($this->fallbackMode) {
+            FallbackMode::ReturnKeyAndDispatchEvent,
+            FallbackMode::ThrowException => true,
+            default => false,
+        };
+
+        if ($shouldDispatch) {
+            $this->dispatch(new TranslationMissing($key, $locale, $domain));
+        }
+
+        return match ($this->fallbackMode) {
+            FallbackMode::ReturnKey,
+            FallbackMode::ReturnKeyAndDispatchEvent,
+            FallbackMode::UseFallbackLocale => $key,   // fallback chain already exhausted above
+            FallbackMode::ReturnEmpty       => '',
+            FallbackMode::ThrowException    => throw TranslationNotFoundException::keyMissing($key, $locale, $domain),
+        };
+    }
+
+    private function cacheKey(Locale $locale, string $domain): string
+    {
+        return $locale->tag . ':' . $domain;
+    }
+
+    private function dispatch(object $event): void
+    {
+        foreach ($this->eventListeners as $listener) {
+            $listener($event);
+        }
+    }
+}

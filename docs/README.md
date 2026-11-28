@@ -1,0 +1,72 @@
+# KaririCode\I18n — Documentation Index
+
+## Architecture
+
+```
+MessageTranslator (Translator)
+├── LocaleContext          immutable: default · current · supported
+├── MessageResolver        catalog registry → fallback chain → FallbackMode
+│   ├── ChainLoader        Xliff · Json · Php · GetText · Array
+│   ├── CatalogCache       InMemory · Null · CacheBridge (PSR-16)
+│   └── events             TranslationMissing · FallbackTriggered · CatalogLoaded
+└── ChainFormatter         IcuFormatter (ext-intl)
+                           | CldrMessageFormatter → CldrPluralEngine
+                           + SimpleFormatter
+DetectorChain              Url(10) → Header(30) → Cookie(40) → Default(90)
+I18nServiceProvider        wires the graph from I18nConfiguration
+```
+
+## Source layout
+
+```
+src/
+├── Attribute/     ( 2)
+├── Cache/         ( 2)
+├── Configuration/ ( 1)
+├── Contract/      (10)
+├── Core/          ( 7)
+├── Detector/      ( 5)
+├── Enum/          ( 3)
+├── Event/         ( 4)
+├── Exception/     ( 7)
+├── Formatter/     ( 4)
+├── Integration/   ( 3)
+├── Loader/        ( 6)
+├── Plural/        ( 1)
+├── Provider/      ( 1)
+├── ValueObject/   ( 5)
+```
+
+## Specifications
+
+| Document | Subject |
+|---|---|
+| [SPEC-I18N-001](spec/SPEC-I18N-001-coverage-auditor.md) | Translation Coverage Auditor |
+| [SPEC-I18N-002](spec/SPEC-I18N-002-loader-formats.md) | Translation File Loader Formats |
+| [SPEC-I18N-003](spec/SPEC-I18N-003-detection-chain.md) | Locale Detection Chain |
+
+## Architecture Decision Records
+
+| ADR | Decision |
+|---|---|
+| [ADR-I18N-001](adr/ADR-I18N-001-locale-value-object.md) | Locale as RFC 5646 Value Object |
+| [ADR-I18N-002](adr/ADR-I18N-002-flat-catalog.md) | Immutable Flat-Indexed Message Catalog |
+| [ADR-I18N-003](adr/ADR-I18N-003-cache-strategy.md) | Two-Level Catalog Cache Strategy |
+| [ADR-I18N-004](adr/ADR-I18N-004-plural-engine.md) | Pure PHP CLDR Plural Engine with ext-intl Opt-In |
+| [ADR-I18N-005](adr/ADR-I18N-005-arfa-conformance.md) | ARFA 1.3 Conformance Level and Error Code Allocation |
+| [ADR-I18N-006](adr/ADR-I18N-006-fallback-event-policy.md) | FallbackMode Event Dispatch Policy |
+
+## Quality
+
+| Document | Description |
+|---|---|
+| [QD-V40](quality/QD-V40-COMPLIANCE.md) | Measured Spec V4.0 / ARFA 1.3 conformance report |
+| [Competitive analysis](COMPETITIVE-ANALYSIS.md) | Symfony Translation, Laravel, ICU/CLDR, gettext |
+
+## References
+
+- Unicode CLDR 47 plural rules — https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
+- Unicode TR35 plural operands — https://unicode.org/reports/tr35/tr35-numbers.html#Operands
+- ICU MessageFormat — https://unicode-org.github.io/icu/userguide/format_parse/messages/
+- RFC 5646 (language tags) and RFC 4647 (matching)
+- OASIS XLIFF 1.2 and 2.0

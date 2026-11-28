@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Tests\Unit\Configuration;
+
+use KaririCode\I18n\Configuration\I18nConfiguration;
+use KaririCode\I18n\Enum\FallbackMode;
+use KaririCode\I18n\Exception\ConfigurationException;
+use KaririCode\I18n\Exception\InvalidLocaleException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class I18nConfigurationTest extends TestCase
+{
+    public function testDefaults(): void
+    {
+        $configuration = I18nConfiguration::fromConfig([]);
+
+        self::assertSame('en', $configuration->defaultLocale->tag);
+        self::assertCount(1, $configuration->supportedLocales);
+        self::assertSame('messages', $configuration->defaultDomain);
+        self::assertSame(FallbackMode::ReturnKeyAndDispatchEvent, $configuration->fallbackMode);
+        self::assertSame('locale', $configuration->cookieName);
+        self::assertSame('lang', $configuration->queryParam);
+    }
+
+    public function testLocaleKeysAreCanonicalised(): void
+    {
+        $configuration = I18nConfiguration::fromConfig([
+            'supported_locales' => ['en', 'pt_BR'],
+            'translation_paths' => ['pt_BR' => ['messages' => '/lang/pt-BR.php']],
+            'custom_fallbacks' => ['zh_hant_tw' => ['zh-Hant', 'zh']],
+        ]);
+
+        self::assertSame(['pt-BR' => ['messages' => '/lang/pt-BR.php']], $configuration->translationPaths);
+        self::assertSame(['zh-Hant-TW'], array_keys($configuration->customFallbacks));
+        self::assertSame('pt-BR', $configuration->supportedLocales[1]->tag);
+    }
+
+    public function testFallbackModeAcceptsTheCaseName(): void
+    {
+        self::assertSame(
+            FallbackMode::ThrowException,
+            I18nConfiguration::fromConfig(['fallback_mode' => 'ThrowException'])->fallbackMode,
+        );
+    }
+
+    public function testUnknownOptionIsRejected(): void
+    {
+        try {
+            I18nConfiguration::fromConfig(['suported_locales' => ['en']]);
+            self::fail('Expected ConfigurationException');
+        } catch (ConfigurationException $e) {
+            self::assertSame('I18N_9161', $e->errorCode());
+            self::assertStringContainsString('suported_locales', $e->getMessage());
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('malformedOptions')]
+    public function testMalformedOptionIsRejected(array $config): void
+    {
+        try {
+            I18nConfiguration::fromConfig($config);
+            self::fail('Expected ConfigurationException');
+        } catch (ConfigurationException $e) {
+            self::assertSame('I18N_9160', $e->errorCode());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function malformedOptions(): iterable
+    {
+        yield 'supported as string' => [['supported_locales' => 'en']];
+        yield 'empty supported' => [['supported_locales' => []]];
+        yield 'empty domain' => [['default_domain' => '']];
+        yield 'unknown fallback mode' => [['fallback_mode' => 'Nope']];
+        yield 'paths not nested' => [['translation_paths' => ['en' => '/lang/en.php']]];
+        yield 'listener not callable' => [['event_listeners' => ['not a callable']]];
+        yield 'fallbacks not a list' => [['custom_fallbacks' => ['pt-BR' => 'pt']]];
+    }
+
+    public function testMalformedLocaleTagIsRejected(): void
+    {
+        $this->expectException(InvalidLocaleException::class);
+        I18nConfiguration::fromConfig(['default_locale' => 'not a locale']);
+    }
+}

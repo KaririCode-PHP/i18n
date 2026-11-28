@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Detector;
+
+use KaririCode\I18n\Contract\LocaleDetector;
+use KaririCode\I18n\Contract\LocaleNegotiator;
+use KaririCode\I18n\ValueObject\Locale;
+
+// ── Detector: HeaderDetector ─────────────────────────────────────────
+
+/**
+ * Detects locale from the HTTP Accept-Language header.
+ *
+ * Uses LocaleNegotiator (RFC 4647) to match the client's preference
+ * list against the application's supported locales.
+ *
+ * Context key: "accept_language" (string) or "headers.accept-language" (string).
+ */
+final class HeaderDetector implements LocaleDetector
+{
+    /**
+     * @param list<Locale> $supportedLocales Application's supported locale set
+     */
+    public function __construct(
+        private readonly LocaleNegotiator $negotiator,
+        private readonly array $supportedLocales,
+    ) {}
+
+    #[\Override]
+    public function detect(array $context): ?Locale
+    {
+        $header = $context['accept_language'] ?? $this->headerValue($context['headers'] ?? null);
+
+        if (!is_string($header) || trim($header) === '') {
+            return null;
+        }
+
+        $preferred = $this->negotiator->parseHeader($header);
+        if ($preferred === []) {
+            return null;
+        }
+
+        // negotiator returns the default when no match — treat that as no opinion here
+        $negotiated = $this->negotiator->negotiate($preferred, $this->supportedLocales);
+
+        // A genuine match shares its language with one of the client's preferences:
+        // subtag pruning preserves language (pt-BR → pt), so compare by language
+        // subtag, not exact tag. A pure default fallback has a language the client
+        // never requested, which we treat as "no opinion" so the chain continues.
+        $preferredLanguages = array_map(static fn(Locale $l): string => $l->language, $preferred);
+
+        return in_array($negotiated->language, $preferredLanguages, strict: true) ? $negotiated : null;
+    }
+
+    #[\Override]
+    public function priority(): int
+    {
+        return 30;
+    }
+
+    /**
+     * Accept-Language from a header map, matched case-insensitively.
+     *
+     * Accepts plain maps (name => string) and PSR-7 maps (name => list of
+     * lines); multiple lines are joined with ',' as RFC 9110 §5.3 allows.
+     */
+    private function headerValue(mixed $headers): ?string
+    {
+        if (!is_array($headers)) {
+            return null;
+        }
+
+        foreach ($headers as $name => $value) {
+            if (!is_string($name) || strcasecmp($name, 'accept-language') !== 0) {
+                continue;
+            }
+
+            if (is_string($value)) {
+                return $value;
+            }
+
+            if (is_array($value)) {
+                $lines = array_filter($value, is_string(...));
+
+                return $lines === [] ? null : implode(',', $lines);
+            }
+        }
+
+        return null;
+    }
+}

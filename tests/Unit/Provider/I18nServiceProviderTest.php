@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Tests\Unit\Provider;
+
+use KaririCode\I18n\Exception\TranslationNotFoundException;
+use KaririCode\I18n\Provider\I18nServiceProvider;
+use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\TestCase;
+
+final class I18nServiceProviderTest extends TestCase
+{
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        $this->dir = sys_get_temp_dir() . '/kariricode_i18n_provider_' . uniqid();
+        mkdir($this->dir);
+        file_put_contents($this->dir . '/en.php', "<?php return ['welcome' => 'Welcome, {name}!', 'bye' => 'Bye'];");
+        file_put_contents($this->dir . '/pt.php', "<?php return ['welcome' => 'Bem-vinda, {name}!'];");
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(unlink(...), array_filter((array) glob($this->dir . '/*'), is_string(...)));
+        rmdir($this->dir);
+    }
+
+    public function testTranslatesFromPosixStylePathKeys(): void
+    {
+        // Regression: "pt_BR" path keys were never found (lookup uses "pt-BR").
+        $translator = $this->provider()->translator()->withLocale(Locale::of('pt-BR'));
+
+        self::assertSame('Bem-vinda, Ana!', $translator->trans('welcome', ['name' => 'Ana']));
+        self::assertSame('Bye', $translator->trans('bye'), 'falls back to the default locale');
+    }
+
+    public function testFallbackModeFromConfiguration(): void
+    {
+        $this->expectException(TranslationNotFoundException::class);
+        $this->provider(['fallback_mode' => 'ThrowException'])->translator()->trans('missing');
+    }
+
+    public function testCookieOutsideTheSupportedSetIsIgnored(): void
+    {
+        $chain = $this->provider()->detectorChain();
+
+        self::assertSame('en', $chain->detect(['cookies' => ['locale' => 'xx']])?->tag);
+        self::assertSame('pt-BR', $chain->detect(['cookies' => ['locale' => 'pt-BR']])?->tag);
+    }
+
+    public function testCoverageAnalyzerSeesLoadedCatalogs(): void
+    {
+        $provider = $this->provider();
+        $provider->translator()->trans('welcome');
+        $provider->translator()->withLocale(Locale::of('pt-BR'))->trans('welcome');
+
+        $report = $provider->coverageAnalyzer()->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+
+        self::assertSame(['bye'], $report->missingKeys);
+    }
+
+    public function testForTestingNeedsNoFiles(): void
+    {
+        self::assertSame('any.key', I18nServiceProvider::forTesting(Locale::of('en'))->translator()->trans('any.key'));
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    private function provider(array $overrides = []): I18nServiceProvider
+    {
+        return I18nServiceProvider::create($overrides + [
+            'default_locale' => 'en',
+            'supported_locales' => ['en', 'pt-BR'],
+            'translation_paths' => [
+                'en' => ['messages' => $this->dir . '/en.php'],
+                'pt_BR' => ['messages' => $this->dir . '/pt.php'],
+            ],
+        ]);
+    }
+}

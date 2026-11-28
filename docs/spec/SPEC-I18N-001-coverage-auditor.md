@@ -1,0 +1,77 @@
+# SPEC-I18N-001: Translation Coverage Auditor
+
+**Version:** 1.0  
+**Status:** Approved  
+**Date:** 2026-03-07
+
+---
+
+## 1. Purpose
+
+The coverage auditor surfaces translation gaps as structured data.
+It is used by the `kcode i18n:audit` CLI command and CI quality gates.
+
+---
+
+## 2. Input
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$locale` | `Locale` | Target locale to audit |
+| `$referenceLocale` | `Locale` | Reference locale (typically "en") |
+| `$domain` | `string` | Catalog domain ("messages", "validators", etc.) |
+
+---
+
+## 3. Output — `CoverageReport`
+
+| Field | Type | Description |
+|---|---|---|
+| `missingKeys` | `list<string>` | In reference, absent in target |
+| `extraKeys` | `list<string>` | In target, absent in reference (orphans) |
+| `emptyKeys` | `list<string>` | Present but value is empty string |
+| `totalReferenceKeys` | `int` | Total keys in reference catalog |
+| `coveragePercent()` | `float` | `(total - missing - empty) / total × 100` |
+| `passes(float $threshold)` | `bool` | Whether coverage ≥ threshold |
+| `hasGaps()` | `bool` | `missingKeys !== [] ∥ emptyKeys !== []` |
+| `summary()` | `string` | One-line CI-friendly summary |
+
+---
+
+## 4. Coverage Calculation
+
+```
+translated = totalReferenceKeys - count(missingKeys) - count(emptyKeys)
+percent    = max(0, translated / totalReferenceKeys × 100)
+```
+
+Extra keys (orphans) do **not** reduce coverage — they are informational only.
+
+---
+
+## 5. CI Integration
+
+Recommended `.github/workflows/i18n.yml` gate:
+
+```yaml
+- name: I18n coverage audit
+  run: |
+    vendor/bin/kcode i18n:audit --reference=en --threshold=95
+    # Exit code 1 if any locale < 95% coverage
+```
+
+---
+
+## 6. Domain Multi-Pass
+
+`analyzeAll()` runs analysis for all configured locales in a single pass,
+returning `list<CoverageReport>` sorted by coverage ascending (lowest first).
+
+---
+
+## 7. ARFA 1.3 Compliance
+
+| Principle | How |
+|---|---|
+| P1 (Immutable) | `CoverageReport` is `readonly`, never mutated |
+| P5 (Observability) | Structured report, not just a log line |

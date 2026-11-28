@@ -65,7 +65,7 @@ final readonly class TranslationKey
             throw InvalidTranslationKeyException::tooDeep($key, self::MAX_DEPTH);
         }
 
-        return new self($key, $domain, $segments);
+        return new self(raw: $key, domain: $domain, segments: $segments);
     }
 
     public function depth(): int

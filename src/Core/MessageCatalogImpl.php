@@ -64,9 +64,9 @@ final readonly class MessageCatalogImpl implements MessageCatalog
         bool $fromCache = false,
     ) {
         $flat = [];
-        self::flattenInto($messages, '', $flat);
+        self::flattenInto(messages: $messages, prefix: '', flat: $flat);
         $this->messages = $flat;
-        $this->cachedStats = self::buildStats($flat, $loadTimeMs, $fromCache);
+        $this->cachedStats = self::buildStats(messages: $flat, loadTimeMs: $loadTimeMs, fromCache: $fromCache);
     }
 
     // ── MessageCatalog ───────────────────────────────────────────────────
@@ -111,7 +111,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
 
         // array_replace() keeps numeric keys ("404"); array_merge() would
         // renumber them. The overlay wins on collision (ARFA 1.3 P1: new instance).
-        return new self($this->locale, $this->domain, array_replace($this->messages, $overlay));
+        return new self(locale: $this->locale, domain: $this->domain, messages: array_replace($this->messages, $overlay));
     }
 
     #[\Override]
@@ -135,7 +135,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
             $fullKey = $prefix === '' ? (string) $key : $prefix . '.' . $key;
 
             if (is_array($value)) {
-                self::flattenInto($value, $fullKey, $flat);
+                self::flattenInto(messages: $value, prefix: $fullKey, flat: $flat);
 
                 continue;
             }

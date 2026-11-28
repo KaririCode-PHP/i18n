@@ -51,14 +51,14 @@ final class SimpleFormatter implements Formatter
         }
 
         return (string) preg_replace_callback(
-            self::PLACEHOLDER,
-            static function (array $match) use ($values): string {
+            pattern: self::PLACEHOLDER,
+            callback: static function (array $match) use ($values): string {
                 // Group 1 is "" when the :name alternative matched; group 2 is then set.
                 $key = $match[1] !== '' ? $match[1] : ($match[2] ?? '');
 
                 return $values[$key] ?? $match[0];
             },
-            $template,
+            subject: $template,
         );
     }
 

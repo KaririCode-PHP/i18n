@@ -92,25 +92,25 @@ final class I18nServiceProvider
         }
 
         $resolver = new MessageResolver(
-            ChainLoader::withDefaults(),
-            $cache ?? new InMemoryCatalogCache(),
-            $fallback,
-            $configuration->fallbackMode,
-            $configuration->eventListeners,
+            loader: ChainLoader::withDefaults(),
+            cache: $cache ?? new InMemoryCatalogCache(),
+            fallbackStrategy: $fallback,
+            fallbackMode: $configuration->fallbackMode,
+            eventListeners: $configuration->eventListeners,
         );
 
         foreach ($configuration->translationPaths as $tag => $domains) {
             foreach ($domains as $domain => $path) {
-                $resolver->addPath($tag, $domain, $path);
+                $resolver->addPath(locale: $tag, domain: $domain, path: $path);
             }
         }
 
-        $localeContext = new LocaleContext($default, $supported, $default);
+        $localeContext = new LocaleContext(default: $default, supported: $supported, current: $default);
         $translator = new MessageTranslator(
-            $resolver,
-            ChainFormatter::create(),
-            $localeContext,
-            $configuration->defaultDomain,
+            resolver: $resolver,
+            formatter: ChainFormatter::create(),
+            localeContext: $localeContext,
+            defaultDomain: $configuration->defaultDomain,
         );
 
         $detectorChain = (new DetectorChain())
@@ -119,7 +119,7 @@ final class I18nServiceProvider
             ->add(new CookieDetector($configuration->cookieName, $supported))
             ->add(new DefaultDetector($default));
 
-        return new self($localeContext, $resolver, $translator, $detectorChain);
+        return new self(localeContext: $localeContext, resolver: $resolver, translator: $translator, detectorChain: $detectorChain);
     }
 
     /**

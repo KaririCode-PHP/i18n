@@ -66,7 +66,7 @@ final class GetTextLoader implements Loader
         $messages = $this->parsePo($raw, $resource);
         $elapsed = (microtime(true) - $start) * 1000.0;
 
-        return new MessageCatalogImpl($locale, $domain, $messages, $elapsed);
+        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages, loadTimeMs: $elapsed);
     }
 
     #[\Override]
@@ -108,7 +108,7 @@ final class GetTextLoader implements Loader
             [$field, $literal] = self::split($line, $field);
 
             if ($field !== null) {
-                $entry = self::append($entry, $field, self::unquote($literal, $resource, $number + 1));
+                $entry = self::append(entry: $entry, field: $field, text: self::unquote(literal: $literal, resource: $resource, line: $number + 1));
             }
         }
 
@@ -128,13 +128,13 @@ final class GetTextLoader implements Loader
             return [$field, $line];
         }
 
-        if (preg_match('/^msgstr\[(\d+)\]\s*(".*)\z/', $line, $match) === 1) {
+        if (preg_match(pattern: '/^msgstr\[(\d+)\]\s*(".*)\z/', subject: $line, matches: $match) === 1) {
             return [(int) $match[1], $match[2]];
         }
 
-        $keyword = strstr($line, ' ', true);
+        $keyword = strstr(haystack: $line, needle: ' ', before_needle: true);
 
-        return in_array($keyword, ['msgid', 'msgid_plural', 'msgstr', 'msgctxt'], true)
+        return in_array(needle: $keyword, haystack: ['msgid', 'msgid_plural', 'msgstr', 'msgctxt'], strict: true)
             ? [$keyword, ltrim(substr($line, strlen($keyword)))]
             : [null, ''];
     }
@@ -169,7 +169,7 @@ final class GetTextLoader implements Loader
             throw LoaderException::parseError($resource, "line {$line} is not a quoted PO string");
         }
 
-        return stripcslashes(substr($literal, 1, -1));
+        return stripcslashes(substr(string: $literal, offset: 1, length: -1));
     }
 
     /**

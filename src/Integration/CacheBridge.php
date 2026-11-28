@@ -47,10 +47,10 @@ use Psr\SimpleCache\CacheInterface;
  */
 final class CacheBridge implements CatalogCache
 {
-    private const KEY_PREFIX = 'i18n:';
+    private const string KEY_PREFIX = 'i18n:';
 
     /** Version of the stored array; entries of another version are misses. */
-    private const FORMAT = 1;
+    private const int FORMAT = 1;
 
     public function __construct(
         private readonly CacheInterface $psr16,
@@ -61,7 +61,7 @@ final class CacheBridge implements CatalogCache
     public function get(Locale $locale, string $domain): ?MessageCatalog
     {
         try {
-            $messages = self::messagesOf($this->psr16->get($this->cacheKey($locale, $domain)), $locale, $domain);
+            $messages = self::messagesOf(entry: $this->psr16->get($this->cacheKey($locale, $domain)), locale: $locale, domain: $domain);
         } catch (\Throwable) {
             return null; // Never let cache failures break translation
         }
@@ -71,7 +71,7 @@ final class CacheBridge implements CatalogCache
         }
 
         try {
-            return new MessageCatalogImpl($locale, $domain, $messages, fromCache: true);
+            return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages, fromCache: true);
         } catch (LoaderException) {
             return null;
         }
@@ -81,6 +81,7 @@ final class CacheBridge implements CatalogCache
     public function set(MessageCatalog $catalog, ?int $ttl = null): void
     {
         try {
+            // Positional: PSR-16 implementations may name their parameters differently.
             $this->psr16->set(
                 $this->cacheKey($catalog->locale(), $catalog->domain()),
                 $this->entry($catalog),

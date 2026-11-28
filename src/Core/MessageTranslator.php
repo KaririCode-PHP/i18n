@@ -40,7 +40,7 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class MessageTranslator implements Translator
 {
-    private const DEFAULT_DOMAIN = 'messages';
+    private const string DEFAULT_DOMAIN = 'messages';
 
     public function __construct(
         private readonly MessageResolver $resolver,
@@ -64,13 +64,13 @@ final class MessageTranslator implements Translator
 
         $resolvedDomain = $domain ?? $this->defaultDomain;
 
-        $template = $this->resolver->resolve($key, $resolvedLocale, $resolvedDomain);
+        $template = $this->resolver->resolve(key: $key, locale: $resolvedLocale, domain: $resolvedDomain);
 
         if ($parameters === [] || !$this->formatter->supports($template)) {
             return $template;
         }
 
-        return $this->formatter->format($template, $parameters, $resolvedLocale);
+        return $this->formatter->format(template: $template, parameters: $parameters, locale: $resolvedLocale);
     }
 
     #[\Override]
@@ -82,10 +82,10 @@ final class MessageTranslator implements Translator
         ?string $locale = null,
     ): string {
         return $this->trans(
-            $key,
-            array_merge($parameters, ['count' => $count]),
-            $domain,
-            $locale,
+            key: $key,
+            parameters: array_merge($parameters, ['count' => $count]),
+            domain: $domain,
+            locale: $locale,
         );
     }
 
@@ -99,7 +99,7 @@ final class MessageTranslator implements Translator
         $resolvedDomain = $domain ?? $this->defaultDomain;
 
         // peek() checks the primary catalog only — no fallback, no events (pure predicate).
-        return $this->resolver->peek($key, $resolvedLocale, $resolvedDomain);
+        return $this->resolver->peek(key: $key, locale: $resolvedLocale, domain: $resolvedDomain);
     }
 
     #[\Override]
@@ -112,10 +112,10 @@ final class MessageTranslator implements Translator
     public function withDomain(string $domain): static
     {
         return new self(
-            $this->resolver,
-            $this->formatter,
-            $this->localeContext,
-            $domain,
+            resolver: $this->resolver,
+            formatter: $this->formatter,
+            localeContext: $this->localeContext,
+            defaultDomain: $domain,
         );
     }
 
@@ -123,10 +123,10 @@ final class MessageTranslator implements Translator
     public function withLocale(Locale $locale): static
     {
         return new self(
-            $this->resolver,
-            $this->formatter,
-            $this->localeContext->withLocale($locale),
-            $this->defaultDomain,
+            resolver: $this->resolver,
+            formatter: $this->formatter,
+            localeContext: $this->localeContext->withLocale($locale),
+            defaultDomain: $this->defaultDomain,
         );
     }
 }

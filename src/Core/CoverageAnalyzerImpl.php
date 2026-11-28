@@ -103,7 +103,7 @@ final class CoverageAnalyzerImpl implements CoverageAnalyzer
     {
         // array_filter() keeps keys; array_values() restores the list<> contract.
         return array_values(array_map(
-            fn(Locale $locale): CoverageReport => $this->analyze($locale, $referenceLocale, $domain),
+            fn(Locale $locale): CoverageReport => $this->analyze(locale: $locale, referenceLocale: $referenceLocale, domain: $domain),
             array_filter(
                 $this->supportedLocales,
                 static fn(Locale $l): bool => !$l->equals($referenceLocale),

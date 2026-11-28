@@ -50,7 +50,7 @@ final class UrlDetector implements LocaleDetector
     ) {
         $index = [];
         foreach ($supportedTags as $tag) {
-            $index[strtolower(str_replace('_', '-', $tag))] = true;
+            $index[strtolower(str_replace(search: '_', replace: '-', subject: $tag))] = true;
         }
         $this->supportedIndex = $index;
     }
@@ -66,7 +66,7 @@ final class UrlDetector implements LocaleDetector
 
     private function fromPath(mixed $path): ?Locale
     {
-        if (!is_string($path) || preg_match(self::PATH_PREFIX, $path, $match) !== 1) {
+        if (!is_string($path) || preg_match(pattern: self::PATH_PREFIX, subject: $path, matches: $match) !== 1) {
             return null;
         }
 

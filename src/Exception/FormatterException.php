@@ -38,7 +38,7 @@ final class FormatterException extends ConfigurationBase implements I18nExceptio
 {
     public static function icuPatternError(string $pattern, string $detail, ?\Throwable $previous = null): self
     {
-        return new self(I18nCode::IcuPatternError, 'ICU MessageFormat pattern error in ' . self::quote($pattern) . ": {$detail}", $previous);
+        return new self(errorCode: I18nCode::IcuPatternError, message: 'ICU MessageFormat pattern error in ' . self::quote($pattern) . ": {$detail}", previous: $previous);
     }
 
     public static function extIntlRequired(): self

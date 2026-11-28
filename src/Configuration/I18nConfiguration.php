@@ -76,23 +76,23 @@ final readonly class I18nConfiguration
     public static function fromConfig(array $config): self
     {
         foreach (array_keys($config) as $option) {
-            if (!in_array($option, self::KNOWN_OPTIONS, true)) {
+            if (!in_array(needle: $option, haystack: self::KNOWN_OPTIONS, strict: true)) {
                 throw ConfigurationException::unknownOption((string) $option, self::KNOWN_OPTIONS);
             }
         }
 
-        $defaultLocale = Locale::of(self::string($config, 'default_locale', 'en'));
+        $defaultLocale = Locale::of(self::string(config: $config, option: 'default_locale', default: 'en'));
 
         return new self(
-            $defaultLocale,
-            array_map(Locale::of(...), self::stringList($config, 'supported_locales', [$defaultLocale->tag])),
-            self::string($config, 'default_domain', 'messages'),
-            self::fallbackMode($config['fallback_mode'] ?? FallbackMode::ReturnKeyAndDispatchEvent),
-            self::translationPaths($config['translation_paths'] ?? []),
-            self::customFallbacks($config['custom_fallbacks'] ?? []),
-            self::listeners($config['event_listeners'] ?? []),
-            self::string($config, 'cookie_name', 'locale'),
-            self::string($config, 'query_param', 'lang'),
+            defaultLocale: $defaultLocale,
+            supportedLocales: array_map(Locale::of(...), self::stringList(config: $config, option: 'supported_locales', default: [$defaultLocale->tag])),
+            defaultDomain: self::string(config: $config, option: 'default_domain', default: 'messages'),
+            fallbackMode: self::fallbackMode($config['fallback_mode'] ?? FallbackMode::ReturnKeyAndDispatchEvent),
+            translationPaths: self::translationPaths($config['translation_paths'] ?? []),
+            customFallbacks: self::customFallbacks($config['custom_fallbacks'] ?? []),
+            eventListeners: self::listeners($config['event_listeners'] ?? []),
+            cookieName: self::string(config: $config, option: 'cookie_name', default: 'locale'),
+            queryParam: self::string(config: $config, option: 'query_param', default: 'lang'),
         );
     }
 
@@ -106,7 +106,7 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_string($value) || trim($value) === '') {
-            throw ConfigurationException::invalidOption($option, 'a non-empty string', $value);
+            throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty string', given: $value);
         }
 
         return $value;
@@ -123,13 +123,13 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_array($value) || $value === [] || !array_is_list($value)) {
-            throw ConfigurationException::invalidOption($option, 'a non-empty list of locale tags', $value);
+            throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty list of locale tags', given: $value);
         }
 
         $tags = [];
         foreach ($value as $tag) {
             if (!is_string($tag)) {
-                throw ConfigurationException::invalidOption($option, 'a non-empty list of locale tags', $tag);
+                throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty list of locale tags', given: $tag);
             }
             $tags[] = $tag;
         }
@@ -149,7 +149,7 @@ final readonly class I18nConfiguration
             }
         }
 
-        throw ConfigurationException::invalidOption('fallback_mode', 'a FallbackMode case or case name', $value);
+        throw ConfigurationException::invalidOption(option: 'fallback_mode', expected: 'a FallbackMode case or case name', given: $value);
     }
 
     /**
@@ -158,19 +158,19 @@ final readonly class I18nConfiguration
     private static function translationPaths(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::invalidOption('translation_paths', 'a map of locale → domain → path', $value);
+            throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'a map of locale → domain → path', given: $value);
         }
 
         $paths = [];
         foreach ($value as $tag => $domains) {
             if (!is_string($tag) || !is_array($domains)) {
-                throw ConfigurationException::invalidOption('translation_paths', 'a map of locale → domain → path', $domains);
+                throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'a map of locale → domain → path', given: $domains);
             }
 
             /** @var mixed $path configuration values are untyped; checked below. */
             foreach ($domains as $domain => $path) {
                 if (!is_string($domain) || !is_string($path) || $path === '') {
-                    throw ConfigurationException::invalidOption('translation_paths', 'domain → path strings', $path);
+                    throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'domain → path strings', given: $path);
                 }
 
                 $paths[Locale::of($tag)->tag][$domain] = $path;
@@ -186,20 +186,20 @@ final readonly class I18nConfiguration
     private static function customFallbacks(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::invalidOption('custom_fallbacks', 'a map of locale → list of locales', $value);
+            throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'a map of locale → list of locales', given: $value);
         }
 
         $chains = [];
         foreach ($value as $tag => $chain) {
             if (!is_string($tag) || !is_array($chain) || !array_is_list($chain)) {
-                throw ConfigurationException::invalidOption('custom_fallbacks', 'a map of locale → list of locales', $chain);
+                throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'a map of locale → list of locales', given: $chain);
             }
 
             $locales = [];
             /** @var mixed $fallbackTag configuration values are untyped; checked below. */
             foreach ($chain as $fallbackTag) {
                 if (!is_string($fallbackTag)) {
-                    throw ConfigurationException::invalidOption('custom_fallbacks', 'locale tag strings', $fallbackTag);
+                    throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'locale tag strings', given: $fallbackTag);
                 }
                 $locales[] = Locale::of($fallbackTag);
             }
@@ -219,13 +219,13 @@ final readonly class I18nConfiguration
     private static function listeners(mixed $value): array
     {
         if (!is_array($value) || !array_is_list($value)) {
-            throw ConfigurationException::invalidOption('event_listeners', 'a list of callables', $value);
+            throw ConfigurationException::invalidOption(option: 'event_listeners', expected: 'a list of callables', given: $value);
         }
 
         $listeners = [];
         foreach ($value as $listener) {
             if (!is_callable($listener)) {
-                throw ConfigurationException::invalidOption('event_listeners', 'a list of callables', $listener);
+                throw ConfigurationException::invalidOption(option: 'event_listeners', expected: 'a list of callables', given: $listener);
             }
             $listeners[] = $listener;
         }

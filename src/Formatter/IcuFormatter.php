@@ -62,9 +62,9 @@ final class IcuFormatter implements Formatter
         // MessageFormatter::formatMessage() is faster than creating an instance
         // for one-shot patterns and avoids object allocation in hot path.
         $result = \MessageFormatter::formatMessage(
-            $locale->toPosix(),
-            $template,
-            $parameters,
+            locale: $locale->toPosix(),
+            pattern: $template,
+            values: $parameters,
         );
 
         if ($result === false) {

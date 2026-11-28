@@ -57,7 +57,7 @@ final class ArrayLoader implements Loader
             ?? $this->messages[$locale->language][$domain]
             ?? [];
 
-        return new MessageCatalogImpl($locale, $domain, $messages);
+        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages);
     }
 
     #[\Override]

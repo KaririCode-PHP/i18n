@@ -62,7 +62,7 @@ final class PhpLoader implements Loader
         }
 
         /** @var array<string, mixed> $data */
-        return new MessageCatalogImpl($locale, $domain, $data, $elapsed);
+        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
     }
 
     #[\Override]

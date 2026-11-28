@@ -60,9 +60,9 @@ final class JsonLoader implements Loader
         }
 
         try {
-            $data = json_decode($raw, associative: true, flags: JSON_THROW_ON_ERROR);
+            $data = json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            throw LoaderException::parseError($resource, $e->getMessage(), $e);
+            throw LoaderException::parseError(path: $resource, detail: $e->getMessage(), previous: $e);
         }
 
         $elapsed = (microtime(true) - $start) * 1000.0;
@@ -78,7 +78,7 @@ final class JsonLoader implements Loader
         }
 
         /** @var array<string, mixed> $data */
-        return new MessageCatalogImpl($locale, $domain, $data, $elapsed);
+        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
     }
 
     #[\Override]

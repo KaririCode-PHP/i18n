@@ -59,7 +59,7 @@ final class CldrMessageFormatter implements Formatter
     #[\Override]
     public function format(string $template, array $parameters, Locale $locale): string
     {
-        return new IcuMessageRenderer($template, $parameters, $locale, $this->pluralRule)->render();
+        return new IcuMessageRenderer(pattern: $template, parameters: $parameters, locale: $locale, pluralRule: $this->pluralRule)->render();
     }
 
     #[\Override]

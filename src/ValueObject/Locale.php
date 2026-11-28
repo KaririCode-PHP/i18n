@@ -75,9 +75,9 @@ final readonly class Locale
     public static function of(string $tag): self
     {
         // Normalise POSIX underscore to BCP-47 hyphen
-        $normalised = str_replace('_', '-', trim($tag));
+        $normalised = str_replace(search: '_', replace: '-', subject: trim($tag));
 
-        if (preg_match('/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/', $normalised) !== 1) {
+        if (preg_match('/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*\z/', $normalised) !== 1) {
             throw InvalidLocaleException::malformedTag($tag);
         }
 
@@ -93,7 +93,7 @@ final readonly class Locale
      */
     public static function fromAcceptEntry(string $entry): self
     {
-        $tag = trim(explode(';', $entry, 2)[0]);
+        $tag = trim(explode(separator: ';', string: $entry, limit: 2)[0]);
 
         return self::of($tag);
     }
@@ -105,7 +105,7 @@ final readonly class Locale
      */
     public function toPosix(): string
     {
-        return str_replace('-', '_', $this->tag);
+        return str_replace(search: '-', replace: '_', subject: $this->tag);
     }
 
     /**
@@ -123,8 +123,8 @@ final readonly class Locale
     public function textDirection(): TextDirection
     {
         $rtl = $this->script !== null
-            ? in_array($this->script, self::RTL_SCRIPTS, true)
-            : in_array($this->language, self::RTL_LANGUAGES, true);
+            ? in_array(needle: $this->script, haystack: self::RTL_SCRIPTS, strict: true)
+            : in_array(needle: $this->language, haystack: self::RTL_LANGUAGES, strict: true);
 
         return $rtl ? TextDirection::Rtl : TextDirection::Ltr;
     }

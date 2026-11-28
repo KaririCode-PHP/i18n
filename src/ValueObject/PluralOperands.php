@@ -53,21 +53,21 @@ final readonly class PluralOperands
         if (is_int($number)) {
             $integer = $number === PHP_INT_MIN ? PHP_INT_MAX : abs($number);
 
-            return new self((float) $integer, $integer, 0, 0, 0);
+            return new self(n: (float) $integer, i: $integer, v: 0, f: 0, t: 0);
         }
 
         $rendered = rtrim(rtrim(sprintf('%.' . self::MAX_FRACTION_DIGITS . 'F', abs($number)), '0'), '.');
-        $parts = explode('.', $rendered, 2);
+        $parts = explode(separator: '.', string: $rendered, limit: 2);
         $integerDigits = $parts[0];
         $fractionDigits = $parts[1] ?? '';
         $trimmedFraction = rtrim($fractionDigits, '0');
 
         return new self(
-            (float) $rendered,
-            strlen($integerDigits) > 18 ? PHP_INT_MAX : (int) $integerDigits,
-            strlen($fractionDigits),
-            $fractionDigits === '' ? 0 : (int) $fractionDigits,
-            $trimmedFraction === '' ? 0 : (int) $trimmedFraction,
+            n: (float) $rendered,
+            i: strlen($integerDigits) > 18 ? PHP_INT_MAX : (int) $integerDigits,
+            v: strlen($fractionDigits),
+            f: $fractionDigits === '' ? 0 : (int) $fractionDigits,
+            t: $trimmedFraction === '' ? 0 : (int) $trimmedFraction,
         );
     }
 }

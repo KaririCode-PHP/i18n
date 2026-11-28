@@ -39,7 +39,7 @@ final class LoaderException extends ConfigurationBase implements I18nException
 {
     public static function parseError(string $path, string $detail, ?\Throwable $previous = null): self
     {
-        return new self(I18nCode::CatalogParseError, 'Failed to parse translation file ' . self::quote($path) . ": {$detail}", $previous);
+        return new self(errorCode: I18nCode::CatalogParseError, message: 'Failed to parse translation file ' . self::quote($path) . ": {$detail}", previous: $previous);
     }
 
     public static function invalidStructure(string $path, string $detail): self

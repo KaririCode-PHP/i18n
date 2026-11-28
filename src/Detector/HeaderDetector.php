@@ -66,7 +66,7 @@ final class HeaderDetector implements LocaleDetector
         // never requested, which we treat as "no opinion" so the chain continues.
         $preferredLanguages = array_map(static fn(Locale $l): string => $l->language, $preferred);
 
-        return in_array($negotiated->language, $preferredLanguages, strict: true) ? $negotiated : null;
+        return in_array(needle: $negotiated->language, haystack: $preferredLanguages, strict: true) ? $negotiated : null;
     }
 
     #[\Override]

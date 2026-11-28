@@ -53,7 +53,7 @@ final class IcuMessageRenderer
 
     public function render(): string
     {
-        return $this->message(null, 0, true);
+        return $this->message(pound: null, depth: 0, emit: true);
     }
 
     // ── Parser/renderer ──────────────────────────────────────────────────
@@ -83,7 +83,7 @@ final class IcuMessageRenderer
                 return $emit ? $output : '';
             }
 
-            $output .= $this->piece($char, $pound, $depth, $emit);
+            $output .= $this->piece(char: $char, pound: $pound, depth: $depth, emit: $emit);
         }
 
         if ($depth > 0) {
@@ -186,8 +186,8 @@ final class IcuMessageRenderer
         $this->expect(',');
 
         return match ($type) {
-            'plural' => $this->plural($name, $depth, $emit),
-            'select' => $this->select($name, $depth, $emit),
+            'plural' => $this->plural(name: $name, depth: $depth, emit: $emit),
+            'select' => $this->select(name: $name, depth: $depth, emit: $emit),
             'selectordinal' => throw FormatterException::icuPatternError(
                 $this->pattern,
                 'selectordinal needs ordinal rules from ext-intl (IcuFormatter)',
@@ -217,7 +217,7 @@ final class IcuMessageRenderer
             $start = $branches[$keyword] ?? $other;
         }
 
-        return $this->branch($start, self::renderNumber(self::subtract($value, $offset)), $depth);
+        return $this->branch(start: $start, pound: self::renderNumber(self::subtract($value, $offset)), depth: $depth);
     }
 
     /**
@@ -227,7 +227,7 @@ final class IcuMessageRenderer
     {
         $this->skipWhitespace();
 
-        if (substr($this->pattern, $this->position, 7) !== 'offset:') {
+        if (substr(string: $this->pattern, offset: $this->position, length: 7) !== 'offset:') {
             return 0;
         }
 
@@ -269,7 +269,7 @@ final class IcuMessageRenderer
             return '{' . $name . '}';
         }
 
-        return $this->branch($branches[self::stringify($this->parameters[$name])] ?? $other, null, $depth);
+        return $this->branch(start: $branches[self::stringify($this->parameters[$name])] ?? $other, pound: null, depth: $depth);
     }
 
     /**
@@ -280,7 +280,7 @@ final class IcuMessageRenderer
     {
         $end = $this->position;
         $this->position = $start;
-        $text = $this->message($pound, $depth + 1, true);
+        $text = $this->message(pound: $pound, depth: $depth + 1, emit: true);
         $this->position = $end;
 
         return $text;
@@ -309,7 +309,7 @@ final class IcuMessageRenderer
             $branches[$selector] ??= $this->position;
 
             // Skip the branch with the same lexing rules used to render it.
-            $this->message($plural ? '' : null, $depth + 1, false);
+            $this->message(pound: $plural ? '' : null, depth: $depth + 1, emit: false);
             ++$this->position;
         }
 
@@ -368,7 +368,7 @@ final class IcuMessageRenderer
             throw FormatterException::icuPatternError($this->pattern, "expected {$what} at offset {$start}");
         }
 
-        $token = substr($this->pattern, $start, $this->position - $start);
+        $token = substr(string: $this->pattern, offset: $start, length: $this->position - $start);
         $this->skipWhitespace();
 
         return $token;
@@ -396,7 +396,7 @@ final class IcuMessageRenderer
 
     private function skipWhitespace(): void
     {
-        $this->position += strspn($this->pattern, " \t\r\n", $this->position);
+        $this->position += strspn(string: $this->pattern, characters: " \t\r\n", offset: $this->position);
     }
 
     // ── Value rendering ──────────────────────────────────────────────────

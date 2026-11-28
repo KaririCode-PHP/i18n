@@ -49,7 +49,7 @@ final class ChainLoader implements Loader
     {
         foreach ($this->loaders as $loader) {
             if ($loader->supports($resource)) {
-                return $loader->load($resource, $locale, $domain);
+                return $loader->load(resource: $resource, locale: $locale, domain: $domain);
             }
         }
 

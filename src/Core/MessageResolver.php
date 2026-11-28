@@ -104,14 +104,14 @@ final class MessageResolver
             $fallbackMessage = $fallbackCatalog?->get($key);
 
             if ($fallbackMessage !== null) {
-                $this->dispatch(new FallbackTriggered($key, $locale, $fallbackLocale, $domain));
+                $this->dispatch(new FallbackTriggered(key: $key, primaryLocale: $locale, fallbackLocale: $fallbackLocale, domain: $domain));
 
                 return $fallbackMessage;
             }
         }
 
         // 3. Missing key — apply FallbackMode policy
-        return $this->applyFallbackMode($key, $locale, $domain);
+        return $this->applyFallbackMode(key: $key, locale: $locale, domain: $domain);
     }
 
     /**
@@ -194,11 +194,11 @@ final class MessageResolver
             return null;
         }
 
-        $catalog = $this->loader->load($path, $locale, $domain);
+        $catalog = $this->loader->load(resource: $path, locale: $locale, domain: $domain);
 
         $this->loaded[$key] = $catalog;
         $this->cache->set($catalog);
-        $this->dispatch(new CatalogLoaded($locale, $domain, $catalog->stats()));
+        $this->dispatch(new CatalogLoaded(locale: $locale, domain: $domain, stats: $catalog->stats()));
 
         return $catalog;
     }
@@ -213,7 +213,7 @@ final class MessageResolver
         };
 
         if ($shouldDispatch) {
-            $this->dispatch(new TranslationMissing($key, $locale, $domain));
+            $this->dispatch(new TranslationMissing(key: $key, locale: $locale, domain: $domain));
         }
 
         return match ($this->fallbackMode) {
@@ -221,7 +221,7 @@ final class MessageResolver
             FallbackMode::ReturnKeyAndDispatchEvent,
             FallbackMode::UseFallbackLocale => $key,   // fallback chain already exhausted above
             FallbackMode::ReturnEmpty       => '',
-            FallbackMode::ThrowException    => throw TranslationNotFoundException::keyMissing($key, $locale, $domain),
+            FallbackMode::ThrowException    => throw TranslationNotFoundException::keyMissing(key: $key, locale: $locale, domain: $domain),
         };
     }
 

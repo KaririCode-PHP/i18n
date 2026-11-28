@@ -61,7 +61,7 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
             // Progressive subtag pruning (RFC 4647 §3.4 step 4)
             $tag = $candidate->tag;
             while (($cut = strrpos($tag, '-')) !== false) {
-                $tag = substr($tag, 0, $cut);
+                $tag = substr(string: $tag, offset: 0, length: $cut);
                 if (isset($supportedIndex[$tag])) {
                     return $supportedIndex[$tag];
                 }
@@ -89,7 +89,7 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
                 continue;
             }
 
-            $segments = explode(';', $part, 2);
+            $segments = explode(separator: ';', string: $part, limit: 2);
             $tag = trim($segments[0]);
 
             if ($tag === '*') {
@@ -98,7 +98,7 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
 
             $quality = 1.0;
             if (isset($segments[1])) {
-                if (preg_match('/q\s*=\s*([01](?:\.\d{0,3})?)/', $segments[1], $m) === 1) {
+                if (preg_match(pattern: '/q\s*=\s*([01](?:\.\d{0,3})?)/', subject: $segments[1], matches: $m) === 1) {
                     $quality = (float) $m[1];
                 }
             }

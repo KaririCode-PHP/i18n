@@ -79,7 +79,7 @@ final readonly class LocaleContext
      */
     public static function single(Locale $locale): self
     {
-        return new self($locale, [$locale], $locale);
+        return new self(default: $locale, supported: [$locale], current: $locale);
     }
 
     /**
@@ -98,6 +98,6 @@ final readonly class LocaleContext
      */
     public function withLocale(Locale $locale): self
     {
-        return new self($this->default, $this->supported, $locale);
+        return new self(default: $this->default, supported: $this->supported, current: $locale);
     }
 }

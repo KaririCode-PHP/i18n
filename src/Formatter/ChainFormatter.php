@@ -51,7 +51,7 @@ final class ChainFormatter implements Formatter
     {
         foreach ($this->formatters as $formatter) {
             if ($formatter->supports($template)) {
-                return $formatter->format($template, $parameters, $locale);
+                return $formatter->format(template: $template, parameters: $parameters, locale: $locale);
             }
         }
 

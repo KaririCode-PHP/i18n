@@ -69,12 +69,12 @@ final class XliffLoader implements Loader
         }
 
         $messages = str_starts_with((string) $xml['version'], '2')
-            ? $this->readUnits($xml, 'unit', true)
-            : $this->readUnits($xml, 'trans-unit', false);
+            ? $this->readUnits(xml: $xml, unitName: 'unit', segmented: true)
+            : $this->readUnits(xml: $xml, unitName: 'trans-unit', segmented: false);
 
         $elapsed = (microtime(true) - $start) * 1000.0;
 
-        return new MessageCatalogImpl($locale, $domain, $messages, $elapsed);
+        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages, loadTimeMs: $elapsed);
     }
 
     #[\Override]

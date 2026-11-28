@@ -49,14 +49,14 @@ final class InvalidLocaleException extends ValidationException implements I18nEx
     public static function malformedTag(string $tag): self
     {
         return new self(
-            I18nCode::MalformedLocaleTag,
-            'Malformed BCP-47 locale tag; expected language[-script][-region], such as "en", "pt-BR" or "zh-Hant-TW"',
-            $tag,
+            code: I18nCode::MalformedLocaleTag,
+            message: 'Malformed BCP-47 locale tag; expected language[-script][-region], such as "en", "pt-BR" or "zh-Hant-TW"',
+            subject: $tag,
         );
     }
 
     public static function unsupported(string $tag): self
     {
-        return new self(I18nCode::UnsupportedLocale, "The locale is not in the application's supported locale list", $tag);
+        return new self(code: I18nCode::UnsupportedLocale, message: "The locale is not in the application's supported locale list", subject: $tag);
     }
 }

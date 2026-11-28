@@ -7,7 +7,7 @@ namespace KaririCode\I18n\Integration;
 use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Contract\MessageCatalog;
 use KaririCode\I18n\Core\MessageCatalogImpl;
-use KaririCode\I18n\ValueObject\CatalogStats;
+use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
 use Psr\SimpleCache\CacheInterface;
 
@@ -20,8 +20,11 @@ use Psr\SimpleCache\CacheInterface;
 /**
  * PSR-16 SimpleCache adapter for CatalogCache.
  *
- * Catalogs are serialized via PHP's native serialize() — safe because
- * MessageCatalogImpl contains only scalar arrays and value objects.
+ * A catalog is stored as a plain array (format version, locale tag, domain,
+ * messages) and rebuilt through MessageCatalogImpl on read, which validates
+ * every message again. Nothing is unserialized by this package (Spec V4.3.3
+ * §23.4); an entry that does not match the requested locale and domain, or
+ * fails validation, is a miss.
  *
  * Cache key format: "i18n:{locale_tag}:{domain}" (e.g. "i18n:pt-BR:messages")
  *
@@ -32,6 +35,9 @@ final class CacheBridge implements CatalogCache
 {
     private const KEY_PREFIX = 'i18n:';
 
+    /** Version of the stored array; entries of another version are misses. */
+    private const FORMAT = 1;
+
     public function __construct(
         private readonly CacheInterface $psr16,
         private readonly int $defaultTtl = 3600,
@@ -41,25 +47,19 @@ final class CacheBridge implements CatalogCache
     public function get(Locale $locale, string $domain): ?MessageCatalog
     {
         try {
-            $serialized = $this->psr16->get($this->cacheKey($locale, $domain));
-            if (!is_string($serialized)) {
-                return null;
-            }
-
-            // Whitelist MessageCatalogImpl AND its nested value objects (Locale,
-            // CatalogStats); omitting them yields __PHP_Incomplete_Class for the
-            // nested graph, which fatals on the first method call.
-            $catalog = unserialize($serialized, [
-                'allowed_classes' => [
-                    MessageCatalogImpl::class,
-                    Locale::class,
-                    CatalogStats::class,
-                ],
-            ]);
-
-            return $catalog instanceof MessageCatalog ? $catalog : null;
+            $messages = self::messagesOf($this->psr16->get($this->cacheKey($locale, $domain)), $locale, $domain);
         } catch (\Throwable) {
             return null; // Never let cache failures break translation
+        }
+
+        if ($messages === null) {
+            return null;
+        }
+
+        try {
+            return new MessageCatalogImpl($locale, $domain, $messages, fromCache: true);
+        } catch (LoaderException) {
+            return null;
         }
     }
 
@@ -69,7 +69,7 @@ final class CacheBridge implements CatalogCache
         try {
             $this->psr16->set(
                 $this->cacheKey($catalog->locale(), $catalog->domain()),
-                serialize($catalog),
+                $this->entry($catalog),
                 $ttl ?? $this->defaultTtl,
             );
         } catch (\Throwable) {
@@ -98,13 +98,47 @@ final class CacheBridge implements CatalogCache
     {
         $values = [];
         foreach ($catalogs as $catalog) {
-            $values[$this->cacheKey($catalog->locale(), $catalog->domain())] = serialize($catalog);
+            $values[$this->cacheKey($catalog->locale(), $catalog->domain())] = $this->entry($catalog);
         }
 
         try {
             $this->psr16->setMultiple($values, $ttl ?? $this->defaultTtl);
         } catch (\Throwable) {
         }
+    }
+
+    /**
+     * The messages of a stored entry, or null when the entry is not a
+     * current-format array for this locale and domain.
+     *
+     * @return array<array-key, mixed>|null
+     */
+    private static function messagesOf(mixed $entry, Locale $locale, string $domain): ?array
+    {
+        if (!is_array($entry)
+            || ($entry['format'] ?? null) !== self::FORMAT
+            || ($entry['locale'] ?? null) !== $locale->tag
+            || ($entry['domain'] ?? null) !== $domain
+            || !isset($entry['messages'])
+            || !is_array($entry['messages'])
+        ) {
+            return null;
+        }
+
+        return $entry['messages'];
+    }
+
+    /**
+     * @return array{format: int, locale: string, domain: string, messages: array<string, string>}
+     */
+    private function entry(MessageCatalog $catalog): array
+    {
+        $messages = [];
+        foreach ($catalog->keys() as $key) {
+            $messages[$key] = $catalog->get($key) ?? '';
+        }
+
+        return ['format' => self::FORMAT, 'locale' => $catalog->locale()->tag, 'domain' => $catalog->domain(), 'messages' => $messages];
     }
 
     private function cacheKey(Locale $locale, string $domain): string

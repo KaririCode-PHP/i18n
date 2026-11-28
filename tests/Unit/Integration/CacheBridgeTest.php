@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Integration;
 use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
 
@@ -28,7 +29,7 @@ final class CacheBridgeTest extends TestCase
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
-    public function testRoundTripPreservesNestedValueObjects(): void
+    public function testRoundTripRebuildsTheCatalog(): void
     {
         $catalog = new MessageCatalogImpl(
             $this->ptBr,
@@ -46,8 +47,60 @@ final class CacheBridgeTest extends TestCase
         // Nested Locale value object must be intact (regression: __PHP_Incomplete_Class)
         self::assertSame('pt-BR', $restored->locale()->tag);
         self::assertSame('messages', $restored->domain());
-        // Nested CatalogStats must be intact
+        // Stats are rebuilt and flag the cache hit
         self::assertSame(1, $restored->stats()->keyCount);
+        self::assertTrue($restored->stats()->fromCache);
+    }
+
+    /**
+     * Spec V4.3.3 §23.4: the backend holds a plain array, never a
+     * serialized object, so reading it back never calls unserialize().
+     */
+    public function testTheBackendHoldsAPlainArray(): void
+    {
+        $this->bridge->set(new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A', '404' => 'Não encontrado']));
+
+        self::assertSame(
+            ['format' => 1, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => ['a' => 'A', '404' => 'Não encontrado']],
+            $this->psr16->get('i18n:pt-BR:messages'),
+        );
+        self::assertSame('Não encontrado', $this->bridge->get($this->ptBr, 'messages')?->get('404'));
+    }
+
+    public function testWarmStoresEveryCatalogAsAPlainArray(): void
+    {
+        $this->bridge->warm([
+            new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']),
+            new MessageCatalogImpl($this->ptBr, 'admin', ['b' => 'B']),
+        ]);
+
+        self::assertSame('A', $this->bridge->get($this->ptBr, 'messages')?->get('a'));
+        self::assertSame('B', $this->bridge->get($this->ptBr, 'admin')?->get('b'));
+        self::assertIsArray($this->psr16->get('i18n:pt-BR:admin'));
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function entriesThatAreMisses(): iterable
+    {
+        $serialized = serialize(new MessageCatalogImpl(Locale::of('pt-BR'), 'messages', ['a' => 'A']));
+
+        yield 'a serialized object (4.0.x format)' => [$serialized];
+        yield 'another format version' => [['format' => 2, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => ['a' => 'A']]];
+        yield 'another locale' => [['format' => 1, 'locale' => 'en', 'domain' => 'messages', 'messages' => ['a' => 'A']]];
+        yield 'another domain' => [['format' => 1, 'locale' => 'pt-BR', 'domain' => 'admin', 'messages' => ['a' => 'A']]];
+        yield 'messages missing' => [['format' => 1, 'locale' => 'pt-BR', 'domain' => 'messages']];
+        yield 'messages not an array' => [['format' => 1, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => 'A']];
+        yield 'a message that is not text' => [['format' => 1, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => ['a' => new \stdClass()]]];
+    }
+
+    #[DataProvider('entriesThatAreMisses')]
+    public function testAnEntryThatIsNotAValidCatalogIsAMiss(mixed $entry): void
+    {
+        $this->psr16->set('i18n:pt-BR:messages', $entry);
+
+        self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
     public function testInvalidateRemovesEntry(): void

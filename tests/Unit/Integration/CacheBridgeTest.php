@@ -122,7 +122,7 @@ final class CacheBridgeTest extends TestCase
                 throw new \RuntimeException('backend down');
             }
 
-            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            public function set(string $key, mixed $value, int|\DateInterval|null $ttl = null): bool
             {
                 throw new \RuntimeException('backend down');
             }
@@ -144,7 +144,7 @@ final class CacheBridgeTest extends TestCase
 
             /** @param iterable<mixed, mixed> $values */
 
-            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
             {
                 throw new \RuntimeException('backend down');
             }
@@ -180,7 +180,7 @@ final class CacheBridgeTest extends TestCase
                 return $this->store[$key] ?? $default;
             }
 
-            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            public function set(string $key, mixed $value, int|\DateInterval|null $ttl = null): bool
             {
                 $this->store[$key] = $value;
 
@@ -213,7 +213,7 @@ final class CacheBridgeTest extends TestCase
 
             /** @param iterable<mixed, mixed> $values */
 
-            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
             {
                 foreach ($values as $key => $value) {
                     if (is_string($key)) {

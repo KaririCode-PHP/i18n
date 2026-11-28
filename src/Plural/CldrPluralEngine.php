@@ -159,8 +159,8 @@ final class CldrPluralEngine implements PluralRule
      */
     private function withMillionMany(\Closure $base): \Closure
     {
-        return static fn(PluralOperands $o): PluralCategory =>
-            $o->v === 0 && $o->i !== 0 && $o->i % 1000000 === 0 ? PluralCategory::Many : $base($o);
+        return static fn(PluralOperands $o): PluralCategory
+            => $o->v === 0 && $o->i !== 0 && $o->i % 1000000 === 0 ? PluralCategory::Many : $base($o);
     }
 
     /**

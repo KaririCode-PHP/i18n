@@ -1,21 +1,24 @@
 # QD-V433-COMPLIANCE: kariricode/i18n 4.0.1
 
-- **Status: PENDING** (automated gates)
+- **Status: PASS** (automated gates)
 - **Date:** 2026-11-28
 - **Component:** kariricode/i18n 4.0.1; kariricode/contract ^2.11 (2.12.1 locked); kariricode/exception ^2.0.2 (2.0.2 locked); psr/event-dispatcher ^1.0; psr/simple-cache ^3.0
 - **Standards:** KaririCode Spec V4.3.3 §29 (gates) and §32 (supply chain); ARFA 1.3 level 1 (Structural); OWASP ASVS 5.0 level 2
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
 
-Every automated gate of §29.1 passes locally (§1). The status turns PASS
-when CI reports the same on PHP 8.4, and the suites on PHP 8.5 with the
-lowest dependencies, and FAIL if a gate fails. PASS covers the automated
-gates (G1, G4, G5, G6); G3 needs a second reviewer (§8). No score is
-assigned (E-006). This record replaces QD-V40 (2026-09-30), which measured
+Every automated gate of §29.1 passes, locally and in CI: run
+[46108081664](https://github.com/KaririCode-PHP/i18n/actions/runs/46108081664)
+passed the gates on PHP 8.4.28 and the suites on PHP 8.5.13 with the lowest
+dependencies, at `8aba601`, with ext-intl on both. The status turns FAIL if
+a gate fails. PASS covers the automated gates (G1, G4, G5, G6); G3 needs a
+second reviewer (§8). No score is assigned (E-006). This record replaces QD-V40 (2026-09-30), which measured
 the 4.0.1 review against KaririCode Specification V4.0.
 
 ## 1. Gates (Spec V4.3.3 §29.1)
 
-Measured locally on 2026-11-28 (§2).
+Measured locally on 2026-11-28 (§2). CI reported the same tests (468,
+4,140 assertions) and the same mutants, with one more time-out (1,508:
+1,354 killed, 6 timed out, 148 escaped; MSI 90.19 %).
 
 | Gate | Command | Budget | Measured | Result |
 |---|---|---|---|---|
@@ -33,10 +36,14 @@ Coverage with PCOV, suites `unit` and `integration`: lines 96.78 %
 Most tests declare no `#[CoversClass]`, so PHPUnit and Infection count
 every line a test runs.
 
+The suites also pass against the lowest versions the constraints allow, in
+CI on PHP 8.5.13: kariricode/contract 2.11.0, kariricode/exception 2.0.2,
+psr/event-dispatcher 1.0.0 and psr/simple-cache 3.0.0.
+
 `composer sbom` wrote a CycloneDX 1.5 document with 4 runtime components
 (kariricode/contract 2.12.1, kariricode/exception 2.0.2,
 psr/event-dispatcher 1.0.0, psr/simple-cache 3.0.0) and 115 development
-components marked `excluded`.
+components marked `excluded` (114 in CI).
 
 ## 2. Environment and Metadata
 
@@ -149,7 +156,6 @@ values that carry no whitespace, and match arms whose removal throws
 
 | # | Item | Closes when |
 |---|---|---|
-| 1 | CI run on GitHub Actions | the workflow passes on `main`; this record then names the run and turns PASS |
-| 2 | G3: independent review for P0 findings | a second reviewer signs off |
-| 3 | 148 escaped mutants, not all equivalent | each is killed by a test or documented as equivalent |
-| 4 | Known limits: `msgctxt` is not part of a gettext key; `selectordinal` and number, date and spellout styles need ext-intl; `CacheBridge::invalidateLocale()` cannot enumerate PSR-16 keys | a later minor (SPEC-I18N-002, ADR-I18N-003, ADR-I18N-004) |
+| 1 | G3: independent review for P0 findings | a second reviewer signs off |
+| 2 | 148 escaped mutants, not all equivalent | each is killed by a test or documented as equivalent |
+| 3 | Known limits: `msgctxt` is not part of a gettext key; `selectordinal` and number, date and spellout styles need ext-intl; `CacheBridge::invalidateLocale()` cannot enumerate PSR-16 keys | a later minor (SPEC-I18N-002, ADR-I18N-003, ADR-I18N-004) |

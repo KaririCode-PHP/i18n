@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Loader;
 use KaririCode\I18n\Contract\Loader;
 use KaririCode\I18n\Contract\MessageCatalog;
 use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -35,7 +36,7 @@ final class PhpLoader implements Loader
     public function load(string $resource, Locale $locale, string $domain): MessageCatalog
     {
         if (!is_file($resource)) {
-            throw LoaderException::fileNotFound($resource);
+            throw CatalogNotFoundException::fileNotFound($resource);
         }
 
         $start = microtime(true);

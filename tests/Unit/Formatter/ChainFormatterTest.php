@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Tests\Unit\Formatter;
 
 use KaririCode\I18n\Exception\FormatterException;
+use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Formatter\ChainFormatter;
 use KaririCode\I18n\Formatter\CldrMessageFormatter;
 use KaririCode\I18n\Formatter\SimpleFormatter;
@@ -37,7 +38,7 @@ final class ChainFormatterTest extends TestCase
             $chain->format('{n, plural, other {#}}', ['n' => 1], Locale::of('en'));
             self::fail('Expected FormatterException');
         } catch (FormatterException $e) {
-            self::assertSame('I18N_9123', $e->errorCode());
+            self::assertSame(I18nCode::NoFormatterFound, $e->errorCode);
         }
     }
 

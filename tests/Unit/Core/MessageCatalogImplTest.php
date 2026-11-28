@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Tests\Unit\Core;
 
 use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\TestCase;
@@ -162,7 +163,7 @@ final class MessageCatalogImplTest extends TestCase
             new MessageCatalogImpl($this->locale, 'd', ['feature' => ['enabled' => true]]);
             self::fail('Expected LoaderException');
         } catch (LoaderException $e) {
-            self::assertSame('I18N_9115', $e->errorCode());
+            self::assertSame(I18nCode::InvalidCatalogMessage, $e->errorCode);
             self::assertStringContainsString('feature.enabled', $e->getMessage());
         }
     }

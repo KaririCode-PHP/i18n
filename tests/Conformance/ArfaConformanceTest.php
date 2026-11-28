@@ -43,7 +43,9 @@ final class ArfaConformanceTest extends TestCase
 
     public function testEnumsArePure(): void
     {
-        self::assertSame([], $this->filesMatching('src', '/\benum\s+\w+\s*:\s*(?:string|int)\b/'), 'E-003');
+        // E-003: a backing type only where an external contract needs one —
+        // I18nCode implements kariricode/exception's ErrorCode.
+        self::assertSame(['src/Exception/I18nCode.php'], $this->filesMatching('src', '/\benum\s+\w+\s*:\s*(?:string|int)\b/'), 'E-003');
     }
 
     public function testNoToArrayOrFromArray(): void
@@ -194,17 +196,10 @@ final class ArfaConformanceTest extends TestCase
 
     public function testErrorCodesAreUniqueAndInTheComponentRange(): void
     {
-        $codes = [];
-        foreach ($this->files('src/Exception') as $file) {
-            preg_match_all("/'I18N_(\d{4})'/", $this->read($file), $matches);
-            foreach ($matches[1] as $code) {
-                self::assertGreaterThanOrEqual(9100, (int) $code);
-                self::assertLessThanOrEqual(9199, (int) $code);
-                $codes[] = $code;
-            }
+        foreach (\KaririCode\I18n\Exception\I18nCode::cases() as $code) {
+            self::assertGreaterThanOrEqual(9100, $code->value, $code->name);
+            self::assertLessThanOrEqual(9199, $code->value, $code->name);
         }
-
-        self::assertSame(array_values(array_unique($codes)), $codes, 'duplicate error code');
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────

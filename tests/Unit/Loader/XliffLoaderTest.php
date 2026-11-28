@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Loader;
 
+use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Loader\XliffLoader;
 use KaririCode\I18n\ValueObject\Locale;
@@ -134,7 +135,7 @@ final class XliffLoaderTest extends TestCase
 
     public function testThrowsOnMissingFile(): void
     {
-        $this->expectException(LoaderException::class);
+        $this->expectException(CatalogNotFoundException::class);
 
         $this->loader->load('/non/existent.xlf', $this->locale, 'messages');
     }

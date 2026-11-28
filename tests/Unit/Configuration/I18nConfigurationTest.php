@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Configuration;
 use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Exception\ConfigurationException;
+use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +53,7 @@ final class I18nConfigurationTest extends TestCase
             I18nConfiguration::fromConfig(['suported_locales' => ['en']]);
             self::fail('Expected ConfigurationException');
         } catch (ConfigurationException $e) {
-            self::assertSame('I18N_9161', $e->errorCode());
+            self::assertSame(I18nCode::UnknownOption, $e->errorCode);
             self::assertStringContainsString('suported_locales', $e->getMessage());
         }
     }
@@ -67,7 +68,7 @@ final class I18nConfigurationTest extends TestCase
             I18nConfiguration::fromConfig($config);
             self::fail('Expected ConfigurationException');
         } catch (ConfigurationException $e) {
-            self::assertSame('I18N_9160', $e->errorCode());
+            self::assertSame(I18nCode::InvalidOption, $e->errorCode);
         }
     }
 

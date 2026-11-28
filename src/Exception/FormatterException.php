@@ -4,43 +4,53 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
-final class FormatterException extends I18nException
+use KaririCode\Exception\ConfigurationException as ConfigurationBase;
+
+// ── Exception: FormatterException ────────────────────────────────────
+// A message pattern no formatter can render (9120–9129).
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Rejects a message pattern: an ICU pattern that does not parse, a pattern
+ * that needs ext-intl where it is missing, or a template no registered
+ * formatter supports. Patterns come from the application's catalogs.
+ *
+ * Preconditions: built only through its named constructors.
+ *
+ * Thread-safety: immutable once built.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     try {
+ *         $text = $formatter->format('{n, plural, one {# item}}', ['n' => 2], $locale);
+ *     } catch (FormatterException $e) {
+ *         $badPattern = $e->errorCode === I18nCode::IcuPatternError;
+ *     }
+ *
+ * References: ADR-I18N-004, ADR-I18N-008; Spec V4.3.3 §8.4
+ * (Configuration family). ARFA 1.3 P5: coded failures.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ */
+final class FormatterException extends ConfigurationBase implements I18nException
 {
-    public static function icuPatternError(string $pattern, string $detail, ?\Throwable $prev = null): self
+    public static function icuPatternError(string $pattern, string $detail, ?\Throwable $previous = null): self
     {
-        $truncated = strlen($pattern) > 80 ? substr($pattern, 0, 80) . '…' : $pattern;
-
-        return new self(
-            "ICU MessageFormat pattern error in \"{$truncated}\": {$detail}.",
-            'I18N_9120',
-            $prev,
-        );
-    }
-
-    public static function missingParameter(string $name, string $pattern): self
-    {
-        return new self(
-            "Required ICU parameter \"{$name}\" not provided for pattern \"{$pattern}\".",
-            'I18N_9121',
-        );
+        return new self(I18nCode::IcuPatternError, 'ICU MessageFormat pattern error in ' . self::quote($pattern) . ": {$detail}", $previous);
     }
 
     public static function extIntlRequired(): self
     {
         return new self(
-            'IcuFormatter requires ext-intl. Install the PHP intl extension'
-            . ' or use SimpleFormatter for {placeholder} patterns.',
-            'I18N_9122',
+            I18nCode::IntlExtensionRequired,
+            'IcuFormatter requires ext-intl; install the intl extension or use SimpleFormatter for {placeholder} patterns',
         );
     }
 
     public static function unknownFormatter(string $template): self
     {
-        $truncated = strlen($template) > 60 ? substr($template, 0, 60) . '…' : $template;
-
-        return new self(
-            "No formatter supports template: \"{$truncated}\".",
-            'I18N_9123',
-        );
+        return new self(I18nCode::NoFormatterFound, 'No formatter supports the template ' . self::quote($template));
     }
 }

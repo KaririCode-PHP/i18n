@@ -4,39 +4,41 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
-// ── Exception: I18nException (base) ──────────────────────────────────
-// Error code range: I18N_9100–I18N_9199
+use KaririCode\Contract\Exception\ExceptionInterface;
+use KaririCode\Exception\ErrorCode;
+
+// ── Exception: I18nException ─────────────────────────────────────────
+// Marker of every exception the package throws.
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Root exception for all KaririCode\I18n errors.
+ * The marker every exception of kariricode/i18n implements, so one
+ * `catch` covers the package; each concrete exception also extends the
+ * kariricode/exception base of exactly one kariricode/contract family and
+ * carries an I18nCode case in `$errorCode`.
  *
- * All specialised exceptions extend this class, allowing callers to
- * catch either the specific subtype or the root type.
+ * Preconditions: implemented only by the final exceptions of this
+ * namespace.
  *
- * Error code allocation:
- *   9100–9109  Locale errors (InvalidLocaleException)
- *   9110–9119  Loader errors (LoaderException)
- *   9120–9129  Formatter / ICU errors (FormatterException)
- *   9130–9132  Translation not found (TranslationNotFoundException)
- *   9133–9139  Translation key validation (InvalidTranslationKeyException)
- *   9140–9149  Fallback / negotiation errors
- *   9150–9159  Coverage analysis errors
- *   9160–9169  Configuration errors
- *   9170–9199  Reserved
+ * Thread-safety: an interface; no state.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     try {
+ *         $translator->trans('checkout.total', ['amount' => $amount]);
+ *     } catch (I18nException $e) {
+ *         $missing = $e->errorCode === I18nCode::TranslationMissing;
+ *     }
+ *
+ * References: ADR-I18N-008; Spec V4.3.3 §8.4. ARFA 1.3 P5: one catch
+ * point, coded failures.
+ *
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/README.md
  */
-class I18nException extends \RuntimeException
+interface I18nException extends ExceptionInterface
 {
-    public function __construct(
-        string $message,
-        private readonly string $errorCode,
-        ?\Throwable $previous = null,
-    ) {
-        parent::__construct($message, 0, $previous);
-    }
-
-    public function errorCode(): string
-    {
-        return $this->errorCode;
-    }
+    /** The I18nCode case of the failure; `getCode()` is its integer. */
+    public ErrorCode $errorCode { get; }
 }

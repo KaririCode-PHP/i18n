@@ -4,36 +4,44 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
+use KaririCode\Exception\NotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 
-final class TranslationNotFoundException extends I18nException
+// ── Exception: TranslationNotFoundException ──────────────────────────
+// A key absent from every catalog of the fallback chain (9130).
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Reports a translation key that no catalog of the fallback chain holds,
+ * thrown only under `FallbackMode::ThrowException`.
+ *
+ * Preconditions: built only through its named constructor; the key and
+ * domain come from the application's code.
+ *
+ * Thread-safety: immutable once built.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     try {
+ *         $text = $strictTranslator->trans('checkout.title');
+ *     } catch (TranslationNotFoundException $e) {
+ *         $missing[] = $e->getMessage();
+ *     }
+ *
+ * References: ADR-I18N-006, ADR-I18N-008; Spec V4.3.3 §8.4 (NotFound
+ * family). ARFA 1.3 P5: coded failures.
+ *
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/README.md
+ */
+final class TranslationNotFoundException extends NotFoundException implements I18nException
 {
     public static function keyMissing(string $key, Locale $locale, string $domain): self
     {
         return new self(
-            "Translation key \"{$key}\" not found in domain \"{$domain}\" for locale \"{$locale}\".",
-            'I18N_9130',
-        );
-    }
-
-    public static function keyMissingAfterFallback(
-        string $key,
-        Locale $locale,
-        string $domain,
-        Locale $fallbackLocale,
-    ): self {
-        return new self(
-            "Translation key \"{$key}\" not found in domain \"{$domain}\""
-            . " for locale \"{$locale}\" or fallback \"{$fallbackLocale}\".",
-            'I18N_9131',
-        );
-    }
-
-    public static function catalogNotLoaded(Locale $locale, string $domain): self
-    {
-        return new self(
-            "Catalog for locale \"{$locale}\" and domain \"{$domain}\" has not been loaded.",
-            'I18N_9132',
+            I18nCode::TranslationMissing,
+            'Translation key ' . self::quote($key) . ' not found in domain ' . self::quote($domain) . ' for locale ' . self::quote($locale->tag),
         );
     }
 }

@@ -33,7 +33,7 @@ final readonly class I18nConfiguration
      * @param list<Locale>                          $supportedLocales
      * @param array<string, array<string, string>>  $translationPaths canonical tag → domain → path
      * @param array<string, list<Locale>>           $customFallbacks  canonical tag → fallback chain
-     * @param list<callable(object): void>          $eventListeners
+     * @param list<callable>                        $eventListeners
      */
     private function __construct(
         public Locale $defaultLocale,
@@ -147,6 +147,7 @@ final readonly class I18nConfiguration
                 throw ConfigurationException::invalidOption('translation_paths', 'a map of locale → domain → path', $domains);
             }
 
+            /** @var mixed $path configuration values are untyped; checked below. */
             foreach ($domains as $domain => $path) {
                 if (!is_string($domain) || !is_string($path) || $path === '') {
                     throw ConfigurationException::invalidOption('translation_paths', 'domain → path strings', $path);
@@ -175,6 +176,7 @@ final readonly class I18nConfiguration
             }
 
             $locales = [];
+            /** @var mixed $fallbackTag configuration values are untyped; checked below. */
             foreach ($chain as $fallbackTag) {
                 if (!is_string($fallbackTag)) {
                     throw ConfigurationException::invalidOption('custom_fallbacks', 'locale tag strings', $fallbackTag);
@@ -189,7 +191,10 @@ final readonly class I18nConfiguration
     }
 
     /**
-     * @return list<callable(object): void>
+     * Callables from configuration; their signatures are only checked
+     * when an event reaches them.
+     *
+     * @return list<callable>
      */
     private static function listeners(mixed $value): array
     {

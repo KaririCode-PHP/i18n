@@ -95,12 +95,14 @@ final class ArfaConformanceTest extends TestCase
     public function testComposerDeclaresConformanceLevelOne(): void
     {
         $extra = $this->composer()['extra'] ?? null;
-        $arfa = is_array($extra) ? ($extra['arfa'] ?? null) : null;
+        $kariricode = is_array($extra) ? ($extra['kariricode'] ?? null) : null;
+        self::assertIsArray($kariricode, 'E-044');
+        $arfa = $kariricode['arfa'] ?? null;
 
         self::assertIsArray($arfa, 'E-009');
         self::assertSame(1, $arfa['level'] ?? null, 'E-009');
         self::assertSame('1.3', $arfa['version'] ?? null);
-        self::assertSame('V4.0', $arfa['spec'] ?? null);
+        self::assertSame('4.3.3', $kariricode['spec'] ?? null);
     }
 
     // ── Code Quality Directive V4.0 ──────────────────────────────────────

@@ -22,6 +22,9 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class UrlDetector implements LocaleDetector
 {
+    /** A path that starts with a language tag segment: /pt-BR/… or /en. */
+    private const string PATH_PREFIX = '#^/([a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*)(?:/|\z)#';
+
     /** @var array<string, true> lowercase tag index */
     private readonly array $supportedIndex;
 
@@ -44,38 +47,56 @@ final class UrlDetector implements LocaleDetector
     public function detect(array $context): ?Locale
     {
         // 1. URL path prefix: /en-US/...  or  /pt-BR/...
-        $path = $context['path'] ?? $context['request_uri'] ?? null;
-        if (is_string($path)) {
-            if (preg_match('#^/([a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*)(/|$)#', $path, $m) === 1) {
-                $tag = $m[1];
-                if (isset($this->supportedIndex[strtolower($tag)])) {
-                    try {
-                        return Locale::of($tag);
-                    } catch (InvalidLocaleException) {
-                        // malformed — continue
-                    }
-                }
-            }
-        }
-
         // 2. Query string: ?lang=pt-BR
-        $query = $context['query'] ?? null;
-        $queryLocale = (is_array($query) ? ($query[$this->queryParam] ?? null) : null)
-            ?? $context[$this->queryParam]
-            ?? null;
+        return $this->fromPath($context['path'] ?? $context['request_uri'] ?? null)
+            ?? $this->fromQuery(self::queryValue($context, $this->queryParam));
+    }
 
-        if (is_string($queryLocale) && $queryLocale !== '') {
-            try {
-                $locale = Locale::of($queryLocale);
-                if (isset($this->supportedIndex[strtolower($locale->tag)])) {
-                    return $locale;
-                }
-            } catch (InvalidLocaleException) {
-                // malformed — continue
-            }
+    private function fromPath(mixed $path): ?Locale
+    {
+        if (!is_string($path) || preg_match(self::PATH_PREFIX, $path, $match) !== 1) {
+            return null;
         }
 
-        return null;
+        return isset($this->supportedIndex[strtolower($match[1])]) ? self::locale($match[1]) : null;
+    }
+
+    private function fromQuery(mixed $value): ?Locale
+    {
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        $locale = self::locale($value);
+
+        return $locale !== null && isset($this->supportedIndex[strtolower($locale->tag)]) ? $locale : null;
+    }
+
+    /**
+     * The query parameter, from a "query" map or, failing that, from the
+     * context bag itself.
+     *
+     * @param array<string, mixed> $context
+     */
+    private static function queryValue(array $context, string $parameter): mixed
+    {
+        if (isset($context['query']) && is_array($context['query']) && isset($context['query'][$parameter])) {
+            return $context['query'][$parameter];
+        }
+
+        return $context[$parameter] ?? null;
+    }
+
+    /**
+     * The locale of a tag, or null when the tag is malformed.
+     */
+    private static function locale(string $tag): ?Locale
+    {
+        try {
+            return Locale::of($tag);
+        } catch (InvalidLocaleException) {
+            return null;
+        }
     }
 
     #[\Override]

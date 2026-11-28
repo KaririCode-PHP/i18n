@@ -72,6 +72,7 @@ final class HeaderDetector implements LocaleDetector
             return null;
         }
 
+        /** @var mixed $value header values are untyped; narrowed below. */
         foreach ($headers as $name => $value) {
             if (!is_string($name) || strcasecmp($name, 'accept-language') !== 0) {
                 continue;
@@ -82,12 +83,29 @@ final class HeaderDetector implements LocaleDetector
             }
 
             if (is_array($value)) {
-                $lines = array_filter($value, is_string(...));
-
-                return $lines === [] ? null : implode(',', $lines);
+                return self::joinLines($value);
             }
         }
 
         return null;
+    }
+
+    /**
+     * The string lines of a PSR-7 header, joined with ','; null if none.
+     *
+     * @param array<array-key, mixed> $lines
+     */
+    private static function joinLines(array $lines): ?string
+    {
+        $strings = [];
+
+        /** @var mixed $line PSR-7 promises strings; anything else is skipped. */
+        foreach ($lines as $line) {
+            if (is_string($line)) {
+                $strings[] = $line;
+            }
+        }
+
+        return $strings === [] ? null : implode(',', $strings);
     }
 }

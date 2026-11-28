@@ -37,7 +37,7 @@ final class MessageResolver
     private array $translationPaths = [];
 
     /**
-     * @param list<callable(object): void> $eventListeners Optional PSR-14-style listeners
+     * @param list<callable> $eventListeners Optional PSR-14-style listeners, called with each event
      */
     public function __construct(
         private readonly Loader $loader,

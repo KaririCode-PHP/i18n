@@ -1,11 +1,23 @@
 includes:
-    - vendor/phpstan/phpstan-strict-rules/rules.neon
-    - vendor/phpstan/phpstan-phpunit/extension.neon
-    - vendor/phpstan/phpstan-phpunit/rules.neon
+    # phpstan-strict-rules and phpstan-phpunit, as before (ADR-I18N-007), and
+    # Spec V4.3.3 §13: cognitive complexity <= 15 per method. kcode installs
+    # all three with the toolchain (devkit.php).
+    - .kcode/vendor/phpstan/phpstan-strict-rules/rules.neon
+    - .kcode/vendor/phpstan/phpstan-phpunit/extension.neon
+    - .kcode/vendor/phpstan/phpstan-phpunit/rules.neon
+    - .kcode/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
 
 parameters:
     level: max
+    phpVersion: 80400
+    # src and tests, as before; the shared tools in tools/ are not package
+    # code and are analysed where they are maintained (ADR-I18N-007).
     paths:
         - src
         - tests
     treatPhpDocTypesAsCertain: false
+    cognitive_complexity:
+        function: 15
+        class: 1000
+        dependency_tree: 1000
+        dependency_tree_types: []

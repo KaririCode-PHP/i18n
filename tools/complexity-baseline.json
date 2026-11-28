@@ -1,0 +1,8 @@
+{
+    "parameters": {
+        "Translator::transChoice": "trans() plus the count: key, count, parameters, domain and locale. A parameter object would make every call site build one for the common one- and two-argument calls (ADR-I18N-007).",
+        "MessageTranslator::transChoice": "Implements Translator::transChoice(); its signature is the contract's.",
+        "MessageCatalogImpl::__construct": "Locale, domain and messages, plus the two optional measurements its CatalogStats reports (load time, cache hit). Only the first two are promoted, so the exemption for readonly parameter objects does not apply.",
+        "MessageResolver::__construct": "Its five promoted readonly collaborators (loader, cache, fallback strategy, fallback mode, listeners), wired by I18nServiceProvider. The class keeps a mutable catalog registry, so it is not a readonly parameter object."
+    }
+}

@@ -40,6 +40,7 @@ final class CookieDetector implements LocaleDetector
     #[\Override]
     public function detect(array $context): ?Locale
     {
+        /** @var mixed $cookies the context bag is untyped; narrowed below. */
         $cookies = $context['cookies'] ?? $context['cookie'] ?? null;
         $value = is_array($cookies) ? ($cookies[$this->cookieName] ?? null) : null;
 
@@ -53,11 +54,14 @@ final class CookieDetector implements LocaleDetector
             return null;
         }
 
-        if ($this->accepted === [] || isset($this->accepted[$locale->tag]) || isset($this->accepted[$locale->language])) {
-            return $locale;
-        }
+        return $this->accepts($locale) ? $locale : null;
+    }
 
-        return null;
+    private function accepts(Locale $locale): bool
+    {
+        return $this->accepted === []
+            || isset($this->accepted[$locale->tag])
+            || isset($this->accepted[$locale->language]);
     }
 
     #[\Override]

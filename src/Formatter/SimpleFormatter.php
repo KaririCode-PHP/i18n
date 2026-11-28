@@ -41,6 +41,7 @@ final class SimpleFormatter implements Formatter
         }
 
         $values = [];
+        /** @var mixed $value parameters are untyped; stringify() decides. */
         foreach ($parameters as $key => $value) {
             $values[(string) $key] = $this->stringify($value);
         }

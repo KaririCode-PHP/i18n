@@ -7,10 +7,23 @@ namespace KaririCode\I18n\Enum;
 // ── Enum: TextDirection ──────────────────────────────────────────────
 
 /**
- * Unicode bidirectional text direction.
+ * The writing direction of a locale, with the HTML dir value and a CSS
+ * class for layout switches.
  *
- * Used for HTML dir attribute injection and RTL layout toggles.
- * Reference: https://www.w3.org/International/articles/inline-bidi-markup/
+ * Preconditions: none.
+ *
+ * Thread-safety: an enum; immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $dir = Locale::of('ar')->textDirection()->htmlAttribute();
+ *
+ * References: ADR-I18N-001; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
+ * P4: no output format assumed.
+ *
+ * @see https://www.w3.org/International/articles/inline-bidi-markup/
  */
 enum TextDirection
 {

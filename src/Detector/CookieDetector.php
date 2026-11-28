@@ -11,12 +11,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Detector: CookieDetector ─────────────────────────────────────────
 
 /**
- * Detects the locale from a cookie (context key "cookies" or "cookie").
+ * Detects the locale from a cookie (context key "cookies" or "cookie"). A
+ * cookie is user-controlled input: when a supported set is given, a value
+ * outside it is "no opinion" instead of a locale that would be rejected
+ * later; an empty set accepts any well-formed tag.
  *
- * A cookie is user-controlled input: when a supported set is given, a
- * value outside it yields "no opinion" instead of a locale that would
- * later be rejected. An empty set accepts any well-formed tag.
- * Priority 40 — after URL and Accept-Language.
+ * Preconditions: the cookie bag maps names to strings.
+ *
+ * Thread-safety: immutable after construction.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $detector = new CookieDetector('locale', [Locale::of('en'), Locale::of('pt-BR')]);
+ *     $locale = $detector->detect(['cookies' => $_COOKIE]);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5, §20.1 (input is hostile until
+ * validated). ARFA 1.3 P4: a context bag. Priority 40.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc6265
  */
 final class CookieDetector implements LocaleDetector
 {

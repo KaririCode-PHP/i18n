@@ -7,10 +7,23 @@ namespace KaririCode\I18n\ValueObject;
 // ── ValueObject: CatalogStats ────────────────────────────────────────
 
 /**
- * Operational statistics for a MessageCatalog instance.
+ * The operational numbers of one catalog: key count, empty values, load
+ * time, size in bytes and whether it came from a cache.
  *
- * Produced by MessageCatalog::stats() — zero external calls.
- * ARFA 1.3 P5 — continuous observability.
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $line = $catalog->stats()->summary();
+ *
+ * References: ADR-I18N-003; Spec V4.3.3 §5.2. ARFA 1.3 P5: catalog
+ * telemetry.
+ *
+ * @see https://opentelemetry.io/docs/concepts/signals/metrics/
  */
 final readonly class CatalogStats
 {

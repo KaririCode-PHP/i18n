@@ -16,13 +16,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Immutable, flat-indexed implementation of MessageCatalog.
+ * The immutable, flat catalog of one locale and domain. Nested arrays are
+ * flattened on construction (['foo' => ['bar' => 'baz']] becomes
+ * ['foo.bar' => 'baz']), so get() is one array lookup, and every leaf is
+ * checked: a message that is not text raises LoaderException (9115).
  *
- * Nested PHP arrays are flattened on construction:
- *   ['foo' => ['bar' => 'baz']] → ['foo.bar' => 'baz']
+ * Preconditions: leaves are strings, numbers, null or Stringable objects.
  *
- * This gives O(1) get() at translation time with no tree traversal.
- * Memory cost: one extra string per nested separator — acceptable.
+ * Thread-safety: immutable; merge() returns a new catalog.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $catalog = new MessageCatalogImpl(Locale::of('pt-BR'), 'messages', ['app' => ['title' => 'Início']]);
+ *     $title = $catalog->get('app.title');
+ *
+ * References: ADR-I18N-002, ADR-I18N-007 (the constructor's parameters);
+ * Spec V4.3.3 §5.2. ARFA 1.3 P1: immutable snapshot; P5: stats().
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 final readonly class MessageCatalogImpl implements MessageCatalog
 {

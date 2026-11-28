@@ -31,19 +31,30 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Composition root for the I18n component.
+ * The composition root of the package: builds the resolver, the
+ * translator, the locale context and the detector chain from one validated
+ * configuration, and exposes them to a container.
  *
- * ```php
- * $provider = I18nServiceProvider::create([
- *     'default_locale'    => 'en',
- *     'supported_locales' => ['en', 'pt-BR', 'es'],
- *     'translation_paths' => [
- *         'en'    => ['messages' => __DIR__ . '/lang/en/messages.php'],
- *         'pt-BR' => ['messages' => __DIR__ . '/lang/pt-BR/messages.php'],
- *     ],
- * ]);
- * $translator = $provider->translator();
- * ```
+ * Preconditions: catalog paths exist and use a supported format; an
+ * unsupported one fails here (LoaderException, 9114).
+ *
+ * Thread-safety: holds the graph it built; share it read-only.
+ *
+ * Side effects: registers the catalog paths; no catalog is read until a
+ * translation needs it.
+ *
+ * Example:
+ *
+ *     $translator = I18nServiceProvider::create([
+ *         'default_locale' => 'en',
+ *         'supported_locales' => ['en', 'pt-BR'],
+ *         'translation_paths' => ['pt-BR' => ['messages' => __DIR__ . '/lang/pt-BR.php']],
+ *     ])->translator();
+ *
+ * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P4: no container
+ * required.
+ *
+ * @see https://www.php-fig.org/psr/psr-11/
  */
 final class I18nServiceProvider
 {

@@ -10,19 +10,31 @@ namespace KaririCode\I18n\ValueObject;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * CLDR plural operands of a number, as consumed by plural rules.
+ * The CLDR plural operands of a number: n (absolute value), i (integer
+ * digits), v (visible fraction digits), f and t (fraction digits with and
+ * without trailing zeros).
  *
- *   n — absolute value
- *   i — integer digits of n
- *   v — number of visible fraction digits (with trailing zeros)
- *   f — visible fraction digits as an integer (with trailing zeros)
- *   t — visible fraction digits as an integer (without trailing zeros)
+ * PHP floats carry no visible digits, so a float is first written the way
+ * ICU's default decimal format writes it — at most three fraction digits,
+ * trailing zeros dropped: 1.5 has v=1, 2.0 has v=0, 1.23456 reads as
+ * "1.235" with v=3. Plural selection then matches ext-intl for the same
+ * argument.
  *
- * PHP floats carry no "visible" digits, so a float is rendered the way
- * ICU's default decimal format renders it — at most three fraction
- * digits, trailing zeros dropped — before the operands are read. This
- * keeps plural selection identical to ext-intl for the same argument:
- * 1.5 → v=1, 2.0 → v=0, 1.23456 → "1.235" → v=3.
+ * Preconditions: built through of().
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $operands = PluralOperands::of(1.5);
+ *     $fractionDigits = $operands->v;
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
+ * value.
+ *
+ * @see https://unicode.org/reports/tr35/tr35-numbers.html#Operands
  */
 final readonly class PluralOperands
 {

@@ -11,20 +11,36 @@ use KaririCode\I18n\ValueObject\PluralOperands;
 
 // ── Plural: CldrPluralEngine ─────────────────────────────────────────
 // Pure PHP cardinal plural rules for 43 CLDR locales — no ext-intl.
-// Rules follow CLDR 47 and are verified against ICU 77.1 in the tests.
+// Rules follow CLDR 47; the parity suite compares them with ext-intl.
 // Reference: https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Pure PHP implementation of CLDR cardinal plural rules.
+ * CLDR cardinal plural rules in pure PHP. Each rule is written in the TR35
+ * operands (n, i, v, f, t) of PluralOperands, so it can be compared line by
+ * line with the CLDR chart; the parity suite compares every rule with
+ * ext-intl. Lookup tries the full tag first ("pt-PT" has its own rule), then
+ * the language.
  *
- * Every rule is written in terms of the TR35 operands (n, i, v, f, t)
- * exposed by PluralOperands, so each closure can be compared line by
- * line with the CLDR chart. Locale lookup tries the full tag first
- * ("pt-PT" has its own rule) and then the language subtag.
+ * Languages without an entry resolve to "other": right for the
+ * CJK/Thai/Indonesian family, a known limit otherwise (supportedLocales()
+ * lists the covered tags).
  *
- * Languages without an entry resolve to "other" — correct for the
- * CJK/Thai/Indonesian family, and a documented limitation otherwise.
+ * Preconditions: none.
+ *
+ * Thread-safety: the rule table is built once in the constructor and only
+ * read afterwards.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $category = (new CldrPluralEngine())->categorize(1.5, Locale::of('fr'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no ext-intl
+ * needed.
+ *
+ * @see https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
  */
 final class CldrPluralEngine implements PluralRule
 {

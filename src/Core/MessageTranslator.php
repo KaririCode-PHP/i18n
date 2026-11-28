@@ -9,18 +9,34 @@ use KaririCode\I18n\Contract\Translator;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Core: MessageTranslator ──────────────────────────────────────────
-// ARFA 1.3 P1+P2+P3 — Immutable context binding, reactive resolution,
-// adaptive locale detection.
+// ARFA 1.3 P1 — immutable context binding: withLocale() and
+// withDomain() return new translators.
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Primary Translator implementation.
+ * The Translator: asks MessageResolver for the template and the formatter
+ * for the text, with the plural count passed as the "count" parameter.
+ * withLocale() and withDomain() return new translators bound to another
+ * locale or domain.
  *
- * Orchestrates MessageResolver (catalog lookup + fallback) and
- * Formatter (ICU/simple parameter substitution).
+ * Preconditions: the locale given per call, if any, is supported by the
+ * locale context.
  *
- * Immutable per-request via withLocale() / withDomain() — safe for
- * Swoole coroutines and ReactPHP event loops.
+ * Thread-safety: holds only readonly collaborators; safe to share, and the
+ * with*() copies keep request state apart.
+ *
+ * Side effects: those of the resolver (catalog loading, cache writes,
+ * events).
+ *
+ * Example:
+ *
+ *     $pt = $translator->withLocale(Locale::of('pt-BR'));
+ *     $text = $pt->trans('checkout.total', ['amount' => '10,00']);
+ *
+ * References: ADR-I18N-006, ADR-I18N-007; Spec V4.3.3 §5. ARFA 1.3 P1:
+ * with*() return new instances; P4: no transport types.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 final class MessageTranslator implements Translator
 {

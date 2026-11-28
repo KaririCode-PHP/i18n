@@ -18,37 +18,30 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Loads translations from XLIFF 1.2 and 2.0 files.
+ * Reads XLIFF 1.2 (namespaced or not) and 2.x files, the exchange format of
+ * translation tools (Trados, memoQ, Phrase, Lokalise, Crowdin): the target of
+ * each unit, or its source while untranslated, with all its segments (and
+ * the whitespace between them) joined and the text of inline markup kept.
  *
- * XLIFF 1.2 format:
- * ```xml
- * <xliff version="1.2">
- *   <file source-language="en" target-language="pt-BR">
- *     <body>
- *       <trans-unit id="app.welcome">
- *         <source>Welcome!</source>
- *         <target>Bem-vindo!</target>
- *       </trans-unit>
- *     </body>
- *   </file>
- * </xliff>
- * ```
+ *   <xliff version="2.0" srcLang="en" trgLang="pt-BR"><file id="messages">
+ *     <unit id="app.welcome"><segment><source>Welcome!</source><target>Bem-vindo!</target></segment></unit>
+ *   </file></xliff>
  *
- * XLIFF 2.0 format:
- * ```xml
- * <xliff version="2.0" srcLang="en" trgLang="pt-BR">
- *   <file id="messages">
- *     <unit id="app.welcome">
- *       <segment>
- *         <source>Welcome!</source>
- *         <target>Bem-vindo!</target>
- *       </segment>
- *     </unit>
- *   </file>
- * </xliff>
- * ```
+ * Preconditions: ext-simplexml (bundled with PHP); malformed XML raises
+ * LoaderException (9111).
  *
- * Requires ext-simplexml (bundled with PHP — no extra dependency).
+ * Thread-safety: holds no state.
+ *
+ * Side effects: reads the file; libxml errors are collected, not printed.
+ *
+ * Example:
+ *
+ *     $catalog = (new XliffLoader())->load(__DIR__ . '/lang/pt-BR.xlf', Locale::of('pt-BR'), 'messages');
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: a standard
+ * exchange format.
+ *
+ * @see https://docs.oasis-open.org/xliff/xliff-core/v2.1/xliff-core-v2.1.html
  */
 final class XliffLoader implements Loader
 {

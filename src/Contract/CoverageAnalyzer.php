@@ -10,12 +10,24 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: CoverageAnalyzer ───────────────────────────────────────
 
 /**
- * Audits translation coverage across locales and domains.
+ * The port for auditing translation coverage: which keys of a reference
+ * locale are missing, extra or empty in another, for CI gates and
+ * dashboards.
  *
- * Answers: "Which keys are missing in pt_BR that exist in en?"
- * Used by the kcode i18n:audit CLI command and CI quality gates.
+ * Preconditions: the catalogs it compares can be loaded.
  *
- * ARFA 1.3 P5 — continuous observability.
+ * Thread-safety: up to the implementation.
+ *
+ * Side effects: loads catalogs through the implementation's loader.
+ *
+ * Example:
+ *
+ *     $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+ *     $ok = $report->passes(95.0);
+ *
+ * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: coverage as data.
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 interface CoverageAnalyzer
 {

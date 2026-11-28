@@ -12,12 +12,28 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Fired when a translation key cannot be resolved in any fallback locale.
+ * Raised when a key is absent from every catalog of the fallback chain,
+ * under the fallback modes that report it (ReturnKeyAndDispatchEvent,
+ * ThrowException): feed monitoring, translation queues or CI alerts.
  *
- * Subscribe to this event to:
- *   - Log missing translations to a monitoring system
- *   - Auto-queue keys for translation in a SaaS platform
- *   - Trigger CI alerts on new missing keys
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none; `$occurredAt` is read from the clock when built.
+ *
+ * Example:
+ *
+ *     $listener = static function (object $event) use ($logger): void {
+ *         if ($event instanceof TranslationMissing) {
+ *             $logger->notice('missing translation', ['key' => $event->key]);
+ *         }
+ *     };
+ *
+ * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
+ * events.
+ *
+ * @see https://www.php-fig.org/psr/psr-14/
  */
 final readonly class TranslationMissing
 {

@@ -7,18 +7,28 @@ namespace KaririCode\I18n\Attribute;
 // ── Attribute: TranslationDomain ─────────────────────────────────────
 
 /**
- * Binds a class to a specific translation domain.
+ * Binds a class to the translation domain its messages live in, so a
+ * container or a tool can hand it a translator scoped with withDomain().
+ * Nothing in this package reads it.
  *
- * When a Translator is injected into a class decorated with this
- * attribute, the DI container automatically calls withDomain().
+ * Preconditions: `$domain` names a domain present in the catalogs.
  *
- * ```php
- * #[TranslationDomain('emails')]
- * final readonly class WelcomeEmailBuilder
- * {
- *     public function __construct(private readonly Translator $t) {}
- * }
- * ```
+ * Thread-safety: an immutable attribute instance.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     #[TranslationDomain('emails')]
+ *     final readonly class WelcomeEmailBuilder
+ *     {
+ *         public function __construct(private Translator $translator) {}
+ *     }
+ *
+ * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P1: an immutable
+ * value.
+ *
+ * @see https://www.php.net/manual/en/language.attributes.overview.php
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class TranslationDomain

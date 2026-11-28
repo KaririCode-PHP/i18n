@@ -9,16 +9,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: CatalogCache ───────────────────────────────────────────
 
 /**
- * Caches compiled MessageCatalog instances.
+ * The port for caching built catalogs by locale and domain, so a catalog is
+ * parsed once and reused, whatever stores it (process memory, a PSR-16
+ * backend, shared memory).
  *
- * Separating catalog caching from PSR-16 allows specialized
- * implementations (opcode cache, shared memory) without coupling
- * to a specific cache backend.
+ * Preconditions: implementations treat a failing store as a miss; a cache
+ * never breaks translation.
  *
- * ARFA 1.3 P2 — reactive: warm() pre-populates asynchronously.
+ * Thread-safety: up to the implementation.
  *
- * @see \KaririCode\I18n\Cache\NullCatalogCache
- * @see \KaririCode\I18n\Integration\CacheBridge
+ * Side effects: writes to the implementation's store.
+ *
+ * Example:
+ *
+ *     $catalog = $cache->get($locale, 'messages') ?? $loader->load($path, $locale, 'messages');
+ *     $cache->set($catalog);
+ *
+ * References: ADR-I18N-003; Spec V4.3.3 §5 (contracts as interfaces). ARFA
+ * 1.3 P4: no backend in the contract.
+ *
+ * @see https://www.php-fig.org/psr/psr-16/
  */
 interface CatalogCache
 {

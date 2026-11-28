@@ -12,17 +12,25 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Loader: ChainLoader ──────────────────────────────────────────────
 
 /**
- * Delegates to the first Loader that supports the given resource.
+ * Delegates to the first loader that supports the resource, in
+ * registration order, and fails with LoaderException (9114) when none does
+ * — it never returns an empty catalog instead. withDefaults() registers the
+ * XLIFF, JSON, PHP and gettext loaders.
  *
- * Loaders are consulted in registration order.
- * If no loader supports the resource, LoaderException::noLoaderFound()
- * is thrown — fail-fast, never silently returns empty catalog.
+ * Preconditions: loaders are added most specific first.
  *
- * Example setup (most specific first):
- *   1. XliffLoader   (*.xlf, *.xliff)
- *   2. JsonLoader    (*.json)
- *   3. PhpLoader     (*.php)
- *   4. GetTextLoader (*.po)
+ * Thread-safety: add() mutates the chain; share it read-only once built.
+ *
+ * Side effects: those of the loader it delegates to.
+ *
+ * Example:
+ *
+ *     $catalog = ChainLoader::withDefaults()->load(__DIR__ . '/lang/pt-BR.json', Locale::of('pt-BR'), 'messages');
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5, §8.3 (fail closed). ARFA 1.3
+ * P4: formats behind one contract.
+ *
+ * @see https://en.wikipedia.org/wiki/Chain-of-responsibility_pattern
  */
 final class ChainLoader implements Loader
 {

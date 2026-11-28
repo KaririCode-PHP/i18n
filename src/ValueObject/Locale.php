@@ -13,19 +13,27 @@ use KaririCode\I18n\Exception\InvalidLocaleException;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Canonical BCP-47 locale value object.
- *
- * Parses and normalises language tags per RFC 5646:
- *   language[-script][-region][-variant]*
- *
- * Examples: en, en-US, pt-BR, zh-Hant-TW, sr-Cyrl-RS.
- *
- * Internally stored in IETF canonical form ("en-US").
- * PHP intl / POSIX form ("en_US") available via toPosix().
- *
- * Text direction follows the script subtag, else the language default
+ * A canonical BCP-47 language tag (RFC 5646): language[-script][-region]
+ * [-variant], stored as "en-US" and available as "en_US" (toPosix()). Text
+ * direction follows the script subtag, else the language's usual script
  * (Hausa and Kurmanji Kurdish are Latin-script, hence LTR).
- * Reference: https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * Preconditions: built through of() or fromAcceptEntry(); a malformed tag
+ * raises InvalidLocaleException (9100).
+ *
+ * Thread-safety: immutable; languageOnly() returns a new locale.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $locale = Locale::of('pt_br');
+ *     $tag = $locale->tag;
+ *
+ * References: ADR-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
+ * value.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc5646
  */
 final readonly class Locale
 {

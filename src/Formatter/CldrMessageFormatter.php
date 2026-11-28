@@ -15,29 +15,40 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * ICU MessageFormat plural/select formatter without ext-intl.
- *
- * Follows ICU's MessagePattern grammar with ApostropheMode
- * DOUBLE_OPTIONAL, so the same catalog renders the same text with or
- * without the intl extension:
+ * Renders ICU MessageFormat plural and select patterns without ext-intl,
+ * so the same catalog gives the same text with or without the extension:
  *
  *   {count, plural, one {# item} other {# items}}
  *   {count, plural, offset:1 =0 {nobody} one {# other} other {# others}}
  *   {gender, select, female {She} other {They}}
  *   L''utilisateur — '' is an apostrophe; '{' … '}' quote syntax chars
  *
- * Semantics mirrored from ICU 77 (verified by the parity test suite):
- *   - explicit "=N" beats the CLDR keyword and ignores the offset;
- *   - "#" is (value − offset), only directly inside a plural branch;
- *   - a missing argument renders as "{name}";
- *   - numeric strings count as numbers; non-numeric plural values as 0;
- *   - plural and select require an "other" branch.
+ * It follows ICU's MessagePattern grammar with ApostropheMode
+ * DOUBLE_OPTIONAL and ICU's semantics, which the parity suite checks
+ * against ext-intl: an explicit "=N" beats the CLDR keyword and ignores the
+ * offset; "#" is (value − offset), only directly inside a plural branch; a
+ * missing argument renders as "{name}"; numeric strings count as numbers,
+ * other plural values as 0; plural and select need an "other" branch.
+ * Numbers render as plain digits ("1000", "1.5", at most three fraction
+ * digits): locale grouping and decimal symbols need ICU data. selectordinal
+ * needs ordinal rules: supports() declines it and format() rejects it.
  *
- * Deliberate difference: numbers render as plain digits ("1000", "1.5",
- * at most three fraction digits) because locale grouping and decimal
- * symbols ("1,000", "1,5") need ICU data. Category selection is exact.
- * Not supported: selectordinal (ordinal rules) — supports() declines
- * such templates and format() rejects them with a FormatterException.
+ * Preconditions: format() receives templates supports() accepts.
+ *
+ * Thread-safety: holds only its plural rule; each call parses with its own
+ * IcuMessageRenderer.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $formatter = new CldrMessageFormatter(new CldrPluralEngine());
+ *     $text = $formatter->format('{n, plural, one {# file} other {# files}}', ['n' => 2], Locale::of('en'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency on
+ * ext-intl or transport.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 final class CldrMessageFormatter implements Formatter
 {

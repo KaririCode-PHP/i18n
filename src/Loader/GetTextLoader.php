@@ -17,25 +17,32 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Loads translations from GNU Gettext .po (source) files.
+ * Reads GNU gettext .po source files in pure PHP (no ext-gettext). String
+ * literals are C-escaped as gettext writes them; plural forms are stored as
+ * "msgid[0]", "msgid[1]"…, and the first one also under the msgid. Header
+ * and untranslated entries are skipped; msgctxt is read but not part of the
+ * key. Binary .mo files are not supported.
  *
- * Pure PHP implementation — ext-gettext is NOT required.
- * Plural forms are stored as "key[0]", "key[1]", "key[2]" variants
- * and resolved by the plural engine at format time.
+ *   msgid "%d item"
+ *   msgid_plural "%d items"
+ *   msgstr[0] "%d item"
+ *   msgstr[1] "%d itens"
  *
- * Only .po source files are supported.
- * Binary .mo files are not parsed (prefer .po + cache).
+ * Preconditions: the file is UTF-8; a line that is not a quoted string
+ * raises LoaderException (9111) with its number.
  *
- * Standard .po format:
- * ```po
- * msgid "hello"
- * msgstr "Olá"
+ * Thread-safety: holds no state.
  *
- * msgid "%d item"
- * msgid_plural "%d items"
- * msgstr[0] "%d item"
- * msgstr[1] "%d itens"
- * ```
+ * Side effects: reads the file.
+ *
+ * Example:
+ *
+ *     $catalog = (new GetTextLoader())->load(__DIR__ . '/lang/pt_BR.po', Locale::of('pt-BR'), 'messages');
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: no extension
+ * required.
+ *
+ * @see https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html
  */
 final class GetTextLoader implements Loader
 {

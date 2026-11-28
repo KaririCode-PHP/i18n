@@ -10,16 +10,24 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: PluralRule ─────────────────────────────────────────────
 
 /**
- * Maps a numeric value to a CLDR plural category.
+ * The port that maps a number to its CLDR plural category (zero, one, two,
+ * few, many, other) for a locale; most languages use a subset.
  *
- * CLDR (Unicode Common Locale Data Repository) defines 6 plural
- * categories: zero, one, two, few, many, other.  Most languages
- * use a subset.  Rules are locale-specific.
+ * Preconditions: appliesTo() says whether the locale has a rule; without one
+ * the category is "other".
  *
- * Reference: https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules
+ * Thread-safety: up to the implementation.
  *
- * Pure PHP implementation requires no ext-intl.
- * When ext-intl is available, IntlPluralRule is preferred (ADR-I18N-004).
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $category = $rule->categorize(2, Locale::of('pt-BR'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: numbers and
+ * locales only.
+ *
+ * @see https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules
  */
 interface PluralRule
 {

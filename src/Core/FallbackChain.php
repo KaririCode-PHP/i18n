@@ -10,16 +10,28 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Core: FallbackChain ──────────────────────────────────────────────
 
 /**
- * Configurable fallback chain strategy.
+ * The default fallback strategy: the language without its region and
+ * script subtags, then the application default (pt-BR → pt → en), unless a
+ * custom chain is registered for the locale (zh-Hant-TW → zh-Hant → zh → en,
+ * nb → no → en).
  *
- * Default chain for "pt-BR":
- *   1. pt         (language-only strip)
- *   2. en         (configured application default)
+ * Preconditions: register custom chains at bootstrap, before translation
+ * starts.
  *
- * Custom chains can be registered per-locale for languages where
- * the language-only strip is not the natural fallback:
- *   zh-Hant-TW → zh-Hant → zh → en
- *   nb (Norwegian Bokmål) → no → en
+ * Thread-safety: addCustomChain() mutates the instance; share it read-only
+ * once bootstrap is done.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $chain = new FallbackChain(Locale::of('en'));
+ *     $chain->addCustomChain('nb', [Locale::of('no')]);
+ *
+ * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P1: fallbacksFor()
+ * returns new lists, never shared state.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
  */
 final class FallbackChain implements FallbackStrategy
 {

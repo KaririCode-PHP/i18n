@@ -15,21 +15,34 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Full ICU MessageFormat formatter powered by ext-intl.
+ * Renders the full ICU MessageFormat syntax through ext-intl's
+ * MessageFormatter: plural, select, selectordinal, number, date, time and
+ * spellout, with the locale's symbols:
  *
- * Supports the complete ICU pattern syntax:
- *   Plural:   "{count, plural, one {# item} other {# items}}"
- *   Select:   "{gender, select, male {He} female {She} other {They}}"
- *   Number:   "{price, number, currency}"
- *   Date:     "{date, date, long}"
- *   Ordinal:  "{pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
+ *   {count, plural, one {# item} other {# items}}
+ *   {price, number, currency}
+ *   {pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}
  *
  * Without ext-intl, ChainFormatter uses CldrMessageFormatter (plural and
- * select) and SimpleFormatter instead (ARFA 1.3 P3).
- * Use ChainFormatter to compose both in one call-site.
+ * select) and SimpleFormatter instead.
  *
- * @see \KaririCode\I18n\Formatter\SimpleFormatter for no-dependency fallback
- * @see \KaririCode\I18n\Formatter\ChainFormatter  for auto-routing
+ * Preconditions: ext-intl is loaded, or construction raises
+ * FormatterException (9122).
+ *
+ * Thread-safety: holds no state.
+ *
+ * Side effects: none; a pattern ICU rejects raises FormatterException
+ * (9120).
+ *
+ * Example:
+ *
+ *     $formatter = new IcuFormatter();
+ *     $text = $formatter->format('{price, number, currency}', ['price' => 9.9], Locale::of('pt-BR'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
+ * formatting.
+ *
+ * @see https://www.php.net/manual/en/class.messageformatter.php
  */
 final class IcuFormatter implements Formatter
 {

@@ -8,20 +8,36 @@ use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Core: LocaleContext ──────────────────────────────────────────────
-// ARFA 1.3 P3 — Adaptive context: the active locale is request-scoped,
-// never process-global. withLocale() returns a new context (P1).
+// The active locale is request-scoped, never process-global;
+// withLocale() returns a new context (ARFA 1.3 P1).
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Active locale plus the application's default and supported locales.
- *
- * Immutable: withLocale() returns a new context and the original stays
- * valid, so concurrent requests (Swoole coroutines, ReactPHP handlers)
- * never share mutable locale state.
+ * The active locale, with the application's default and supported
+ * locales. withLocale() returns a new context and the original stays valid,
+ * so concurrent requests (Swoole coroutines, ReactPHP handlers) never share
+ * mutable locale state.
  *
  * A regional variant is accepted when its language alone is supported
- * ("pt-PT" with "pt" configured) and is kept as requested — pt-PT has
- * its own CLDR plural rule, so degrading it to "pt" would be wrong.
+ * ("pt-PT" with "pt" configured) and is kept as requested: pt-PT has its own
+ * CLDR plural rule, so degrading it to "pt" would be wrong.
+ *
+ * Preconditions: the default and the current locale are supported, or
+ * InvalidLocaleException (9101) is thrown.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $context = LocaleContext::single(Locale::of('en'));
+ *     $isSupported = $context->isSupported(Locale::of('en-GB'));
+ *
+ * References: ADR-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P1: withLocale()
+ * returns a new context.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc5646
  */
 final readonly class LocaleContext
 {

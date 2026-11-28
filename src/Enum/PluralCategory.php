@@ -10,12 +10,23 @@ namespace KaririCode\I18n\Enum;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Unicode CLDR plural categories.
+ * The six CLDR plural categories; most languages use a subset (English: one
+ * and other; Arabic: all six; Japanese: other only).
  *
- * All six categories are defined; most languages use a subset.
- * English uses only One and Other.
- * Arabic uses all six.
- * Japanese uses only Other (no grammatical number).
+ * Preconditions: none.
+ *
+ * Thread-safety: an enum; immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $selector = PluralCategory::Few->cldrKeyword();
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
+ * P4: a closed set independent of transport.
+ *
+ * @see https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules
  */
 enum PluralCategory
 {

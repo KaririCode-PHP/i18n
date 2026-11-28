@@ -14,15 +14,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * RFC 4647-compliant Accept-Language negotiator.
+ * RFC 4647 Lookup over Accept-Language: for each client preference, highest
+ * q-value first, an exact match against the supported locales, then the
+ * same tag with subtags pruned from the right (en-US → en); the first match
+ * wins, and the default answers when nothing does.
  *
- * Algorithm (Lookup):
- *   For each client preference (highest q-factor first):
- *     1. Exact match against supported locales.
- *     2. Progressive subtag pruning: en-US → en.
- *     3. First match wins; fall through to application default.
+ * Preconditions: the supported list holds canonical locales.
  *
- * Reference: https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ * Thread-safety: holds only the default locale; safe to share.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
+ *     $locale = $negotiator->negotiate($negotiator->parseHeader('pt-BR,pt;q=0.9'), $supported);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: header values as
+ * plain strings.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
  */
 final class LocaleNegotiatorImpl implements LocaleNegotiator
 {

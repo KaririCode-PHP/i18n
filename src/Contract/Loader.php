@@ -9,12 +9,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: Loader ─────────────────────────────────────────────────
 
 /**
- * Loads a message catalog from a resource (file, array, network).
+ * The port that builds a MessageCatalog from a resource — a file, an array,
+ * a remote object — for one locale and domain. ChainLoader picks a loader by
+ * supports().
  *
- * Loaders are pure factories — they produce a MessageCatalog and
- * have no mutable state.  Chaining is handled by ChainLoader.
+ * Preconditions: load() is called only for resources supports() accepts.
  *
- * @see \KaririCode\I18n\Loader\ChainLoader
+ * Thread-safety: up to the implementation.
+ *
+ * Side effects: reads the resource.
+ *
+ * Example:
+ *
+ *     if ($loader->supports($path)) {
+ *         $catalog = $loader->load($path, Locale::of('pt-BR'), 'messages');
+ *     }
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
+ * the contract.
+ *
+ * @see https://www.php-fig.org/psr/psr-4/
  */
 interface Loader
 {

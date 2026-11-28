@@ -14,10 +14,24 @@ use KaririCode\I18n\ValueObject\Locale;
 
 /**
  * One rendering of an ICU MessageFormat pattern: the recursive-descent
- * parser of CldrMessageFormatter with its cursor, so each method takes
- * only what changes between calls.
+ * parser of CldrMessageFormatter with its cursor, so each method takes only
+ * what changes between calls.
  *
- * @internal built by CldrMessageFormatter::format(), one per call
+ * Preconditions: built by CldrMessageFormatter::format(), one per call.
+ *
+ * Thread-safety: mutable (the cursor); never shared.
+ *
+ * Side effects: none; a malformed pattern raises FormatterException
+ * (9120).
+ *
+ * Example:
+ *
+ *     $text = new IcuMessageRenderer('{n, plural, one {#} other {#}}', ['n' => 1], $locale, $rules)->render();
+ *
+ * References: ADR-I18N-004, ADR-I18N-007 (why it exists); Spec V4.3.3 §13.
+ * ARFA 1.3 P1: state confined to one rendering.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 final class IcuMessageRenderer
 {

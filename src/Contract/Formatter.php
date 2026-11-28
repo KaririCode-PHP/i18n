@@ -9,16 +9,27 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: Formatter ──────────────────────────────────────────────
 
 /**
- * Substitutes parameters into a message template.
+ * The port that substitutes parameters into a message template, from plain
+ * {placeholder} substitution to full ICU MessageFormat; the translator only
+ * talks to this interface.
  *
- * Implementations range from the simple sprintf-style formatter to
- * a full ICU MessageFormat 2.0 engine.  All are interchangeable
- * because the Translator interacts only through this interface.
+ * Preconditions: format() is called only for templates supports() accepts,
+ * as ChainFormatter does.
  *
- * ARFA 1.3 P4 — zero coupling to HTTP or CLI context.
+ * Thread-safety: up to the implementation.
  *
- * @see \KaririCode\I18n\Formatter\IcuFormatter
- * @see \KaririCode\I18n\Formatter\SimpleFormatter
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $text = $formatter->supports($template)
+ *         ? $formatter->format($template, ['name' => 'Ana'], $locale)
+ *         : $template;
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no HTTP or CLI
+ * context.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 interface Formatter
 {

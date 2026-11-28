@@ -9,12 +9,25 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: FallbackStrategy ───────────────────────────────────────
 
 /**
- * Determines the fallback locale chain for a given locale.
+ * The port that decides which locales MessageResolver tries, in order, when
+ * a key is absent from the requested locale's catalog (pt-BR → pt → en).
  *
- * Example: pt_BR → pt → en (three-level chain).
+ * Preconditions: the returned list excludes the requested locale itself.
  *
- * The fallback strategy is consulted by MessageResolver when a key
- * is absent from the primary catalog.  ARFA 1.3 P3 — context-adaptive.
+ * Thread-safety: up to the implementation.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     foreach ($strategy->fallbacksFor(Locale::of('pt-BR')) as $fallback) {
+ *         $tried[] = $fallback->tag;
+ *     }
+ *
+ * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P4: locales only, no
+ * transport.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
  */
 interface FallbackStrategy
 {

@@ -10,24 +10,28 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Formatter: SimpleFormatter ───────────────────────────────────────
 
 /**
- * Named {placeholder} substitution formatter.
+ * Substitutes named placeholders in one pass: {name} (any key, including
+ * "0" or "user.id") and the Laravel-style :name (identifier keys only, so
+ * "10:30" is never touched).
  *
- * Handles patterns like:
- *   "Hello, {name}!"               → "Hello, Alice!"
- *   "You have {count} messages."   → "You have 5 messages."
- *   "Error :code on line :line"    → "Error 404 on line 42"  (Laravel-style :name)
+ * Whole tokens only: ":name" never matches inside ":names", and a
+ * substituted value is never scanned again, so a value such as "{code}"
+ * cannot pull in another parameter. Unknown placeholders stay as written.
+ * No plural or select: see CldrMessageFormatter and IcuFormatter.
  *
- * Supports two placeholder syntaxes to ease migration:
- *   {name}  — preferred KaririCode style (any key, including "0" or "user.id")
- *   :name   — Laravel style, identifier keys only ("10:30" is never touched)
+ * Preconditions: none.
  *
- * Substitution is a single pass over whole tokens: ":name" never matches
- * inside ":names", and a replaced value is never scanned again, so a
- * value such as "{code}" cannot pull in another parameter.
- * Unknown placeholders are left as written.
+ * Thread-safety: holds no state.
  *
- * Does NOT support ICU plural/select syntax — see CldrMessageFormatter
- * and IcuFormatter. Zero dependencies — works without ext-intl.
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $text = (new SimpleFormatter())->format('Hello, {name}!', ['name' => 'Ana'], Locale::of('en'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency.
+ *
+ * @see https://laravel.com/docs/localization#replacing-parameters-in-translation-strings
  */
 final class SimpleFormatter implements Formatter
 {

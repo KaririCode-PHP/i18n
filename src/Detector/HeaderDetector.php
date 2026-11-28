@@ -11,12 +11,27 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Detector: HeaderDetector ─────────────────────────────────────────
 
 /**
- * Detects locale from the HTTP Accept-Language header.
+ * Detects the locale from Accept-Language (context key "accept_language",
+ * or "headers" with a plain or PSR-7 header map, any case), negotiated
+ * against the supported locales by RFC 4647 Lookup. A match on the language
+ * subtag counts, so a client asking for pt-BR is served "pt"; a result that
+ * is only the default is "no opinion", so the chain goes on.
  *
- * Uses LocaleNegotiator (RFC 4647) to match the client's preference
- * list against the application's supported locales.
+ * Preconditions: the supported list holds canonical locales.
  *
- * Context key: "accept_language" (string) or "headers.accept-language" (string).
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $detector = new HeaderDetector(new LocaleNegotiatorImpl($default), $supported);
+ *     $locale = $detector->detect(['headers' => $request->getHeaders()]);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5; RFC 9110 §12.5.4. ARFA 1.3 P4:
+ * plain or PSR-7 maps, no HTTP types. Priority 30.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc9110#section-12.5.4
  */
 final class HeaderDetector implements LocaleDetector
 {

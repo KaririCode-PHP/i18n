@@ -9,13 +9,25 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: LocaleNegotiator ───────────────────────────────────────
 
 /**
- * Negotiates the best matching locale from a priority list.
+ * The port that matches a client's language preferences against the
+ * application's supported locales (RFC 4647 Lookup) and parses
+ * Accept-Language values.
  *
- * Implements RFC 4647 §3.4 "Lookup" and §3.3 "Filtering".
- * The negotiator compares the client's Accept-Language preferences
- * against the application's supported locales.
+ * Preconditions: the supported list is not empty.
  *
- * Reference: https://www.rfc-editor.org/rfc/rfc4647
+ * Thread-safety: up to the implementation.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $preferences = $negotiator->parseHeader('pt-BR,pt;q=0.9,en;q=0.8');
+ *     $locale = $negotiator->negotiate($preferences, $supported);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: header values as
+ * strings.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
  */
 interface LocaleNegotiator
 {

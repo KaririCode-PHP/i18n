@@ -9,14 +9,28 @@ use KaririCode\I18n\Exception\InvalidTranslationKeyException;
 // ── ValueObject: TranslationKey ──────────────────────────────────────
 
 /**
- * Validated dot-notation translation key.
+ * A validated dot-notation translation key ("validators.email.invalid" has
+ * the segments validators, email, invalid). Keys are case-sensitive and kept
+ * as given; at most 10 segments and 256 bytes guard against pathological
+ * input. A utility for tooling (audits, key extraction): the translation
+ * path accepts plain strings.
  *
- * "validators.email.invalid" → segments ["validators", "email", "invalid"]
+ * Preconditions: built through of(); an empty, too long or too deep key
+ * raises InvalidTranslationKeyException (9133–9135).
  *
- * Keys are case-sensitive and kept exactly as given. Limits guard
- * against pathological input: at most 10 segments and 256 bytes.
- * A public utility for tooling (audits, key extraction); the
- * translation path itself accepts plain strings for speed.
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $key = TranslationKey::of('validators.email.invalid', 'validation');
+ *     $depth = $key->depth();
+ *
+ * References: ADR-I18N-002; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
+ * value.
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 final readonly class TranslationKey
 {

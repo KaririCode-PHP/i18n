@@ -12,13 +12,27 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Core translation contract.
+ * The translation contract: resolves a dot-notation key to a localized
+ * string for a domain and a locale, with parameters and plural selection.
+ * withLocale() and withDomain() return new translators.
  *
- * Resolves a dot-notation key to a localized string.
- * Supports ICU MessageFormat 2.0 parameter substitution,
- * domain-scoped catalogs, and explicit locale override.
+ * Preconditions: keys are dot-notation strings; the locale, when given, is
+ * a tag the application supports.
  *
- * Error code range: I18N_9100–I18N_9199 (see Exception/).
+ * Thread-safety: implementations are immutable per locale and domain.
+ *
+ * Side effects: loading the catalogs the translation needs; events for
+ * missing keys and fallbacks, depending on the fallback mode.
+ *
+ * Example:
+ *
+ *     $text = $translator->transChoice('cart.items', 3, ['count' => 3]);
+ *
+ * References: ADR-I18N-006, ADR-I18N-007 (the transChoice() signature);
+ * Spec V4.3.3 §5. ARFA 1.3 P4: the same contract over HTTP, CLI and
+ * queues.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 interface Translator
 {

@@ -10,17 +10,37 @@ use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Configuration: I18nConfiguration ─────────────────────────────────
-// ARFA 1.3 P3 — configuration is parsed and validated once at startup.
+// Configuration is parsed and validated once, at startup.
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Validated I18n configuration (see config/i18n.php).
+ * The validated i18n configuration: default and supported locales,
+ * catalog paths, custom fallback chains, fallback mode and listeners, as
+ * config/i18n.php documents them.
  *
- * Every option is checked once, at bootstrap: an unknown key (a typo
- * such as "suported_locales") or a value of the wrong shape fails with
- * a ConfigurationException instead of surfacing later as a TypeError.
- * Locale tags in keys are canonicalised, so "pt_BR" and "pt-br" both
- * address the "pt-BR" catalog.
+ * Every option is checked once, at bootstrap: an unknown key (a typo such as
+ * "suported_locales") or a value of the wrong shape fails with a
+ * ConfigurationException instead of surfacing later as a TypeError. Locale
+ * tags in keys are canonicalised, so "pt_BR" and "pt-br" both address the
+ * "pt-BR" catalog.
+ *
+ * Preconditions: built through fromConfig() from a plain array.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $configuration = I18nConfiguration::fromConfig([
+ *         'default_locale' => 'en',
+ *         'supported_locales' => ['en', 'pt-BR'],
+ *     ]);
+ *
+ * References: ADR-I18N-005, ADR-I18N-008; Spec V4.3.3 §5.2 (validated
+ * construction), §8. ARFA 1.3 P1: an immutable value.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc5646
  */
 final readonly class I18nConfiguration
 {

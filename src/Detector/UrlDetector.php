@@ -11,14 +11,26 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Detector: UrlDetector ────────────────────────────────────────────
 
 /**
- * Detects locale from URL path prefix or query string parameter.
+ * Detects the locale from a leading path segment ("/pt-BR/dashboard",
+ * context key "path" or "request_uri") or from a query parameter ("lang" by
+ * default, in "query" or in the bag itself); only supported tags count.
+ * Priority 10: explicit user intent comes first.
  *
- * Handles:
- *   /pt-BR/dashboard  → "pt-BR"  (context key: "path")
- *   /en/about         → "en"
- *   ?lang=pt-BR       → "pt-BR"  (context key: "query.lang")
+ * Preconditions: the supported tags are canonical or POSIX tags.
  *
- * Highest priority in the chain (10) — explicit user intent.
+ * Thread-safety: immutable after construction.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $detector = new UrlDetector(['en', 'pt-BR']);
+ *     $locale = $detector->detect(['path' => '/pt-BR/dashboard']);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5, §24 (regexes end with \z).
+ * ARFA 1.3 P4: a context bag.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc3986#section-3.3
  */
 final class UrlDetector implements LocaleDetector
 {

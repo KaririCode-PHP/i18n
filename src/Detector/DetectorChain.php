@@ -8,22 +8,30 @@ use KaririCode\I18n\Contract\LocaleDetector;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Detector: DetectorChain ──────────────────────────────────────────
-// ARFA 1.3 P3 — Adaptive Context Awareness.
+// ARFA 1.3 P4 — protocol-agnostic detection over a context bag.
 // Tries detectors in priority order; first non-null result wins.
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Ordered chain of locale detectors.
+ * Tries its detectors in priority order (lower first, registration order
+ * on ties) and returns the first locale one of them finds. The detectors of
+ * this package: UrlDetector 10 (path segment, then query parameter),
+ * HeaderDetector 30, CookieDetector 40, DefaultDetector 90.
  *
- * Default detection priority (lower = earlier):
- *   10: UrlDetector         (explicit path segment /pt-BR/)
- *   20: QueryDetector       (?lang=pt-BR)
- *   30: HeaderDetector      (Accept-Language)
- *   40: CookieDetector      (locale cookie)
- *   50: SessionDetector     (session key)
- *   90: DefaultDetector     (always returns application default)
+ * Preconditions: detectors are added at bootstrap.
  *
- * ARFA 1.3 P4 — protocol-agnostic: context bag works for HTTP, CLI, and queues.
+ * Thread-safety: add() mutates the chain; share it read-only once built.
+ *
+ * Side effects: none beyond its detectors'.
+ *
+ * Example:
+ *
+ *     $locale = $chain->detect(['path' => '/pt-BR/home', 'headers' => $headers]);
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: the same chain for
+ * HTTP, CLI and queues.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647
  */
 final class DetectorChain implements LocaleDetector
 {

@@ -17,17 +17,35 @@ use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Core: MessageResolver ────────────────────────────────────────────
-// ARFA 1.3 P2 — Reactive pipeline:
+// Resolution pipeline:
 //   1. Check cache → 2. Load catalog → 3. Resolve key → 4. Fallback chain
 //   → 5. FallbackMode action → 6. Event dispatch
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Resolves a translation key to a raw message template string.
+ * Turns a key into the raw message template for a locale and domain: the
+ * loaded catalog, then the cache, then the registered catalog file, then
+ * the fallback chain, and finally the policy of the fallback mode. It does
+ * not format parameters; the formatter does.
  *
- * Sits between Translator and Formatter: handles catalog loading,
- * cache lookups, fallback chain traversal, and missing-key policies.
- * Does NOT format parameters — that is the Formatter's responsibility.
+ * Preconditions: catalog paths are registered at bootstrap (addPath()).
+ *
+ * Thread-safety: keeps a registry of loaded catalogs; one instance per
+ * process or worker, not shared between concurrent writers.
+ *
+ * Side effects: reads catalog files through the loader, writes the cache,
+ * and calls the listeners with CatalogLoaded, FallbackTriggered and
+ * TranslationMissing.
+ *
+ * Example:
+ *
+ *     $resolver->addPath('pt-BR', 'messages', __DIR__ . '/lang/pt-BR.php');
+ *     $template = $resolver->resolve('app.title', Locale::of('pt-BR'), 'messages');
+ *
+ * References: ADR-I18N-003, ADR-I18N-006, ADR-I18N-007 (the constructor's
+ * parameters); Spec V4.3.3 §5. ARFA 1.3 P5: observability events.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
  */
 final class MessageResolver
 {

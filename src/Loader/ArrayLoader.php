@@ -12,17 +12,28 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Loader: ArrayLoader ──────────────────────────────────────────────
 
 /**
- * Loads translations from an in-memory PHP array.
+ * Serves catalogs from arrays held in memory — for tests, catalogs read
+ * from a database or an API, and bootstrap messages. The resource is
+ * ignored, so supports() accepts any: add it last to a ChainLoader, after
+ * the loaders that should take precedence.
  *
- * Primary use cases:
- *   - Unit and integration tests (no filesystem needed)
- *   - Dynamic catalogs loaded from a database or API
- *   - Bootstrap micro-translations before disk loading is ready
+ * Preconditions: messages are added before translation starts; a regional
+ * locale falls back to its language's messages.
  *
- * The $resource parameter is ignored by this loader.
- * All messages are provided directly at construction time.
+ * Thread-safety: addMessages() mutates the loader; share it read-only once
+ * filled.
  *
- * @see \KaririCode\I18n\Loader\PhpLoader for file-backed catalogs
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $loader = new ArrayLoader();
+ *     $loader->addMessages(Locale::of('pt-BR'), 'messages', ['app.title' => 'Início']);
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: no storage
+ * assumed.
+ *
+ * @see https://www.php.net/manual/en/language.types.array.php
  */
 final class ArrayLoader implements Loader
 {

@@ -11,15 +11,24 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Cache: NullCatalogCache ──────────────────────────────────────────
 
 /**
- * No-op cache — every get() returns null.
+ * A CatalogCache that keeps nothing: every get() misses, so catalogs are
+ * read from their source each time. For development, tests and one-off CLI
+ * commands.
  *
- * Use cases:
- *   - Development environments (always reads from disk)
- *   - CLI commands where cache warm-up is not desired
- *   - Unit tests that need deterministic behaviour
+ * Preconditions: none.
  *
- * @see \KaririCode\I18n\Cache\InMemoryCatalogCache  for process-scoped caching
- * @see \KaririCode\I18n\Integration\CacheBridge      for PSR-16 production caching
+ * Thread-safety: holds no state.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $provider = I18nServiceProvider::create($config, new NullCatalogCache());
+ *
+ * References: ADR-I18N-003; Spec V4.3.3 §5 (Null Object). ARFA 1.3 P1: no
+ * state.
+ *
+ * @see https://en.wikipedia.org/wiki/Null_object_pattern
  */
 final class NullCatalogCache implements CatalogCache
 {

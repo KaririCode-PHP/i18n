@@ -11,16 +11,30 @@ use KaririCode\I18n\Provider\I18nServiceProvider;
 
 // ── Integration: ConfiguratorBridge ──────────────────────────────────
 // Builds a MessageTranslator from a KaririCode\Configurator "i18n" section.
-// ARFA 1.3 P3 — reads config at startup, never at translation time.
+// Reads configuration at startup, never at translation time.
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Entry point for KaririCode\Configurator users.
+ * The entry point for kariricode/configurator users: takes the "i18n"
+ * configuration section (options documented in config/i18n.php, validated
+ * by I18nConfiguration) and returns the translator I18nServiceProvider
+ * wires, so both paths build the same graph.
  *
- * Accepts the "i18n" config section (options documented in
- * config/i18n.php and validated by I18nConfiguration) and delegates
- * to I18nServiceProvider, so both paths wire the same graph.
- * Zero hard dependency — a plain array is all it needs.
+ * Preconditions: the section is a plain array.
+ *
+ * Thread-safety: stateless.
+ *
+ * Side effects: those of I18nServiceProvider::create() (catalog paths are
+ * checked against the loaders).
+ *
+ * Example:
+ *
+ *     $translator = ConfiguratorBridge::build($config->get('i18n'));
+ *
+ * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P4: a plain array, no
+ * hard dependency.
+ *
+ * @see https://github.com/KaririCode-PHP/configurator
  */
 final class ConfiguratorBridge
 {

@@ -15,12 +15,27 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Translation coverage gap analyzer.
+ * Measures translation coverage against a reference locale (usually "en"):
+ * keys missing from the target, extra keys the reference no longer has
+ * (orphans), and keys present but empty — common right after a key is
+ * added.
  *
- * Computes three metrics against a reference locale (typically "en"):
- *   - Missing keys  (in reference, absent in target)
- *   - Extra keys    (in target, absent in reference — orphans)
- *   - Empty values  (present but blank — common after key addition)
+ * Preconditions: the catalog loader returns the catalog of a locale and
+ * domain, or null when there is none (counted as empty).
+ *
+ * Thread-safety: holds only its configuration; safe to share.
+ *
+ * Side effects: calls the catalog loader.
+ *
+ * Example:
+ *
+ *     $analyzer = new CoverageAnalyzerImpl($supported, $resolver->findCatalog(...));
+ *     $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+ *
+ * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: gaps as
+ * structured data for CI gates and dashboards.
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 final class CoverageAnalyzerImpl implements CoverageAnalyzer
 {

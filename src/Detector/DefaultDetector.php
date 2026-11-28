@@ -10,10 +10,23 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Detector: DefaultDetector ────────────────────────────────────────
 
 /**
- * Unconditionally returns the application default locale.
+ * Answers the application default for any context, so a chain that ends
+ * with it always yields a locale. Priority 90: last.
  *
- * Always placed last in DetectorChain (priority 90).
- * Guarantees the chain never returns null when a default is configured.
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $chain->add(new DefaultDetector(Locale::of('en')));
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: ignores the
+ * context's transport.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647
  */
 final class DefaultDetector implements LocaleDetector
 {

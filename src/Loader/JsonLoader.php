@@ -14,24 +14,28 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Loader: JsonLoader ───────────────────────────────────────────────
 
 /**
- * Loads translations from JSON files.
+ * Reads JSON catalogs, flat or nested (nested objects become dot-notation
+ * keys): the format shared with JavaScript front ends and stored in object
+ * storage for multi-tenant catalogs. A UTF-8 byte-order mark is accepted;
+ * the root must be an object.
  *
- * Supports both flat and nested JSON objects.
- * Nested objects are flattened to dot-notation by MessageCatalogImpl.
+ *   {"welcome": "Welcome, {name}!", "errors": {"required": "{field} is required."}}
  *
- * File format:
- * ```json
- * {
- *   "welcome": "Welcome, {name}!",
- *   "errors": {
- *     "required": "{field} is required."
- *   }
- * }
- * ```
+ * Preconditions: the file exists (else CatalogNotFoundException, 9110) and
+ * holds a JSON object (else LoaderException, 9111 or 9113).
  *
- * JSON is the preferred format for JavaScript/TypeScript
- * shared translation keys and for SaaS multi-tenant catalogs
- * stored in object storage (S3, GCS).
+ * Thread-safety: holds no state.
+ *
+ * Side effects: reads the file.
+ *
+ * Example:
+ *
+ *     $catalog = (new JsonLoader())->load(__DIR__ . '/lang/pt-BR.json', Locale::of('pt-BR'), 'messages');
+ *
+ * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: a portable
+ * format.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc8259
  */
 final class JsonLoader implements Loader
 {

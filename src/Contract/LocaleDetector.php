@@ -9,15 +9,25 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Contract: LocaleDetector ─────────────────────────────────────────
 
 /**
- * Detects the preferred locale from an execution context.
+ * The port that reads one locale signal — a URL segment, a query
+ * parameter, a header, a cookie, a default — from a plain context bag, so
+ * detection works the same over HTTP, CLI and queues.
  *
- * Ordered detection chain (ARFA 1.3 P3):
- *   URL segment → Query string → Cookie → Accept-Language header
- *   → Session → Default fallback
+ * Preconditions: `$context` is a string-keyed bag; detectors ignore keys they
+ * do not know.
  *
- * Each detector is responsible for one signal source.
+ * Thread-safety: up to the implementation.
  *
- * @see \KaririCode\I18n\Detector\DetectorChain
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $locale = $detector->detect(['path' => '/pt-BR/home']) ?? Locale::of('en');
+ *
+ * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: a context bag,
+ * no HTTP types.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc4647
  */
 interface LocaleDetector
 {

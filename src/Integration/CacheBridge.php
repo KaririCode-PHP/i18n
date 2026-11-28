@@ -18,18 +18,32 @@ use Psr\SimpleCache\CacheInterface;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * PSR-16 SimpleCache adapter for CatalogCache.
+ * Adapts a PSR-16 cache (Redis or APCu through kariricode/cache, say) to
+ * CatalogCache, so built catalogs are shared between workers. A catalog is
+ * stored as a plain array (format version, locale tag, domain, messages)
+ * under "i18n:{tag}:{domain}" and rebuilt through MessageCatalogImpl on
+ * read, which validates every message again. Nothing is unserialized (Spec
+ * V4.3.3 §23.4): an entry of another format, locale or domain, or that fails
+ * validation, is a miss.
  *
- * A catalog is stored as a plain array (format version, locale tag, domain,
- * messages) and rebuilt through MessageCatalogImpl on read, which validates
- * every message again. Nothing is unserialized by this package (Spec V4.3.3
- * §23.4); an entry that does not match the requested locale and domain, or
- * fails validation, is a miss.
+ * Preconditions: the backend stores arrays (PSR-16 requires any
+ * serializable value).
  *
- * Cache key format: "i18n:{locale_tag}:{domain}" (e.g. "i18n:pt-BR:messages")
+ * Thread-safety: holds only the backend and the default TTL.
  *
- * Requires: psr/simple-cache (already in require section of composer.json).
- * Suggested backend: kariricode/cache (Redis, APCu, Filesystem).
+ * Side effects: reads and writes the backend; a failing backend is a miss
+ * or a skipped write, never an error. invalidateLocale() cannot enumerate
+ * PSR-16 keys and leaves entries to expire.
+ *
+ * Example:
+ *
+ *     $cache = new CacheBridge($psr16, defaultTtl: 86400);
+ *     $provider = I18nServiceProvider::create($config, $cache);
+ *
+ * References: ADR-I18N-003; Spec V4.3.3 §23.4. ARFA 1.3 P4: any PSR-16
+ * backend.
+ *
+ * @see https://www.php-fig.org/psr/psr-16/
  */
 final class CacheBridge implements CatalogCache
 {

@@ -7,9 +7,24 @@ namespace KaririCode\I18n\Enum;
 // ── Enum: FallbackMode ───────────────────────────────────────────────
 
 /**
- * Controls behavior when a translation key is missing.
+ * What the resolver does when a key is missing from every locale of the
+ * fallback chain: return the key, return an empty string, throw, or return
+ * the key and dispatch TranslationMissing.
  *
- * Configured per Translator instance or globally in I18nConfig.
+ * Preconditions: none.
+ *
+ * Thread-safety: an enum; immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $resolver = new MessageResolver($loader, $cache, $fallbacks, FallbackMode::ThrowException);
+ *
+ * References: ADR-I18N-006; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
+ * P5: the event-dispatching modes.
+ *
+ * @see https://www.php.net/manual/en/language.enumerations.php
  */
 enum FallbackMode
 {

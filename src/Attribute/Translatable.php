@@ -7,18 +7,31 @@ namespace KaririCode\I18n\Attribute;
 // ── Attribute: Translatable ──────────────────────────────────────────
 
 /**
- * Marks a property or parameter as translatable.
+ * Marks a property or parameter whose value is a translation key, for
+ * tools that extract keys (coverage audits, catalog stubs). Nothing in this
+ * package reads it; it only carries the key and domain.
  *
- * Used by the ClassDiscovery bridge to auto-extract translation keys
- * from value objects and DTOs for coverage auditing.
+ * Preconditions: `$key` is a dot-notation key; when null, a tool may use the
+ * property name as a hint.
  *
- * ```php
- * final readonly class UserNotification
- * {
- *     #[Translatable(key: 'notifications.user.created')]
- *     public string $message;
- * }
- * ```
+ * Thread-safety: an immutable attribute instance.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     final readonly class UserNotification
+ *     {
+ *         public function __construct(
+ *             #[Translatable(key: 'notifications.user.created')]
+ *             public string $message,
+ *         ) {}
+ *     }
+ *
+ * References: ADR-I18N-005; Spec V4.3.3 §5 (attributes as metadata). ARFA
+ * 1.3 P1: an immutable value.
+ *
+ * @see https://www.php.net/manual/en/language.attributes.overview.php
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_PARAMETER)]
 final readonly class Translatable

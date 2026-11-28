@@ -16,20 +16,29 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Wires KaririCode\I18n events to a PSR-14 EventDispatcher.
+ * Forwards the events of MessageResolver (TranslationMissing,
+ * FallbackTriggered, CatalogLoaded) to a PSR-14 dispatcher, such as
+ * kariricode/event-dispatcher, as one more listener.
  *
- * Compatible with kariricode/event-dispatcher and any PSR-14 implementation.
+ * LocaleChanged is an application event: LocaleContext is immutable, so the
+ * package never switches the active locale by itself; the code that
+ * switches it dispatches LocaleChanged.
  *
- * Events raised by MessageResolver and forwarded here:
- *   TranslationMissing  — key not found in any locale of the chain
- *   FallbackTriggered   — key resolved via a fallback locale
- *   CatalogLoaded       — catalog read through the Loader (with stats)
+ * Preconditions: the dispatcher accepts any object event.
  *
- * LocaleChanged is an application event: LocaleContext is immutable, so
- * the component never switches the active locale by itself. The code
- * that switches it (e.g. a locale middleware) dispatches LocaleChanged.
+ * Thread-safety: holds only the dispatcher.
  *
- * Zero hard dependency — only used when PSR-14 is available.
+ * Side effects: dispatches each event it receives.
+ *
+ * Example:
+ *
+ *     $bridge = new EventDispatcherBridge($dispatcher);
+ *     $config['event_listeners'] = $bridge->listeners();
+ *
+ * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
+ * events reach the ecosystem dispatcher.
+ *
+ * @see https://www.php-fig.org/psr/psr-14/
  */
 final class EventDispatcherBridge
 {

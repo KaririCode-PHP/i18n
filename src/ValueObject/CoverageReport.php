@@ -7,10 +7,26 @@ namespace KaririCode\I18n\ValueObject;
 // ── ValueObject: CoverageReport ──────────────────────────────────────
 
 /**
- * Coverage gap analysis between a target locale and the reference locale.
+ * The coverage of one locale against the reference locale for a domain:
+ * missing, extra and empty keys, the percentage covered, and whether it
+ * passes a threshold — the output of the coverage audit.
  *
- * Produced by CoverageAnalyzer::analyze().
- * Used by the kcode i18n:audit CLI command and CI quality gates.
+ * Preconditions: built by CoverageAnalyzerImpl.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     if (!$report->passes(95.0)) {
+ *         fwrite(STDERR, $report->summary() . PHP_EOL);
+ *     }
+ *
+ * References: SPEC-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P5: coverage as
+ * data.
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 final readonly class CoverageReport
 {

@@ -13,10 +13,24 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Immutable snapshot of translated messages for one locale + domain.
+ * An immutable snapshot of the messages of one locale and domain, flat by
+ * dot-notation key, with its statistics. merge() returns a new catalog, so
+ * one instance can be shared between requests without locks.
  *
- * Catalogs are never mutated after construction; loaders produce new
- * instances via merge(). This ensures thread-safety in Swoole/FrankenPHP.
+ * Preconditions: none.
+ *
+ * Thread-safety: implementations are immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $text = $catalog->has('app.welcome') ? $catalog->get('app.welcome') : null;
+ *
+ * References: ADR-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P1: an immutable
+ * snapshot.
+ *
+ * @see https://unicode.org/reports/tr35/
  */
 interface MessageCatalog
 {

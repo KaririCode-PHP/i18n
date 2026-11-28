@@ -12,16 +12,27 @@ use KaririCode\I18n\ValueObject\Locale;
 // ── Formatter: ChainFormatter ────────────────────────────────────────
 
 /**
- * Routes format calls to the first Formatter that supports the template.
+ * Hands each template to the first formatter that supports it, so ICU
+ * patterns and plain {placeholder} messages share one call site. create()
+ * composes IcuFormatter (with ext-intl) or CldrMessageFormatter (without
+ * it), then SimpleFormatter.
  *
- * Recommended composition (most specific first):
- *   1. IcuFormatter      — ICU plural/select/number/date patterns
- *   2. SimpleFormatter   — {placeholder} and :name patterns
+ * Preconditions: formatters are added most specific first; a template no
+ * formatter supports raises FormatterException (9123).
  *
- * If ext-intl is unavailable, IcuFormatter construction throws,
- * and ChainFormatter should be built without it (GracefulDegradation).
+ * Thread-safety: add() mutates the chain; share it read-only once built.
  *
- * @see \KaririCode\I18n\Formatter\FormatterFactory::create()
+ * Side effects: none beyond its formatters'.
+ *
+ * Example:
+ *
+ *     $formatter = ChainFormatter::create();
+ *     $text = $formatter->format('{n, plural, one {# item} other {# items}}', ['n' => 3], $locale);
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
+ * formatting.
+ *
+ * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
  */
 final class ChainFormatter implements Formatter
 {

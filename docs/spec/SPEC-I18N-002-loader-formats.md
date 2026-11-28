@@ -21,9 +21,17 @@
 ## 2. Loader Selection
 
 `ChainLoader` probes loaders in registration order via `supports()`.
-Default order: XliffLoader → JsonLoader → PhpLoader → GetTextLoader → ArrayLoader.
+Default order (`ChainLoader::withDefaults()`): XliffLoader → JsonLoader →
+PhpLoader → GetTextLoader. A resource none of them supports raises
+`LoaderException` I18N_9114, and `MessageResolver::addPath()` checks this
+when the path is registered, so a catalog in an unsupported format fails
+at bootstrap.
 
-Custom loaders implementing `Loader` interface can be prepended via `ChainLoader::add()`.
+`ArrayLoader` supports every resource and ignores it, so it is not in the
+default chain (until 4.0.1 it was, last, and turned an unsupported file
+into an empty catalog). Add it explicitly, with its messages, after the
+loaders that should take precedence. Custom loaders implementing `Loader`
+are added with `ChainLoader::add()`, in the order they should be probed.
 
 ---
 

@@ -12,6 +12,7 @@ use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
 use KaririCode\I18n\Event\FallbackTriggered;
 use KaririCode\I18n\Event\TranslationMissing;
+use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -99,10 +100,18 @@ final class MessageResolver
      * Register a translation path for lazy loading.
      *
      * Path pattern: /translations/{locale}/messages.php
-     * The resolver loads the catalog on first access (P3 lazy context).
+     * The resolver loads the catalog on first access. A path no loader
+     * supports fails here, at bootstrap, instead of being skipped when
+     * the catalog is first needed.
+     *
+     * @throws LoaderException I18N_9114 when the loader does not support the path
      */
     public function addPath(string $locale, string $domain, string $path): void
     {
+        if (!$this->loader->supports($path)) {
+            throw LoaderException::noLoaderFound($path);
+        }
+
         $this->translationPaths[$locale][$domain] = $path;
     }
 
@@ -163,7 +172,7 @@ final class MessageResolver
             ?? $this->translationPaths[$locale->language][$domain]
             ?? null;
 
-        if ($path === null || !$this->loader->supports($path)) {
+        if ($path === null) {
             return null;
         }
 

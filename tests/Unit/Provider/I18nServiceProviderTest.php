@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Provider;
 
+use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\Provider\I18nServiceProvider;
 use KaririCode\I18n\ValueObject\Locale;
@@ -25,6 +26,16 @@ final class I18nServiceProviderTest extends TestCase
     {
         array_map(unlink(...), array_filter((array) glob($this->dir . '/*'), is_string(...)));
         rmdir($this->dir);
+    }
+
+    public function testACatalogInAnUnsupportedFormatFailsAtBootstrap(): void
+    {
+        $this->expectException(LoaderException::class);
+
+        I18nServiceProvider::create([
+            'default_locale' => 'en',
+            'translation_paths' => ['en' => ['messages' => $this->dir . '/en.yaml']],
+        ]);
     }
 
     public function testTranslatesFromPosixStylePathKeys(): void

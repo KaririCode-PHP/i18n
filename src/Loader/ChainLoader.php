@@ -69,7 +69,6 @@ final class ChainLoader implements Loader
             ->add(new XliffLoader())
             ->add(new JsonLoader())
             ->add(new PhpLoader())
-            ->add(new GetTextLoader())
-            ->add(new ArrayLoader());
+            ->add(new GetTextLoader());
     }
 }

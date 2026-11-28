@@ -10,7 +10,10 @@ use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
+use KaririCode\I18n\Exception\I18nCode;
+use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Loader\ArrayLoader;
+use KaririCode\I18n\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\TestCase;
 
@@ -47,6 +50,22 @@ final class MessageResolverTest extends TestCase
 
         self::assertSame('A', $resolver->resolve('a', $en, 'messages'));
         self::assertSame([], $this->events);
+    }
+
+    /**
+     * A catalog path no loader supports fails when it is registered, at
+     * bootstrap, not when the catalog is first needed.
+     */
+    public function testAPathNoLoaderSupportsFailsWhenRegistered(): void
+    {
+        $resolver = new MessageResolver(ChainLoader::withDefaults(), new InMemoryCatalogCache(), new FallbackChain(Locale::of('en')));
+
+        try {
+            $resolver->addPath('en', 'messages', '/app/lang/en.yaml');
+            self::fail('Expected LoaderException');
+        } catch (LoaderException $e) {
+            self::assertSame(I18nCode::NoLoaderFound, $e->errorCode);
+        }
     }
 
     private function resolver(ArrayLoader $loader, InMemoryCatalogCache $cache): MessageResolver

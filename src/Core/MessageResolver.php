@@ -77,7 +77,7 @@ final class MessageResolver
      */
     public function peek(string $key, Locale $locale, string $domain): bool
     {
-        $catalog = $this->getCatalog($locale, $domain);
+        $catalog = $this->catalog($locale, $domain);
 
         return $catalog !== null && $catalog->has($key);
     }
@@ -91,7 +91,7 @@ final class MessageResolver
     public function resolve(string $key, Locale $locale, string $domain): string
     {
         // 1. Primary catalog lookup
-        $catalog = $this->getCatalog($locale, $domain);
+        $catalog = $this->catalog($locale, $domain);
         $message = $catalog?->get($key);
 
         if ($message !== null) {
@@ -100,7 +100,7 @@ final class MessageResolver
 
         // 2. Fallback chain traversal
         foreach ($this->fallbackStrategy->fallbacksFor($locale) as $fallbackLocale) {
-            $fallbackCatalog = $this->getCatalog($fallbackLocale, $domain);
+            $fallbackCatalog = $this->catalog($fallbackLocale, $domain);
             $fallbackMessage = $fallbackCatalog?->get($key);
 
             if ($fallbackMessage !== null) {
@@ -136,8 +136,8 @@ final class MessageResolver
     /**
      * Find a loaded catalog without triggering disk load or events.
      *
-     * Returns null if the catalog has not been loaded yet.
-     * Used by CoverageAnalyzerImpl to inspect the in-process registry.
+     * Returns null if the catalog has not been loaded yet; catalog()
+     * loads it.
      */
     public function findCatalog(Locale $locale, string $domain): ?MessageCatalog
     {
@@ -169,7 +169,12 @@ final class MessageResolver
 
     // ── Internal ─────────────────────────────────────────────────────────
 
-    private function getCatalog(Locale $locale, string $domain): ?MessageCatalog
+    /**
+     * The catalog of a locale and domain: the loaded one, else the cached
+     * one, else the one read from its registered path (which dispatches
+     * CatalogLoaded and fills the cache). Null when no path is registered.
+     */
+    public function catalog(Locale $locale, string $domain): ?MessageCatalog
     {
         $key = $this->cacheKey($locale, $domain);
 

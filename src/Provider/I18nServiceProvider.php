@@ -8,6 +8,7 @@ use KaririCode\I18n\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Cache\NullCatalogCache;
 use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Contract\CatalogCache;
+use KaririCode\I18n\Contract\MessageCatalog;
 use KaririCode\I18n\Core\CoverageAnalyzerImpl;
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\Core\LocaleContext;
@@ -162,7 +163,7 @@ final class I18nServiceProvider
 
         return new CoverageAnalyzerImpl(
             $this->localeContext->supported,
-            static fn(Locale $locale, string $domain) => $resolver->findCatalog($locale, $domain),
+            static fn(Locale $locale, string $domain): ?MessageCatalog => $resolver->catalog($locale, $domain),
         );
     }
 }

@@ -61,6 +61,18 @@ final class I18nServiceProviderTest extends TestCase
         self::assertSame('pt-BR', $chain->detect(['cookies' => ['locale' => 'pt-BR']])?->tag);
     }
 
+    /**
+     * Regression (4.0.1): the analyzer saw only the catalogs a translation
+     * had already loaded, so a fresh audit reported every key missing.
+     */
+    public function testCoverageAnalyzerLoadsTheCatalogsItAudits(): void
+    {
+        $report = $this->provider()->coverageAnalyzer()->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+
+        self::assertSame(['bye'], $report->missingKeys);
+        self::assertSame(2, $report->totalReferenceKeys);
+    }
+
     public function testCoverageAnalyzerSeesLoadedCatalogs(): void
     {
         $provider = $this->provider();

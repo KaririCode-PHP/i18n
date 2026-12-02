@@ -9,7 +9,7 @@ when `composer check` passes.
 - PHP 8.4+ and Composer 2; ext-intl to run the ICU parity suites (they are
   skipped without it)
 - [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-  1.2.2, checked against its published SHA-256; pcov or Xdebug for mutation
+  1.3.1, checked against its published SHA-256; pcov or Xdebug for mutation
   testing
 
 ```bash

@@ -58,7 +58,7 @@ with a test:
 | A substituted value is never expanded again | `SimpleFormatterTest::testReplacedValuesAreNeverExpandedAgain` |
 | Malformed configuration fails at bootstrap | `I18nConfigurationTest::testMalformedOptionIsRejected`, `::testUnknownOptionIsRejected` |
 | Malformed message patterns fail with their reason | `IcuMessageRendererTest::testMalformedPatternsAreRejectedWithTheReason` |
-| No secrets committed | `tools/secret-scan.php` and its self-test |
+| No secrets committed | `kcode secret:scan` and its self-test |
 
 ## Supply Chain
 

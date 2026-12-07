@@ -44,21 +44,26 @@ key + parameters ──► MessageResolver ──► formatter ──► text (n
 | Misconfiguration surfacing at run time | `I18nConfiguration` rejects unknown options and malformed values at bootstrap (I18N_9160, 9161); catalog paths are checked against the loaders | Listener callables are checked with `is_callable()` only; their signatures fail when an event reaches them | V13 Configuration |
 | Information disclosure through errors | Messages carry an `[I18N_91xx]` code and name option names, paths, keys, domains and patterns through `quote()` (control characters escaped, cut at 128 characters), never configuration values or rejected tags | `getPrevious()` keeps the JSON or ICU error that caused a parse failure | V16.5 Error Handling |
 
-## ASVS 5.0
+## ASVS 5.0 requirement map
 
-Level 2 is the target. The controls above map to these requirements, each
-with a test:
+The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so each
+row names what the package does toward a requirement and what stays with the
+application; the threat model above gives the reasoning. Requirement texts:
+[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
 
-| Control | Test |
-|---|---|
-| Only supported, well-formed tags leave the detectors | `SignalDetectorsTest`, `DetectorChainTest::testCookieOutsideTheSupportedSetHasNoOpinion` |
-| A rejected tag stays out of the exception message | `ExceptionTest::testTheRejectedTagIsTheSubjectNotPartOfTheMessage` |
-| The cache holds plain arrays, and invalid entries are misses | `CacheBridgeTest::testTheBackendHoldsAPlainArray`, `::testAnEntryThatIsNotAValidCatalogIsAMiss` |
-| A catalog in an unsupported format fails at bootstrap | `I18nServiceProviderTest::testACatalogInAnUnsupportedFormatFailsAtBootstrap`, `ChainLoaderTest` |
-| A substituted value is never expanded again | `SimpleFormatterTest::testReplacedValuesAreNeverExpandedAgain` |
-| Malformed configuration fails at bootstrap | `I18nConfigurationTest::testMalformedOptionIsRejected`, `::testUnknownOptionIsRejected` |
-| Malformed message patterns fail with their reason | `IcuMessageRendererTest::testMalformedPatternsAreRejectedWithTheReason` |
-| No secrets committed | `kcode secret:scan` and its self-test |
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V1.1.2 output encoding at the sink | 2 | returns translated text unescaped, so it is encoded once, where it is written; a missing key comes back as the key (`FallbackMode::ReturnKey`) | escape the text for its sink (the template engine does so for HTML); never use request data as a key | [threat model](#threat-model) |
+| V1.3.10 format strings | 2 | `SimpleFormatter` substitutes whole tokens in one pass, so a value such as `{code}` is never expanded again; ICU patterns are parsed, never evaluated, and a malformed one fails with its reason | — | `SimpleFormatterTest::testReplacedValuesAreNeverExpandedAgain`, `IcuMessageRendererTest::testMalformedPatternsAreRejectedWithTheReason` |
+| V1.5.1 XML parsers | 1 | `XliffLoader` parses without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities stay unresolved; libxml errors are collected, not printed | — | `XliffLoaderTest::testThrowsOnMalformedXml`; an entity naming a local file stayed unexpanded when checked on 2026-12-07 |
+| V1.5.2 safe deserialization | 2 | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalogImpl`, which validates every message; an entry of another format, locale or domain is a miss; nothing is unserialized | point the cache at a backend untrusted parties cannot write | `CacheBridgeTest::testTheBackendHoldsAPlainArray`, `testAnEntryThatIsNotAValidCatalogIsAMiss` |
+| V2.2.1 input validation | 1 | `Locale::of()` accepts only `language[-subtag]*`, anchored with `\z`; detectors return a locale only when it is supported | build `CookieDetector` with the supported locales | `LocaleTest::testMalformedTagThrows`, `SignalDetectorsTest`, `DetectorChainTest::testCookieOutsideTheSupportedSetHasNoOpinion` |
+| V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; `composer security` audits both locks (see Supply Chain) | keep the application's own inventory | CI, `composer sbom` |
+| V16.4.1 log injection | 2 | messages name options, paths, keys and patterns through `quote()`, which escapes control characters and cuts at 128 characters | — | `ExceptionTest::testLongIdentifiersAreTruncatedInTheMessage` |
+| V16.5.1 generic error messages | 2 | a rejected tag stays in `InvalidLocaleException::$subject`, never in the message; configuration values never reach a message | answer clients without exception messages | `ExceptionTest::testTheRejectedTagIsTheSubjectNotPartOfTheMessage` |
+| V16.5.3 fail securely | 2 | unknown options, malformed values and catalogs in a format no loader reads fail at bootstrap, not on a request | keep PHP catalogs, which are executed, inside the deployment | `I18nConfigurationTest::testUnknownOptionIsRejected`, `testMalformedOptionIsRejected`, `I18nServiceProviderTest::testACatalogInAnUnsupportedFormatFailsAtBootstrap` |
+
+No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 
 ## Supply Chain
 

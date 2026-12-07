@@ -1,41 +1,45 @@
-# KaririCode\I18n
+# KaririCode I18n
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.4%2B-blue)](https://php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-[![ARFA 1.3](https://img.shields.io/badge/ARFA-1.3-purple)](https://github.com/KaririCode-Framework/arfa-specification)
+[![CI](https://github.com/KaririCode-PHP/i18n/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/i18n/actions/workflows/ci.yml)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
 
-Enterprise-grade internationalization for PHP 8.4+.
+Translation with ICU MessageFormat, CLDR plural rules, locale negotiation and PHP, JSON, XLIFF and gettext catalogs.
 
-ICU MessageFormat · Pure PHP CLDR Plural Rules · RFC 5646 Locale · XLIFF 2.0 · GNU Gettext · RTL Detection · Coverage Auditor · Interface-only Dependencies.
+ICU MessageFormat · pure PHP CLDR plural rules · RFC 5646 locales · XLIFF 2.0 ·
+GNU gettext · RTL detection · a coverage auditor · interface-only dependencies.
 
 **ARFA 1.3:** Level 1 (structural) — P1 immutable locales, catalogs and
-translators, P4 detection over a plain context bag, P5 events, statistics
-and coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
-[§14](#14-testing-and-quality-gates).
+translators, P4 detection over a plain context bag, P5 events, statistics and
+coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
+[Development](#development).
 
----
+## Contents
 
-## Table of Contents
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Locale value object](#locale-value-object)
+- [Translation loaders](#translation-loaders)
+- [Formatters](#formatters)
+- [Plural rules](#plural-rules)
+- [Locale detection](#locale-detection)
+- [Fallback chain](#fallback-chain)
+- [Coverage auditor](#coverage-auditor)
+- [Ecosystem](#ecosystem)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
 
-1. [Features](#1-features)
-2. [Installation](#2-installation)
-3. [Quick Start](#3-quick-start)
-4. [Locale Value Object](#4-locale-value-object)
-5. [Translation Loaders](#5-translation-loaders)
-6. [Formatters](#6-formatters)
-7. [Plural Rules](#7-plural-rules)
-8. [Locale Detection](#8-locale-detection)
-9. [Fallback Chain](#9-fallback-chain)
-10. [Coverage Auditor](#10-coverage-auditor)
-11. [Ecosystem Integration](#11-ecosystem-integration)
-12. [ARFA 1.3 Compliance](#12-arfa-13-compliance)
-13. [Error Codes](#13-error-codes)
-14. [Testing and Quality Gates](#14-testing-and-quality-gates)
-15. [Architecture Decisions](#15-architecture-decisions)
-
----
-
-## 1. Features
+## Features
 
 - **RFC 5646 / BCP-47 Locale** — canonical value object; POSIX normalisation; RTL auto-detection for Arabic, Hebrew, Farsi, Urdu and more
 - **ICU MessageFormat** — `{count, plural, one {# item} other {# items}}`; the **plural/select** sub-grammar works with *or without* ext-intl (pure-PHP `CldrMessageFormatter`). With ext-intl, the full grammar (selectordinal/number/date/spellout) is available
@@ -49,9 +53,16 @@ and coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
 - **PSR-14 event dispatch** — `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`
 - **Interface-only dependencies** — `psr/simple-cache`, `psr/event-dispatcher`, `kariricode/contract` and `kariricode/exception` (the exception bases); ext-intl and a concrete event dispatcher are optional
 
----
+## Requirements
 
-## 2. Installation
+- PHP ^8.4
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.0.2
+- [psr/event-dispatcher](https://packagist.org/packages/psr/event-dispatcher)
+  ^1.0
+- [psr/simple-cache](https://packagist.org/packages/psr/simple-cache) ^3.0
+
+## Installation
 
 ```bash
 composer require kariricode/i18n
@@ -73,9 +84,7 @@ For full ICU MessageFormat support:
 extension=intl
 ```
 
----
-
-## 3. Quick Start
+## Usage
 
 ```php
 use KaririCode\I18n\Provider\I18nServiceProvider;
@@ -111,9 +120,7 @@ echo $validatorTranslator->trans('required', ['field' => 'email']);
 // → "email is required."
 ```
 
----
-
-## 4. Locale Value Object
+## Locale value object
 
 ```php
 use KaririCode\I18n\ValueObject\Locale;
@@ -135,9 +142,7 @@ $locale->textDirection()->htmlAttribute(); // "ltr" | "rtl"
 Locale::of('ar')->isRtl(); // true
 ```
 
----
-
-## 5. Translation Loaders
+## Translation loaders
 
 ### PHP Array (recommended — OPcache friendly)
 
@@ -200,9 +205,7 @@ $loader = (new ChainLoader())
 // bootstrap, when it is registered with MessageResolver::addPath().
 ```
 
----
-
-## 6. Formatters
+## Formatters
 
 ### Simple `{placeholder}` (zero dependencies)
 
@@ -229,9 +232,7 @@ $translator->trans('reply', ['gender' => 'female']);
 // → "She replied"
 ```
 
----
-
-## 7. Plural Rules
+## Plural rules
 
 ```php
 use KaririCode\I18n\Plural\CldrPluralEngine;
@@ -247,9 +248,7 @@ $engine->categorize(0, Locale::of('ar'));   // PluralCategory::Zero
 $engine->categorize(5, Locale::of('ar'));   // PluralCategory::Few
 ```
 
----
-
-## 8. Locale Detection
+## Locale detection
 
 ```php
 use KaririCode\I18n\Detector\DetectorChain;
@@ -275,9 +274,7 @@ $context = [
 $locale = $chain->detect($context); // → Locale("pt-BR") — URL wins
 ```
 
----
-
-## 9. Fallback Chain
+## Fallback chain
 
 ```php
 use KaririCode\I18n\Core\FallbackChain;
@@ -293,9 +290,7 @@ $fallback->fallbacksFor(Locale::of('pt-BR'));
 $fallback->addCustomChain('nb', [Locale::of('no'), Locale::of('da'), Locale::of('en')]);
 ```
 
----
-
-## 10. Coverage Auditor
+## Coverage auditor
 
 ```php
 // The provider's analyzer loads the catalogs it compares
@@ -317,9 +312,7 @@ if (!$report->passes(95.0)) {
 $reports = $analyzer->analyzeAll(Locale::of('en'), 'messages');
 ```
 
----
-
-## 11. Ecosystem Integration
+## Ecosystem
 
 ### PSR-16 Cache (kariricode/cache)
 
@@ -350,20 +343,7 @@ use KaririCode\I18n\Integration\ConfiguratorBridge;
 $translator = ConfiguratorBridge::build($config->get('i18n'));
 ```
 
----
-
-## 12. ARFA 1.3 Compliance
-
-| Principle | Implementation |
-|---|---|
-| **P1 Immutable State** | `Locale`, `MessageCatalogImpl`, `LocaleContext`, events and reports are `readonly`; `withLocale()`/`withDomain()` return new instances |
-| **P4 Protocol Agnostic** | Detectors read a context bag `array<string, mixed>` (plain or PSR-7 header maps); no HTTP type reaches the core |
-| **P5 Continuous Observability** | `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`; `CatalogStats`; `CoverageReport`; coded exceptions |
-| P2, P3 | Not claimed: a level 1 (structural) component; the Specification reserves them for level 2 runtimes (E-009) |
-
----
-
-## 13. Error Codes
+## Errors
 
 Every exception implements `I18nException`, whose `$errorCode` is an
 `I18nCode` case (`getCode()` is its integer); messages start with
@@ -389,9 +369,29 @@ kariricode/contract family (ADR-I18N-008). Block 9100–9199, prefix I18N.
 
 Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
 
----
+## Conformance
 
-## 14. Testing and Quality Gates
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 2 |
+| Error codes | I18N 9100–9199 |
+
+### ARFA 1.3 compliance
+
+| Principle | Implementation |
+|---|---|
+| **P1 Immutable State** | `Locale`, `MessageCatalogImpl`, `LocaleContext`, events and reports are `readonly`; `withLocale()`/`withDomain()` return new instances |
+| **P4 Protocol Agnostic** | Detectors read a context bag `array<string, mixed>` (plain or PSR-7 header maps); no HTTP type reaches the core |
+| **P5 Continuous Observability** | `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`; `CatalogStats`; `CoverageReport`; coded exceptions |
+| P2, P3 | Not claimed: a level 1 (structural) component; the Specification reserves them for level 2 runtimes (E-009) |
+
+The ASVS 5.0 requirements, one by one, with the tests behind them:
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
+latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Development
 
 The toolchain comes from `devkit.php` through
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-I18N-007):
@@ -409,9 +409,7 @@ lowest dependencies, both with ext-intl so the ICU parity suites run.
 Security: [SECURITY.md](SECURITY.md). Contributing:
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
----
-
-## 15. Architecture Decisions
+## Documentation
 
 Full index: [docs/README.md](docs/README.md)
 
@@ -426,8 +424,22 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
 | [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
 
----
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the code rules.
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/i18n/issues); pull requests
+must pass `composer check`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT © [Walmir Silva](https://kariricode.org)
+[MIT](LICENSE) © Walmir Silva <walmir.silva@kariricode.org>

@@ -31,6 +31,7 @@ coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
 - [Fallback chain](#fallback-chain)
 - [Coverage auditor](#coverage-auditor)
 - [Ecosystem](#ecosystem)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -360,6 +361,11 @@ use KaririCode\I18n\Integration\ConfiguratorBridge;
 
 $translator = ConfiguratorBridge::build($config->get('i18n'));
 ```
+
+## Limits
+
+- The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
+- Every public API takes a `Locale`, not a string: build one with `Locale::of()` ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
 
 ## Errors
 

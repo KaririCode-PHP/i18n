@@ -36,6 +36,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * format.
  *
  * @see https://www.rfc-editor.org/rfc/rfc8259
+ *
+ * @api
  */
 final class JsonLoader implements Loader
 {

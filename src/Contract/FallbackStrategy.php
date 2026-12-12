@@ -28,6 +28,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * transport.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ *
+ * @api
  */
 interface FallbackStrategy
 {

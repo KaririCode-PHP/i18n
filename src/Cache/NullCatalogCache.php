@@ -29,6 +29,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * state.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final class NullCatalogCache implements CatalogCache
 {

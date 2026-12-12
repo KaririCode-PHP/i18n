@@ -31,6 +31,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * ARFA 1.3 P4: a context bag.
  *
  * @see https://www.rfc-editor.org/rfc/rfc3986#section-3.3
+ *
+ * @api
  */
 final class UrlDetector implements LocaleDetector
 {

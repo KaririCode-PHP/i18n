@@ -43,6 +43,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * formatting.
  *
  * @see https://www.php.net/manual/en/class.messageformatter.php
+ *
+ * @api
  */
 final class IcuFormatter implements Formatter
 {

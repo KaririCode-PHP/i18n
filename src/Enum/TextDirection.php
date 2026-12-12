@@ -24,6 +24,8 @@ namespace KaririCode\I18n\Enum;
  * P4: no output format assumed.
  *
  * @see https://www.w3.org/International/articles/inline-bidi-markup/
+ *
+ * @api
  */
 enum TextDirection
 {

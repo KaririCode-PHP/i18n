@@ -33,6 +33,7 @@ coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
 - [Ecosystem](#ecosystem)
 - [Errors](#errors)
 - [Conformance](#conformance)
+- [Compatibility](#compatibility)
 - [Development](#development)
 - [Documentation](#documentation)
 - [Security](#security)
@@ -407,6 +408,10 @@ Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
 The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
 latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Compatibility
+
+The 64 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 

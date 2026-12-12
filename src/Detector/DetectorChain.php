@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * HTTP, CLI and queues.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647
+ *
+ * @api
  */
 final class DetectorChain implements LocaleDetector
 {

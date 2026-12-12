@@ -28,6 +28,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * no HTTP types.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647
+ *
+ * @api
  */
 interface LocaleDetector
 {

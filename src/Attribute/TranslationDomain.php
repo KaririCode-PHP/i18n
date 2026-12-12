@@ -29,6 +29,8 @@ namespace KaririCode\I18n\Attribute;
  * value.
  *
  * @see https://www.php.net/manual/en/language.attributes.overview.php
+ *
+ * @api
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class TranslationDomain

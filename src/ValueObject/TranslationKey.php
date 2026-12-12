@@ -31,6 +31,8 @@ use KaririCode\I18n\Exception\InvalidTranslationKeyException;
  * value.
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 final readonly class TranslationKey
 {

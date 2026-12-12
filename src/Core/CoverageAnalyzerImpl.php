@@ -36,6 +36,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * structured data for CI gates and dashboards.
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 final class CoverageAnalyzerImpl implements CoverageAnalyzer
 {

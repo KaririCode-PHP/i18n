@@ -34,6 +34,8 @@ use KaririCode\Exception\ValidationException;
  * family); RFC 5646. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * @api
  */
 final class InvalidLocaleException extends ValidationException implements I18nException
 {

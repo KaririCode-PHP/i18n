@@ -24,6 +24,8 @@ namespace KaririCode\I18n\ValueObject;
  * telemetry.
  *
  * @see https://opentelemetry.io/docs/concepts/signals/metrics/
+ *
+ * @api
  */
 final readonly class CatalogStats
 {

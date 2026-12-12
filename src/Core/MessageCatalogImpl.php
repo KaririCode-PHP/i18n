@@ -36,6 +36,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * Spec V4.3.3 §5.2. ARFA 1.3 P1: immutable snapshot; P5: stats().
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 final readonly class MessageCatalogImpl implements MessageCatalog
 {

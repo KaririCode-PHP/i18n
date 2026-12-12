@@ -39,6 +39,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * events reach the ecosystem dispatcher.
  *
  * @see https://www.php-fig.org/psr/psr-14/
+ *
+ * @api
  */
 final class EventDispatcherBridge
 {

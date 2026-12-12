@@ -31,6 +31,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * P4: formats behind one contract.
  *
  * @see https://en.wikipedia.org/wiki/Chain-of-responsibility_pattern
+ *
+ * @api
  */
 final class ChainLoader implements Loader
 {

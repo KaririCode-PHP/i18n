@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * ARFA 1.3 P1: state confined to one rendering.
  *
  * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ *
+ * @api
  */
 final class IcuMessageRenderer
 {

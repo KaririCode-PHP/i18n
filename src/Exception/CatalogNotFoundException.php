@@ -33,6 +33,8 @@ use KaririCode\Exception\NotFoundException;
  * P5: coded failures.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/README.md
+ *
+ * @api
  */
 final class CatalogNotFoundException extends NotFoundException implements I18nException
 {

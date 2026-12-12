@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * plain or PSR-7 maps, no HTTP types. Priority 30.
  *
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-12.5.4
+ *
+ * @api
  */
 final class HeaderDetector implements LocaleDetector
 {

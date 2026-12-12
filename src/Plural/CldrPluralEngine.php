@@ -41,6 +41,8 @@ use KaririCode\I18n\ValueObject\PluralOperands;
  * needed.
  *
  * @see https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
+ *
+ * @api
  */
 final class CldrPluralEngine implements PluralRule
 {

@@ -34,6 +34,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * plain strings.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ *
+ * @api
  */
 final class LocaleNegotiatorImpl implements LocaleNegotiator
 {

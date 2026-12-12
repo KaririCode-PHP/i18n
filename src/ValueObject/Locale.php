@@ -34,6 +34,8 @@ use KaririCode\I18n\Exception\InvalidLocaleException;
  * value.
  *
  * @see https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * @api
  */
 final readonly class Locale
 {

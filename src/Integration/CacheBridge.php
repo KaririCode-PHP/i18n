@@ -44,6 +44,8 @@ use Psr\SimpleCache\CacheInterface;
  * backend.
  *
  * @see https://www.php-fig.org/psr/psr-16/
+ *
+ * @api
  */
 final class CacheBridge implements CatalogCache
 {

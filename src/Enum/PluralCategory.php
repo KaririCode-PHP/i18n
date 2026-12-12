@@ -27,6 +27,8 @@ namespace KaririCode\I18n\Enum;
  * P4: a closed set independent of transport.
  *
  * @see https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules
+ *
+ * @api
  */
 enum PluralCategory
 {

@@ -88,6 +88,7 @@ extension=intl
 ## Usage
 
 ```php
+// illustrative — reads files of your application
 use KaririCode\I18n\Provider\I18nServiceProvider;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -194,8 +195,10 @@ msgstr[1] "%d itens"
 ### Custom loader
 
 ```php
+// illustrative — MyDatabaseLoader is a class of your application
 use KaririCode\I18n\Loader\ChainLoader;
 use KaririCode\I18n\Loader\PhpLoader;
+use KaririCode\I18n\Core\MessageResolver;
 
 $loader = (new ChainLoader())
     ->add(new MyDatabaseLoader($pdo))    // probed first
@@ -211,6 +214,7 @@ $loader = (new ChainLoader())
 ### Simple `{placeholder}` (zero dependencies)
 
 ```php
+// illustrative — $translator comes from your application or an earlier example
 // Template: "Hello, {name}! You have {count} messages."
 $translator->trans('greeting', ['name' => 'Alice', 'count' => 5]);
 // → "Hello, Alice! You have 5 messages."
@@ -223,6 +227,7 @@ work whether or not ext-intl is installed. With ext-intl, `IcuFormatter` additio
 supports `selectordinal`, `number`, `date`, and `spellout` skeletons.
 
 ```php
+// illustrative — $translator comes from your application or an earlier example
 // Template: "{count, plural, one {# message} other {# messages}}"
 $translator->transChoice('inbox', 1);  // → "1 message"
 $translator->transChoice('inbox', 5);  // → "5 messages"
@@ -238,6 +243,7 @@ $translator->trans('reply', ['gender' => 'female']);
 ```php
 use KaririCode\I18n\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
+use KaririCode\I18n\Enum\PluralCategory;
 
 $engine = new CldrPluralEngine();
 
@@ -255,6 +261,7 @@ $engine->categorize(5, Locale::of('ar'));   // PluralCategory::Few
 use KaririCode\I18n\Detector\DetectorChain;
 use KaririCode\I18n\Detector\{UrlDetector, HeaderDetector, CookieDetector, DefaultDetector};
 use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\ValueObject\Locale;
 
 $negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
 $supported  = [Locale::of('en'), Locale::of('pt-BR'), Locale::of('fr')];
@@ -279,6 +286,7 @@ $locale = $chain->detect($context); // → Locale("pt-BR") — URL wins
 
 ```php
 use KaririCode\I18n\Core\FallbackChain;
+use KaririCode\I18n\ValueObject\Locale;
 
 $fallback = new FallbackChain(Locale::of('en'));
 
@@ -294,6 +302,9 @@ $fallback->addCustomChain('nb', [Locale::of('no'), Locale::of('da'), Locale::of(
 ## Coverage auditor
 
 ```php
+// illustrative — $provider comes from your application or an earlier example
+use KaririCode\I18n\ValueObject\Locale;
+
 // The provider's analyzer loads the catalogs it compares
 $analyzer = $provider->coverageAnalyzer();
 
@@ -318,7 +329,9 @@ $reports = $analyzer->analyzeAll(Locale::of('en'), 'messages');
 ### PSR-16 Cache (kariricode/cache)
 
 ```php
+// illustrative — $psrCache comes from your application or an earlier example
 use KaririCode\I18n\Integration\CacheBridge;
+use KaririCode\I18n\Provider\I18nServiceProvider;
 
 $cache = new CacheBridge($psrCache, defaultTtl: 3600);
 $provider = I18nServiceProvider::create($config, $cache);
@@ -330,7 +343,9 @@ $provider = I18nServiceProvider::create($config, $cache);
 ### PSR-14 Event Dispatcher (kariricode/event-dispatcher)
 
 ```php
+// illustrative — $psr14Dispatcher comes from your application or an earlier example
 use KaririCode\I18n\Integration\EventDispatcherBridge;
+use KaririCode\I18n\Provider\I18nServiceProvider;
 
 $bridge = new EventDispatcherBridge($psr14Dispatcher);
 $provider = I18nServiceProvider::create([...$config, 'event_listeners' => $bridge->listeners()]);
@@ -339,6 +354,7 @@ $provider = I18nServiceProvider::create([...$config, 'event_listeners' => $bridg
 ### KaririCode\Configurator
 
 ```php
+// illustrative — $config comes from your application or an earlier example
 use KaririCode\I18n\Integration\ConfiguratorBridge;
 
 $translator = ConfiguratorBridge::build($config->get('i18n'));

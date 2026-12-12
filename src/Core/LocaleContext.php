@@ -38,6 +38,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * returns a new context.
  *
  * @see https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * @api
  */
 final readonly class LocaleContext
 {

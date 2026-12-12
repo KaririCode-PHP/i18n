@@ -28,6 +28,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * strings.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ *
+ * @api
  */
 interface LocaleNegotiator
 {

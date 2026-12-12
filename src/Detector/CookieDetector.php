@@ -31,6 +31,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * validated). ARFA 1.3 P4: a context bag. Priority 40.
  *
  * @see https://www.rfc-editor.org/rfc/rfc6265
+ *
+ * @api
  */
 final class CookieDetector implements LocaleDetector
 {

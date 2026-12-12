@@ -27,6 +27,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * context's transport.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647
+ *
+ * @api
  */
 final class DefaultDetector implements LocaleDetector
 {

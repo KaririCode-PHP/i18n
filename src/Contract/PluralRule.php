@@ -28,6 +28,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * locales only.
  *
  * @see https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules
+ *
+ * @api
  */
 interface PluralRule
 {

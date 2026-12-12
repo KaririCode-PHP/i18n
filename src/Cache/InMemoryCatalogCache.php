@@ -35,6 +35,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * the cache size.
  *
  * @see https://www.php-fig.org/psr/psr-16/
+ *
+ * @api
  */
 final class InMemoryCatalogCache implements CatalogCache
 {

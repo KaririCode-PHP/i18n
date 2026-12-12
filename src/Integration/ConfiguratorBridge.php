@@ -35,6 +35,8 @@ use KaririCode\I18n\Provider\I18nServiceProvider;
  * hard dependency.
  *
  * @see https://github.com/KaririCode-PHP/configurator
+ *
+ * @api
  */
 final class ConfiguratorBridge
 {

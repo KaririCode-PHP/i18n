@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * ARFA 1.3 P5: observability events.
  *
  * @see https://www.php-fig.org/psr/psr-14/
+ *
+ * @api
  */
 final readonly class CatalogLoaded
 {

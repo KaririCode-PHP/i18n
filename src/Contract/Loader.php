@@ -29,6 +29,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * the contract.
  *
  * @see https://www.php-fig.org/psr/psr-4/
+ *
+ * @api
  */
 interface Loader
 {

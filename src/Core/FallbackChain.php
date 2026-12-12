@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * returns new lists, never shared state.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ *
+ * @api
  */
 final class FallbackChain implements FallbackStrategy
 {

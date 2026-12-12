@@ -34,6 +34,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * events.
  *
  * @see https://www.php-fig.org/psr/psr-14/
+ *
+ * @api
  */
 final readonly class TranslationMissing
 {

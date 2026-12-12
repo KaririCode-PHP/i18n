@@ -31,6 +31,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * snapshot.
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 interface MessageCatalog
 {

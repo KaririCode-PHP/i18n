@@ -25,6 +25,8 @@ namespace KaririCode\I18n\Enum;
  * P5: the event-dispatching modes.
  *
  * @see https://www.php.net/manual/en/language.enumerations.php
+ *
+ * @api
  */
 enum FallbackMode
 {

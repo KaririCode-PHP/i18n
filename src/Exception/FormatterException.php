@@ -33,6 +33,8 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  * (Configuration family). ARFA 1.3 P5: coded failures.
  *
  * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ *
+ * @api
  */
 final class FormatterException extends ConfigurationBase implements I18nException
 {

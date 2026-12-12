@@ -41,6 +41,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * construction), §8. ARFA 1.3 P1: an immutable value.
  *
  * @see https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * @api
  */
 final readonly class I18nConfiguration
 {

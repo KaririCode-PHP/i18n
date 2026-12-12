@@ -28,6 +28,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: coverage as data.
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 interface CoverageAnalyzer
 {

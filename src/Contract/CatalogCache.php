@@ -29,6 +29,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * 1.3 P4: no backend in the contract.
  *
  * @see https://www.php-fig.org/psr/psr-16/
+ *
+ * @api
  */
 interface CatalogCache
 {

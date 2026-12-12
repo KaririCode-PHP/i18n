@@ -27,6 +27,8 @@ namespace KaririCode\I18n\ValueObject;
  * data.
  *
  * @see https://unicode.org/reports/tr35/
+ *
+ * @api
  */
 final readonly class CoverageReport
 {

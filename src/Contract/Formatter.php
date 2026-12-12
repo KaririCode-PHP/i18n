@@ -30,6 +30,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * context.
  *
  * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ *
+ * @api
  */
 interface Formatter
 {

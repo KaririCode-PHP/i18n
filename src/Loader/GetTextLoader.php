@@ -43,6 +43,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * required.
  *
  * @see https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html
+ *
+ * @api
  */
 final class GetTextLoader implements Loader
 {

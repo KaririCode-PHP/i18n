@@ -34,6 +34,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * assumed.
  *
  * @see https://www.php.net/manual/en/language.types.array.php
+ *
+ * @api
  */
 final class ArrayLoader implements Loader
 {

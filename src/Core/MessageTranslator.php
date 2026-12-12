@@ -37,6 +37,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * with*() return new instances; P4: no transport types.
  *
  * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ *
+ * @api
  */
 final class MessageTranslator implements Translator
 {

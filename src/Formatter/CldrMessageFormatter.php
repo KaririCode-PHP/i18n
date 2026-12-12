@@ -49,6 +49,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * ext-intl or transport.
  *
  * @see https://unicode-org.github.io/icu/userguide/format_parse/messages/
+ *
+ * @api
  */
 final class CldrMessageFormatter implements Formatter
 {

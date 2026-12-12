@@ -42,6 +42,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * exchange format.
  *
  * @see https://docs.oasis-open.org/xliff/xliff-core/v2.1/xliff-core-v2.1.html
+ *
+ * @api
  */
 final class XliffLoader implements Loader
 {

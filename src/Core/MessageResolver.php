@@ -46,6 +46,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * parameters); Spec V4.3.3 §5. ARFA 1.3 P5: observability events.
  *
  * @see https://www.rfc-editor.org/rfc/rfc4647#section-3.4
+ *
+ * @api
  */
 final class MessageResolver
 {

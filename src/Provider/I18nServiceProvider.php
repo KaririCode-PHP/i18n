@@ -56,6 +56,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * required.
  *
  * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
  */
 final class I18nServiceProvider
 {

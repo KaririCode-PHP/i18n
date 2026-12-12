@@ -32,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency.
  *
  * @see https://laravel.com/docs/localization#replacing-parameters-in-translation-strings
+ *
+ * @api
  */
 final class SimpleFormatter implements Formatter
 {

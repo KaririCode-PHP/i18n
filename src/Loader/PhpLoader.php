@@ -35,6 +35,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * as plain arrays.
  *
  * @see https://www.php.net/manual/en/book.opcache.php
+ *
+ * @api
  */
 final class PhpLoader implements Loader
 {

@@ -35,6 +35,8 @@ namespace KaririCode\I18n\ValueObject;
  * value.
  *
  * @see https://unicode.org/reports/tr35/tr35-numbers.html#Operands
+ *
+ * @api
  */
 final readonly class PluralOperands
 {

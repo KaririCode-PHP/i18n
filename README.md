@@ -14,7 +14,7 @@ GNU gettext · RTL detection · a coverage auditor · interface-only dependencie
 
 **ARFA 1.3:** Level 1 (structural) — P1 immutable locales, catalogs and
 translators, P4 detection over a plain context bag, P5 events, statistics and
-coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
+coverage reports. **KaririCode Spec:** 4.6.0, measured by the gates in
 [Development](#development).
 
 ## Contents
@@ -30,8 +30,8 @@ coverage reports. **KaririCode Spec:** V4.3.3, measured by the gates in
 - [Locale detection](#locale-detection)
 - [Fallback chain](#fallback-chain)
 - [Coverage auditor](#coverage-auditor)
-- [Ecosystem](#ecosystem)
 - [Limits](#limits)
+- [Ecosystem](#ecosystem)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -326,6 +326,11 @@ if (!$report->passes(95.0)) {
 $reports = $analyzer->analyzeAll(Locale::of('en'), 'messages');
 ```
 
+## Limits
+
+- The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
+- Every public API takes a `Locale`, not a string: build one with `Locale::of()` ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
+
 ## Ecosystem
 
 ### PSR-16 Cache (kariricode/cache)
@@ -362,11 +367,6 @@ use KaririCode\I18n\Integration\ConfiguratorBridge;
 $translator = ConfiguratorBridge::build($config->get('i18n'));
 ```
 
-## Limits
-
-- The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
-- Every public API takes a `Locale`, not a string: build one with `Locale::of()` ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
-
 ## Errors
 
 Every exception implements `I18nException`, whose `$errorCode` is an
@@ -399,7 +399,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | I18N 9100–9199 |
@@ -414,8 +414,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 | P2, P3 | Not claimed: a level 1 (structural) component; the Specification reserves them for level 2 runtimes (E-009) |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
@@ -433,7 +432,7 @@ composer check       # cs-check, phpstan, psalm, complexity, the three suites, m
 composer security    # validate, audit of both locks, secret scan
 ```
 
-Results are in [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md);
+Results are in [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md);
 CI runs the same gates on PHP 8.4, and the suites on PHP 8.5 with the
 lowest dependencies, both with ext-intl so the ICU parity suites run.
 Security: [SECURITY.md](SECURITY.md). Contributing:

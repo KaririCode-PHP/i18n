@@ -9,6 +9,7 @@ use KaririCode\I18n\Exception\FormatterException;
 use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CldrMessageFormatterTest extends TestCase
@@ -26,7 +27,8 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── Plural (English) ─────────────────────────────────────────────────
 
-    public function testPluralOne(): void
+    #[Test]
+    public function pluralOne(): void
     {
         $result = $this->formatter->format(
             '{count, plural, one {# item} other {# items}}',
@@ -36,7 +38,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('1 item', $result);
     }
 
-    public function testPluralOther(): void
+    #[Test]
+    public function pluralOther(): void
     {
         $result = $this->formatter->format(
             '{count, plural, one {# item} other {# items}}',
@@ -46,7 +49,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('5 items', $result);
     }
 
-    public function testExplicitZeroSelector(): void
+    #[Test]
+    public function explicitZeroSelector(): void
     {
         $result = $this->formatter->format(
             '{count, plural, =0 {no items} one {# item} other {# items}}',
@@ -56,7 +60,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('no items', $result);
     }
 
-    public function testPluralEmbeddedInText(): void
+    #[Test]
+    public function pluralEmbeddedInText(): void
     {
         $result = $this->formatter->format(
             'You have {count, plural, one {# message} other {# messages}}.',
@@ -66,7 +71,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('You have 3 messages.', $result);
     }
 
-    public function testPluralWithNestedPlaceholder(): void
+    #[Test]
+    public function pluralWithNestedPlaceholder(): void
     {
         $result = $this->formatter->format(
             '{count, plural, one {{name} has # item} other {{name} has # items}}',
@@ -78,7 +84,8 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── Plural (Russian — few/many) ──────────────────────────────────────
 
-    public function testRussianFew(): void
+    #[Test]
+    public function russianFew(): void
     {
         $result = $this->formatter->format(
             '{n, plural, one {# книга} few {# книги} many {# книг} other {#}}',
@@ -88,7 +95,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('2 книги', $result);
     }
 
-    public function testRussianMany(): void
+    #[Test]
+    public function russianMany(): void
     {
         $result = $this->formatter->format(
             '{n, plural, one {# книга} few {# книги} many {# книг} other {#}}',
@@ -98,7 +106,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('5 книг', $result);
     }
 
-    public function testRussianOneForTwentyOne(): void
+    #[Test]
+    public function russianOneForTwentyOne(): void
     {
         $result = $this->formatter->format(
             '{n, plural, one {# книга} few {# книги} many {# книг} other {#}}',
@@ -110,7 +119,8 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── Select ───────────────────────────────────────────────────────────
 
-    public function testSelectMatch(): void
+    #[Test]
+    public function selectMatch(): void
     {
         $result = $this->formatter->format(
             '{gender, select, male {He} female {She} other {They}}',
@@ -120,7 +130,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('She', $result);
     }
 
-    public function testSelectFallsBackToOther(): void
+    #[Test]
+    public function selectFallsBackToOther(): void
     {
         $result = $this->formatter->format(
             '{gender, select, male {He} female {She} other {They}}',
@@ -132,7 +143,8 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── Mixed plain + plural ─────────────────────────────────────────────
 
-    public function testMixedPlainAndPlural(): void
+    #[Test]
+    public function mixedPlainAndPlural(): void
     {
         $result = $this->formatter->format(
             'Hello {name}, {count, plural, one {# msg} other {# msgs}}',
@@ -144,35 +156,41 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── supports() ───────────────────────────────────────────────────────
 
-    public function testSupportsPlural(): void
+    #[Test]
+    public function supportsPlural(): void
     {
         self::assertTrue($this->formatter->supports('{count, plural, one {x} other {y}}'));
     }
 
-    public function testSupportsSelect(): void
+    #[Test]
+    public function supportsSelect(): void
     {
         self::assertTrue($this->formatter->supports('{g, select, male {x} other {y}}'));
     }
 
-    public function testDoesNotSupportSelectordinal(): void
+    #[Test]
+    public function doesNotSupportSelectordinal(): void
     {
         // selectordinal requires ext-intl (ordinal rules ≠ cardinal)
         self::assertFalse($this->formatter->supports('{pos, selectordinal, one {#st} other {#th}}'));
     }
 
-    public function testDoesNotSupportPlainPlaceholder(): void
+    #[Test]
+    public function doesNotSupportPlainPlaceholder(): void
     {
         self::assertFalse($this->formatter->supports('Hello, {name}!'));
     }
 
-    public function testDoesNotSupportNumberSkeleton(): void
+    #[Test]
+    public function doesNotSupportNumberSkeleton(): void
     {
         self::assertFalse($this->formatter->supports('{price, number, currency}'));
     }
 
     // ── Consistency with the plural engine ───────────────────────────────
 
-    public function testCategorySelectionMatchesEngine(): void
+    #[Test]
+    public function categorySelectionMatchesEngine(): void
     {
         $engine = new CldrPluralEngine();
 
@@ -189,7 +207,8 @@ final class CldrMessageFormatterTest extends TestCase
 
     // ── ICU semantics without ext-intl ───────────────────────────────────
 
-    public function testOffsetShiftsTheCountAndKeepsExplicitValues(): void
+    #[Test]
+    public function offsetShiftsTheCountAndKeepsExplicitValues(): void
     {
         $template = '{guests, plural, offset:1 =0 {nobody} =1 {{host} alone} one {{host} and # other} other {{host} and # others}}';
 
@@ -198,21 +217,24 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('Ann and 2 others', $this->formatter->format($template, ['guests' => 3, 'host' => 'Ann'], $this->en));
     }
 
-    public function testPoundBelongsToTheInnermostPlural(): void
+    #[Test]
+    public function poundBelongsToTheInnermostPlural(): void
     {
         $template = '{a, plural, other {# apples and {b, plural, one {# pear} other {# pears}}}}';
 
         self::assertSame('3 apples and 1 pear', $this->formatter->format($template, ['a' => 3, 'b' => 1], $this->en));
     }
 
-    public function testPoundIsLiteralInsideANestedSelect(): void
+    #[Test]
+    public function poundIsLiteralInsideANestedSelect(): void
     {
         $template = '{n, plural, other {{g, select, other {# inside}}}}';
 
         self::assertSame('# inside', $this->formatter->format($template, ['n' => 4, 'g' => 'x'], $this->en));
     }
 
-    public function testApostropheQuoting(): void
+    #[Test]
+    public function apostropheQuoting(): void
     {
         $french = "L''utilisateur a {n, plural, one {# fichier} other {# fichiers}}";
 
@@ -224,7 +246,8 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame("it's 1", $this->formatter->format("it's {n, plural, other {#}}", ['n' => 1], $this->en));
     }
 
-    public function testMissingArgumentsRenderAsPlaceholders(): void
+    #[Test]
+    public function missingArgumentsRenderAsPlaceholders(): void
     {
         $template = 'Hi {name}, {n, plural, one {# msg} other {# msgs}}';
 
@@ -232,24 +255,28 @@ final class CldrMessageFormatterTest extends TestCase
         self::assertSame('{n}', $this->formatter->format('{n, plural, other {#}}', [], $this->en));
     }
 
-    public function testNumericStringsCountAsNumbers(): void
+    #[Test]
+    public function numericStringsCountAsNumbers(): void
     {
         self::assertSame('5 xs', $this->formatter->format('{n, plural, one {# x} other {# xs}}', ['n' => '5'], $this->en));
     }
 
-    public function testPluralWithoutOtherIsASyntaxError(): void
+    #[Test]
+    public function pluralWithoutOtherIsASyntaxError(): void
     {
         $this->expectException(FormatterException::class);
         $this->formatter->format('{n, plural, one {#}}', ['n' => 1], $this->en);
     }
 
-    public function testUnmatchedClosingBraceIsASyntaxError(): void
+    #[Test]
+    public function unmatchedClosingBraceIsASyntaxError(): void
     {
         $this->expectException(FormatterException::class);
         $this->formatter->format('oops } {n, plural, other {#}}', ['n' => 1], $this->en);
     }
 
-    public function testSelectordinalIsDeclinedAndRejected(): void
+    #[Test]
+    public function selectordinalIsDeclinedAndRejected(): void
     {
         $template = '{n, plural, other {#}} {p, selectordinal, one {#st} other {#th}}';
 
@@ -259,14 +286,16 @@ final class CldrMessageFormatterTest extends TestCase
         $this->formatter->format($template, ['n' => 1, 'p' => 1], $this->en);
     }
 
-    public function testNumericStringCountSelectsCategoryLikeIcu(): void
+    #[Test]
+    public function numericStringCountSelectsCategoryLikeIcu(): void
     {
         $template = '{n, plural, one {# книга} few {# книги} many {# книг} other {# книги}}';
 
         self::assertSame('21 книга', $this->formatter->format($template, ['n' => '21'], Locale::of('ru')));
     }
 
-    public function testDecimalOffsetIsParsedExactly(): void
+    #[Test]
+    public function decimalOffsetIsParsedExactly(): void
     {
         self::assertSame('1.5', $this->formatter->format('{n, plural, offset:0.5 other {#}}', ['n' => 2], Locale::of('en')));
     }

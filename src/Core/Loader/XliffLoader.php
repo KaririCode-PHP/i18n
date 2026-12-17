@@ -61,9 +61,10 @@ final class XliffLoader implements Loader
             $xml = simplexml_load_file($resource);
 
             if ($xml === false) {
-                $detail = array_map(static fn(\LibXMLError $e): string => trim($e->message), libxml_get_errors());
+                // libxml's messages quote the file; the line of the first error locates it (E-047).
+                $errors = libxml_get_errors();
 
-                throw LoaderException::parseError($resource, implode('; ', $detail));
+                throw LoaderException::xmlUnparseable(path: $resource, lineNumber: $errors === [] ? 0 : $errors[0]->line);
             }
         } finally {
             libxml_clear_errors();

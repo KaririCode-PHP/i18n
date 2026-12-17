@@ -50,20 +50,16 @@ final class PhpLoader implements Loader
         $start = microtime(true);
 
         $data = (static function (string $file): mixed {
-            /** @psalm-suppress UnresolvableInclude — including a caller-supplied catalog file is this loader's purpose */
+            /** @psalm-suppress UnresolvableInclude Psalm cannot resolve an include whose path is a runtime value; including a caller-supplied catalog file is this loader's purpose (E-077) */
             return include $file;
         })($resource);
 
         $elapsed = (microtime(true) - $start) * 1000.0;
 
         if (!is_array($data)) {
-            throw LoaderException::invalidStructure(
-                $resource,
-                'PHP file must return an array, got ' . get_debug_type($data),
-            );
+            throw LoaderException::phpCatalogNotAnArray(path: $resource, type: get_debug_type($data));
         }
 
-        /** @var array<string, mixed> $data */
         return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
     }
 

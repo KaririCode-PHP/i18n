@@ -10,6 +10,7 @@ use KaririCode\I18n\Core\Detector\HeaderDetector;
 use KaririCode\I18n\Core\Detector\UrlDetector;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SignalDetectorsTest extends TestCase
@@ -43,7 +44,8 @@ final class SignalDetectorsTest extends TestCase
      * @param array<string, mixed> $context
      */
     #[DataProvider('urlContexts')]
-    public function testUrlDetectorReadsThePathThenTheQuery(array $context, ?string $expected): void
+    #[Test]
+    public function urlDetectorReadsThePathThenTheQuery(array $context, ?string $expected): void
     {
         $detector = new UrlDetector(['en', 'pt_BR']);
 
@@ -51,7 +53,8 @@ final class SignalDetectorsTest extends TestCase
         self::assertSame(10, $detector->priority());
     }
 
-    public function testUrlDetectorReadsACustomQueryParameter(): void
+    #[Test]
+    public function urlDetectorReadsACustomQueryParameter(): void
     {
         $detector = new UrlDetector(['en', 'pt-BR'], queryParam: 'locale');
 
@@ -81,7 +84,8 @@ final class SignalDetectorsTest extends TestCase
      * @param list<string>         $supported
      */
     #[DataProvider('cookieContexts')]
-    public function testCookieDetectorAcceptsOnlyWhatItSupports(array $context, array $supported, ?string $expected): void
+    #[Test]
+    public function cookieDetectorAcceptsOnlyWhatItSupports(array $context, array $supported, ?string $expected): void
     {
         $detector = new CookieDetector('locale', array_map(Locale::of(...), $supported));
 
@@ -110,7 +114,8 @@ final class SignalDetectorsTest extends TestCase
      * @param array<string, mixed> $context
      */
     #[DataProvider('headerContexts')]
-    public function testHeaderDetectorNegotiatesAcceptLanguage(array $context, ?string $expected): void
+    #[Test]
+    public function headerDetectorNegotiatesAcceptLanguage(array $context, ?string $expected): void
     {
         $supported = [Locale::of('en'), Locale::of('pt-BR')];
         $detector = new HeaderDetector(new LocaleNegotiatorImpl(Locale::of('en')), $supported);

@@ -64,7 +64,7 @@ final class JsonLoader implements Loader
         try {
             $data = json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            throw LoaderException::parseError(path: $resource, detail: $e->getMessage(), previous: $e);
+            throw LoaderException::jsonUnparseable(path: $resource, previous: $e);
         }
 
         $elapsed = (microtime(true) - $start) * 1000.0;
@@ -72,14 +72,13 @@ final class JsonLoader implements Loader
         // The root must be a JSON object: a list ["a","b"] decodes to a PHP
         // list and would silently produce the keys "0", "1", ...
         if (!is_array($data)) {
-            throw LoaderException::invalidStructure($resource, 'JSON root must be an object, got ' . get_debug_type($data));
+            throw LoaderException::jsonRootNotAnObject(path: $resource, type: get_debug_type($data));
         }
 
         if ($data !== [] && array_is_list($data)) {
-            throw LoaderException::invalidStructure($resource, 'JSON root must be an object, got a list');
+            throw LoaderException::jsonRootNotAnObject(path: $resource, type: 'a list');
         }
 
-        /** @var array<string, mixed> $data */
         return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
     }
 

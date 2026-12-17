@@ -58,7 +58,7 @@ final class ChainFormatter implements Formatter
         }
 
         // No ICU pattern — use SimpleFormatter as universal fallback
-        throw FormatterException::unknownFormatter($template);
+        throw FormatterException::templateUnsupported();
     }
 
     #[\Override]

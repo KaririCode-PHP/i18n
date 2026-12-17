@@ -89,7 +89,7 @@ final class HeaderDetector implements LocaleDetector
             return null;
         }
 
-        /** @var mixed $value header values are untyped; narrowed below. */
+        /** @var mixed $value Psalm reports MixedAssignment for any mixed value, even one narrowed next; header values are untyped and narrowed below (E-077). */
         foreach ($headers as $name => $value) {
             if (!is_string($name) || strcasecmp($name, 'accept-language') !== 0) {
                 continue;
@@ -116,7 +116,7 @@ final class HeaderDetector implements LocaleDetector
     {
         $strings = [];
 
-        /** @var mixed $line PSR-7 promises strings; anything else is skipped. */
+        /** @var mixed $line Psalm reports MixedAssignment for any mixed value, even one narrowed next; PSR-7 promises strings and anything else is skipped (E-077). */
         foreach ($lines as $line) {
             if (is_string($line)) {
                 $strings[] = $line;

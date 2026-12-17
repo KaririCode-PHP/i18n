@@ -79,7 +79,7 @@ final class IcuMessageRenderer
 
             if ($char === '}') {
                 if ($depth === 0) {
-                    throw FormatterException::icuPatternError($this->pattern, "unmatched '}' at offset {$this->position}");
+                    throw FormatterException::icuUnmatchedClosingBrace($this->position);
                 }
 
                 return $emit ? $output : '';
@@ -89,7 +89,7 @@ final class IcuMessageRenderer
         }
 
         if ($depth > 0) {
-            throw FormatterException::icuPatternError($this->pattern, 'unterminated plural/select branch');
+            throw FormatterException::icuUnterminatedBranch();
         }
 
         return $emit ? $output : '';
@@ -172,14 +172,14 @@ final class IcuMessageRenderer
     private function argument(int $depth, bool $emit): string
     {
         ++$this->position;
-        $name = $this->readToken('argument name');
+        $name = $this->readToken() ?? throw FormatterException::icuArgumentNameExpected($this->position);
 
         if ($this->consume('}')) {
             return $emit ? $this->renderValue($name) : '';
         }
 
         $this->expect(',');
-        $type = $this->readToken('argument type');
+        $type = $this->readToken() ?? throw FormatterException::icuArgumentTypeExpected($this->position);
 
         if ($this->consume('}')) {
             return $emit ? $this->renderValue($name) : '';
@@ -190,10 +190,7 @@ final class IcuMessageRenderer
         return match ($type) {
             'plural' => $this->plural(name: $name, depth: $depth, emit: $emit),
             'select' => $this->select(name: $name, depth: $depth, emit: $emit),
-            'selectordinal' => throw FormatterException::icuPatternError(
-                $this->pattern,
-                'selectordinal needs ordinal rules from ext-intl (IcuFormatter)',
-            ),
+            'selectordinal' => throw FormatterException::icuSelectOrdinalNeedsIntl(),
             default => $this->skipStyle() . ($emit ? $this->renderValue($name) : ''),
         };
     }
@@ -234,10 +231,10 @@ final class IcuMessageRenderer
         }
 
         $this->position += 7;
-        $token = $this->readToken('plural offset');
+        $token = $this->readToken() ?? throw FormatterException::icuPluralOffsetExpected($this->position);
 
         if (!is_numeric($token)) {
-            throw FormatterException::icuPatternError($this->pattern, "invalid plural offset \"{$token}\"");
+            throw FormatterException::icuPluralOffsetNotANumber();
         }
 
         return self::toNumber($token);
@@ -300,10 +297,10 @@ final class IcuMessageRenderer
         $branches = [];
 
         while (!$this->consume('}')) {
-            $selector = $this->readToken('selector');
+            $selector = $this->readToken() ?? throw FormatterException::icuSelectorExpected($this->position);
 
             if (str_starts_with($selector, '=') && !is_numeric(substr($selector, 1))) {
-                throw FormatterException::icuPatternError($this->pattern, "invalid explicit value \"{$selector}\"");
+                throw FormatterException::icuExplicitValueNotANumber();
             }
 
             $this->expect('{');
@@ -316,7 +313,7 @@ final class IcuMessageRenderer
         }
 
         if (!isset($branches['other'])) {
-            throw FormatterException::icuPatternError($this->pattern, 'plural/select requires an "other" branch');
+            throw FormatterException::icuOtherBranchMissing();
         }
 
         return [$branches, $branches['other']];
@@ -352,12 +349,13 @@ final class IcuMessageRenderer
             };
         }
 
-        throw FormatterException::icuPatternError($this->pattern, 'unterminated argument style');
+        throw FormatterException::icuUnterminatedStyle();
     }
 
     // ── Lexing helpers ───────────────────────────────────────────────────
 
-    private function readToken(string $what): string
+    /** The next token, or null when there is none at the position; the caller names what it expected. */
+    private function readToken(): ?string
     {
         $this->skipWhitespace();
         $start = $this->position;
@@ -367,7 +365,7 @@ final class IcuMessageRenderer
         }
 
         if ($this->position === $start) {
-            throw FormatterException::icuPatternError($this->pattern, "expected {$what} at offset {$start}");
+            return null;
         }
 
         $token = substr(string: $this->pattern, offset: $start, length: $this->position - $start);
@@ -392,7 +390,7 @@ final class IcuMessageRenderer
     private function expect(string $char): void
     {
         if (!$this->consume($char)) {
-            throw FormatterException::icuPatternError($this->pattern, "expected '{$char}' at offset {$this->position}");
+            throw FormatterException::icuCharacterExpected(character: $char, offset: $this->position);
         }
     }
 

@@ -10,11 +10,13 @@ use KaririCode\I18n\Enum\TextDirection;
 use KaririCode\I18n\ValueObject\CatalogStats;
 use KaririCode\I18n\ValueObject\CoverageReport;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ReportsTest extends TestCase
 {
-    public function testCatalogStatsReportTheEmptyRatioAndTheCacheHit(): void
+    #[Test]
+    public function catalogStatsReportTheEmptyRatioAndTheCacheHit(): void
     {
         $stats = new CatalogStats(keyCount: 3, emptyValueCount: 1, loadTimeMs: 1.234, memorySizeBytes: 40, fromCache: true);
 
@@ -22,7 +24,8 @@ final class ReportsTest extends TestCase
         self::assertSame('3 keys, 1 empty (33.3%), 1.23ms [cache]', $stats->summary());
     }
 
-    public function testAnEmptyCatalogHasNoEmptyRatio(): void
+    #[Test]
+    public function anEmptyCatalogHasNoEmptyRatio(): void
     {
         $stats = new CatalogStats(keyCount: 0, emptyValueCount: 0, loadTimeMs: 0.0, memorySizeBytes: 0, fromCache: false);
 
@@ -30,7 +33,8 @@ final class ReportsTest extends TestCase
         self::assertSame('0 keys, 0 empty (0.0%), 0.00ms', $stats->summary());
     }
 
-    public function testCoverageCountsMissingAndEmptyKeysAgainstTheReference(): void
+    #[Test]
+    public function coverageCountsMissingAndEmptyKeysAgainstTheReference(): void
     {
         $report = $this->report(missing: ['a'], extra: ['x', 'y'], empty: ['b'], total: 3);
 
@@ -42,7 +46,8 @@ final class ReportsTest extends TestCase
         self::assertSame('[pt-BR/en] messages: 33.33% coverage — 1 missing, 1 empty, 2 extra', $report->summary());
     }
 
-    public function testExtraKeysAloneAreNoGap(): void
+    #[Test]
+    public function extraKeysAloneAreNoGap(): void
     {
         $report = $this->report(missing: [], extra: ['orphan'], empty: [], total: 2);
 
@@ -51,28 +56,33 @@ final class ReportsTest extends TestCase
         self::assertTrue($report->passes());
     }
 
-    public function testEmptyKeysAloneAreAGap(): void
+    #[Test]
+    public function emptyKeysAloneAreAGap(): void
     {
         self::assertTrue($this->report(missing: [], extra: [], empty: ['b'], total: 2)->hasGaps());
     }
 
-    public function testAnEmptyReferenceIsFullyCovered(): void
+    #[Test]
+    public function anEmptyReferenceIsFullyCovered(): void
     {
         self::assertSame(100.0, $this->report(missing: [], extra: ['x'], empty: [], total: 0)->coveragePercent());
     }
 
-    public function testCoverageNeverGoesBelowZero(): void
+    #[Test]
+    public function coverageNeverGoesBelowZero(): void
     {
         self::assertSame(0.0, $this->report(missing: ['a', 'b'], extra: [], empty: ['c'], total: 2)->coveragePercent());
     }
 
-    public function testTextDirectionRendersForHtmlAndCss(): void
+    #[Test]
+    public function textDirectionRendersForHtmlAndCss(): void
     {
         self::assertSame(['ltr', 'dir-ltr'], [TextDirection::Ltr->htmlAttribute(), TextDirection::Ltr->cssClass()]);
         self::assertSame(['rtl', 'dir-rtl'], [TextDirection::Rtl->htmlAttribute(), TextDirection::Rtl->cssClass()]);
     }
 
-    public function testTheNullCacheKeepsNothing(): void
+    #[Test]
+    public function theNullCacheKeepsNothing(): void
     {
         $cache = new NullCatalogCache();
         $pt = Locale::of('pt-BR');

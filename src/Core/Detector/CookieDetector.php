@@ -56,7 +56,7 @@ final class CookieDetector implements LocaleDetector
     #[\Override]
     public function detect(array $context): ?Locale
     {
-        /** @var mixed $cookies the context bag is untyped; narrowed below. */
+        /** @var mixed $cookies Psalm reports MixedAssignment for any mixed value, even one narrowed next; the context bag is untyped and narrowed below (E-077). */
         $cookies = $context['cookies'] ?? $context['cookie'] ?? null;
         $value = is_array($cookies) ? ($cookies[$this->cookieName] ?? null) : null;
 

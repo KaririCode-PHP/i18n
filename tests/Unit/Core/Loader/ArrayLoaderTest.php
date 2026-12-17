@@ -6,11 +6,13 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 
 use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ArrayLoaderTest extends TestCase
 {
-    public function testLoadsRegisteredMessages(): void
+    #[Test]
+    public function loadsRegisteredMessages(): void
     {
         $locale = Locale::of('en');
         $loader = new ArrayLoader();
@@ -21,7 +23,8 @@ final class ArrayLoaderTest extends TestCase
         self::assertSame('Hello!', $catalog->get('hello'));
     }
 
-    public function testFallsBackToLanguageOnlyTag(): void
+    #[Test]
+    public function fallsBackToLanguageOnlyTag(): void
     {
         $ptLang   = Locale::of('pt');
         $ptBrLocale = Locale::of('pt-BR');
@@ -34,7 +37,8 @@ final class ArrayLoaderTest extends TestCase
         self::assertSame('Olá!', $catalog->get('hello'));
     }
 
-    public function testReturnsEmptyCatalogForUnregisteredLocale(): void
+    #[Test]
+    public function returnsEmptyCatalogForUnregisteredLocale(): void
     {
         $loader = new ArrayLoader();
         $locale = Locale::of('fr');
@@ -44,7 +48,8 @@ final class ArrayLoaderTest extends TestCase
         self::assertSame([], $catalog->keys());
     }
 
-    public function testSupportsAnyResource(): void
+    #[Test]
+    public function supportsAnyResource(): void
     {
         $loader = new ArrayLoader();
 

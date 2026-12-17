@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 use KaririCode\I18n\Core\CoverageAnalyzerImpl;
 use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CoverageAnalyzerImplTest extends TestCase
@@ -20,7 +21,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         $this->ptBr = Locale::of('pt-BR');
     }
 
-    public function testDetectsMissingKeys(): void
+    #[Test]
+    public function detectsMissingKeys(): void
     {
         $enCatalog = new MessageCatalogImpl($this->en, 'messages', [
             'a' => 'A',
@@ -46,7 +48,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertSame([], $report->extraKeys);
     }
 
-    public function testDetectsExtraKeys(): void
+    #[Test]
+    public function detectsExtraKeys(): void
     {
         $enCatalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A']);
         $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A_pt', 'extra' => 'X']);
@@ -61,7 +64,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertContains('extra', $report->extraKeys);
     }
 
-    public function testDetectsEmptyValueKeys(): void
+    #[Test]
+    public function detectsEmptyValueKeys(): void
     {
         $enCatalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
         $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => '', 'b' => 'B_pt']);
@@ -76,7 +80,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertContains('a', $report->emptyKeys);
     }
 
-    public function testFullCoverageReports100Percent(): void
+    #[Test]
+    public function fullCoverageReports100Percent(): void
     {
         $catalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
         $ptFull  = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A_pt', 'b' => 'B_pt']);
@@ -93,7 +98,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertFalse($report->hasGaps());
     }
 
-    public function testCoveragePercentCalculation(): void
+    #[Test]
+    public function coveragePercentCalculation(): void
     {
         $enCatalog = new MessageCatalogImpl($this->en, 'messages', [
             'a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D',
@@ -114,7 +120,8 @@ final class CoverageAnalyzerImplTest extends TestCase
         self::assertFalse($report->passes(80.0));
     }
 
-    public function testAnalyzeAllReportsEverySupportedLocaleButTheReference(): void
+    #[Test]
+    public function analyzeAllReportsEverySupportedLocaleButTheReference(): void
     {
         $es = Locale::of('es');
         $catalogs = [

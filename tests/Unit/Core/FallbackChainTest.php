@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class FallbackChainTest extends TestCase
@@ -19,7 +20,8 @@ final class FallbackChainTest extends TestCase
         $this->chain = new FallbackChain($this->defaultLocale);
     }
 
-    public function testRegionLocaleProducesLanguageOnlyThenDefault(): void
+    #[Test]
+    public function regionLocaleProducesLanguageOnlyThenDefault(): void
     {
         $ptBr = Locale::of('pt-BR');
         $fallbacks = $this->chain->fallbacksFor($ptBr);
@@ -29,7 +31,8 @@ final class FallbackChainTest extends TestCase
         self::assertSame(['pt', 'en'], $tags);
     }
 
-    public function testLanguageOnlyLocaleProducesDefaultOnly(): void
+    #[Test]
+    public function languageOnlyLocaleProducesDefaultOnly(): void
     {
         $pt = Locale::of('pt');
         $fallbacks = $this->chain->fallbacksFor($pt);
@@ -39,12 +42,14 @@ final class FallbackChainTest extends TestCase
         self::assertSame(['en'], $tags);
     }
 
-    public function testDefaultLocaleProducesEmptyChain(): void
+    #[Test]
+    public function defaultLocaleProducesEmptyChain(): void
     {
         self::assertSame([], $this->chain->fallbacksFor($this->defaultLocale));
     }
 
-    public function testCustomChainOverridesDefault(): void
+    #[Test]
+    public function customChainOverridesDefault(): void
     {
         $this->chain->addCustomChain('zh-Hant-TW', [
             Locale::of('zh-Hant'),
@@ -60,7 +65,8 @@ final class FallbackChainTest extends TestCase
         self::assertSame(['zh-Hant', 'zh', 'en'], $tags);
     }
 
-    public function testScriptLocaleIncludesLanguageOnly(): void
+    #[Test]
+    public function scriptLocaleIncludesLanguageOnly(): void
     {
         $zhHant = Locale::of('zh-Hant');
         $fallbacks = $this->chain->fallbacksFor($zhHant);
@@ -70,13 +76,15 @@ final class FallbackChainTest extends TestCase
         self::assertSame(['zh', 'en'], $tags);
     }
 
-    public function testLanguageOnlyMatchingDefaultProducesEmptyChain(): void
+    #[Test]
+    public function languageOnlyMatchingDefaultProducesEmptyChain(): void
     {
         $en = Locale::of('en');
         self::assertSame([], $this->chain->fallbacksFor($en));
     }
 
-    public function testRegionVariantOfDefaultProducesLanguageOnlyOnly(): void
+    #[Test]
+    public function regionVariantOfDefaultProducesLanguageOnlyOnly(): void
     {
         $enUS = Locale::of('en-US');
         $fallbacks = $this->chain->fallbacksFor($enUS);
@@ -87,7 +95,8 @@ final class FallbackChainTest extends TestCase
         self::assertSame(['en'], $tags);
     }
 
-    public function testFluentBuilder(): void
+    #[Test]
+    public function fluentBuilder(): void
     {
         $result = $this->chain
             ->addCustomChain('nb', [Locale::of('no'), Locale::of('en')])

@@ -8,6 +8,7 @@ use KaririCode\I18n\Enum\PluralCategory;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CldrPluralEngineTest extends TestCase
@@ -21,12 +22,14 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── English ──────────────────────────────────────────────────────────
 
-    public function testEnglishOne(): void
+    #[Test]
+    public function englishOne(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, Locale::of('en')));
     }
 
-    public function testEnglishOther(): void
+    #[Test]
+    public function englishOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(0, Locale::of('en')));
         self::assertSame(PluralCategory::Other, $this->engine->categorize(2, Locale::of('en')));
@@ -35,13 +38,15 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Portuguese ───────────────────────────────────────────────────────
 
-    public function testPortugueseOneForZeroAndOne(): void
+    #[Test]
+    public function portugueseOneForZeroAndOne(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(0, Locale::of('pt')));
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, Locale::of('pt')));
     }
 
-    public function testPortugueseOtherForTwo(): void
+    #[Test]
+    public function portugueseOtherForTwo(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(2, Locale::of('pt-BR')));
     }
@@ -49,7 +54,8 @@ final class CldrPluralEngineTest extends TestCase
     // ── Russian ──────────────────────────────────────────────────────────
 
     #[DataProvider('russianPluralProvider')]
-    public function testRussianPlural(int $n, PluralCategory $expected): void
+    #[Test]
+    public function russianPlural(int $n, PluralCategory $expected): void
     {
         self::assertSame($expected, $this->engine->categorize($n, Locale::of('ru')));
     }
@@ -75,18 +81,21 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Polish ───────────────────────────────────────────────────────────
 
-    public function testPolishOne(): void
+    #[Test]
+    public function polishOne(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, Locale::of('pl')));
     }
 
-    public function testPolishFew(): void
+    #[Test]
+    public function polishFew(): void
     {
         self::assertSame(PluralCategory::Few, $this->engine->categorize(2, Locale::of('pl')));
         self::assertSame(PluralCategory::Few, $this->engine->categorize(4, Locale::of('pl')));
     }
 
-    public function testPolishMany(): void
+    #[Test]
+    public function polishMany(): void
     {
         self::assertSame(PluralCategory::Many, $this->engine->categorize(5, Locale::of('pl')));
         self::assertSame(PluralCategory::Many, $this->engine->categorize(11, Locale::of('pl')));
@@ -94,41 +103,48 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Arabic (6-way) ───────────────────────────────────────────────────
 
-    public function testArabicZero(): void
+    #[Test]
+    public function arabicZero(): void
     {
         self::assertSame(PluralCategory::Zero, $this->engine->categorize(0, Locale::of('ar')));
     }
 
-    public function testArabicOne(): void
+    #[Test]
+    public function arabicOne(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, Locale::of('ar')));
     }
 
-    public function testArabicTwo(): void
+    #[Test]
+    public function arabicTwo(): void
     {
         self::assertSame(PluralCategory::Two, $this->engine->categorize(2, Locale::of('ar')));
     }
 
-    public function testArabicFew(): void
+    #[Test]
+    public function arabicFew(): void
     {
         self::assertSame(PluralCategory::Few, $this->engine->categorize(5, Locale::of('ar')));
         self::assertSame(PluralCategory::Few, $this->engine->categorize(10, Locale::of('ar')));
     }
 
-    public function testArabicMany(): void
+    #[Test]
+    public function arabicMany(): void
     {
         self::assertSame(PluralCategory::Many, $this->engine->categorize(11, Locale::of('ar')));
         self::assertSame(PluralCategory::Many, $this->engine->categorize(99, Locale::of('ar')));
     }
 
-    public function testArabicOther(): void
+    #[Test]
+    public function arabicOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(100, Locale::of('ar')));
     }
 
     // ── CJK (no plural) ──────────────────────────────────────────────────
 
-    public function testChineseAlwaysOther(): void
+    #[Test]
+    public function chineseAlwaysOther(): void
     {
         $zh = Locale::of('zh');
         self::assertSame(PluralCategory::Other, $this->engine->categorize(0, $zh));
@@ -138,7 +154,8 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Spanish (n=1 → one, else other — NOT French rule) ────────────────
 
-    public function testSpanishOnlyOneForIntegerOne(): void
+    #[Test]
+    public function spanishOnlyOneForIntegerOne(): void
     {
         $es = Locale::of('es');
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, $es));
@@ -149,7 +166,8 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── French (n∈{0,1} → one) ───────────────────────────────────────────
 
-    public function testFrenchZeroAndOneAreOne(): void
+    #[Test]
+    public function frenchZeroAndOneAreOne(): void
     {
         $fr = Locale::of('fr');
         self::assertSame(PluralCategory::One, $this->engine->categorize(0, $fr));
@@ -159,7 +177,8 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Turkish (n=1 → one, else other) ──────────────────────────────────
 
-    public function testTurkishHasOneOther(): void
+    #[Test]
+    public function turkishHasOneOther(): void
     {
         $tr = Locale::of('tr');
         self::assertSame(PluralCategory::One, $this->engine->categorize(1, $tr));
@@ -170,7 +189,8 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Unknown locale ───────────────────────────────────────────────────
 
-    public function testUnknownLocaleDefaultsToOther(): void
+    #[Test]
+    public function unknownLocaleDefaultsToOther(): void
     {
         self::assertSame(
             PluralCategory::Other,
@@ -180,39 +200,46 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── Fractional counts (CLDR operand v != 0) ──────────────────────────
 
-    public function testEnglishFractionIsOther(): void
+    #[Test]
+    public function englishFractionIsOther(): void
     {
         // PluralRule contract advertises "1.5 → other in English"
         self::assertSame(PluralCategory::Other, $this->engine->categorize(1.5, Locale::of('en')));
     }
 
-    public function testRussianFractionIsOther(): void
+    #[Test]
+    public function russianFractionIsOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(1.5, Locale::of('ru')));
         self::assertSame(PluralCategory::Other, $this->engine->categorize(2.5, Locale::of('ru')));
     }
 
-    public function testPolishFractionIsOther(): void
+    #[Test]
+    public function polishFractionIsOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(1.5, Locale::of('pl')));
     }
 
-    public function testCzechFractionIsMany(): void
+    #[Test]
+    public function czechFractionIsMany(): void
     {
         self::assertSame(PluralCategory::Many, $this->engine->categorize(1.5, Locale::of('cs')));
     }
 
-    public function testRomanianFractionIsFew(): void
+    #[Test]
+    public function romanianFractionIsFew(): void
     {
         self::assertSame(PluralCategory::Few, $this->engine->categorize(1.5, Locale::of('ro')));
     }
 
-    public function testSlovenianFractionIsFew(): void
+    #[Test]
+    public function slovenianFractionIsFew(): void
     {
         self::assertSame(PluralCategory::Few, $this->engine->categorize(1.5, Locale::of('sl')));
     }
 
-    public function testWholeFloatTreatedAsInteger(): void
+    #[Test]
+    public function wholeFloatTreatedAsInteger(): void
     {
         // 2.0 has no visible fraction → behaves like integer 2
         self::assertSame(PluralCategory::Other, $this->engine->categorize(2.0, Locale::of('en')));
@@ -221,32 +248,37 @@ final class CldrPluralEngineTest extends TestCase
 
     // ── appliesTo() ──────────────────────────────────────────────────────
 
-    public function testAppliesToKnownLocale(): void
+    #[Test]
+    public function appliesToKnownLocale(): void
     {
         self::assertTrue($this->engine->appliesTo(Locale::of('ru')));
         self::assertTrue($this->engine->appliesTo(Locale::of('pt-BR'))); // matches 'pt'
     }
 
-    public function testNotAppliesToUnknown(): void
+    #[Test]
+    public function notAppliesToUnknown(): void
     {
         self::assertFalse($this->engine->appliesTo(Locale::of('xx')));
     }
 
     // ── CLDR 47 regressions (found by the ICU parity suite) ──────────────
 
-    public function testHebrewHasNoManyCategorySinceCldr42(): void
+    #[Test]
+    public function hebrewHasNoManyCategorySinceCldr42(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(20, Locale::of('he')));
         self::assertSame(PluralCategory::Two, $this->engine->categorize(2, Locale::of('he')));
     }
 
-    public function testRomanianFewCoversHundredsEndingOneToNineteen(): void
+    #[Test]
+    public function romanianFewCoversHundredsEndingOneToNineteen(): void
     {
         self::assertSame(PluralCategory::Few, $this->engine->categorize(101, Locale::of('ro')));
         self::assertSame(PluralCategory::Other, $this->engine->categorize(120, Locale::of('ro')));
     }
 
-    public function testRomanceMillionIsMany(): void
+    #[Test]
+    public function romanceMillionIsMany(): void
     {
         foreach (['fr', 'es', 'it', 'pt', 'ca'] as $tag) {
             self::assertSame(PluralCategory::Many, $this->engine->categorize(1_000_000, Locale::of($tag)), $tag);
@@ -255,23 +287,27 @@ final class CldrPluralEngineTest extends TestCase
         self::assertSame(PluralCategory::Other, $this->engine->categorize(1_000_001, Locale::of('fr')));
     }
 
-    public function testEuropeanPortugueseHasItsOwnRule(): void
+    #[Test]
+    public function europeanPortugueseHasItsOwnRule(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(0, Locale::of('pt-BR')));
         self::assertSame(PluralCategory::Other, $this->engine->categorize(0, Locale::of('pt-PT')));
     }
 
-    public function testDanishFractionsBelowTwoAreOne(): void
+    #[Test]
+    public function danishFractionsBelowTwoAreOne(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(1.5, Locale::of('da')));
     }
 
-    public function testArabicFractionsAreOther(): void
+    #[Test]
+    public function arabicFractionsAreOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(2.5, Locale::of('ar')));
     }
 
-    public function testSouthSlavicUsesFractionDigits(): void
+    #[Test]
+    public function southSlavicUsesFractionDigits(): void
     {
         self::assertSame(PluralCategory::One, $this->engine->categorize(21, Locale::of('hr')));
         self::assertSame(PluralCategory::One, $this->engine->categorize(1.1, Locale::of('sr')));
@@ -279,7 +315,8 @@ final class CldrPluralEngineTest extends TestCase
         self::assertSame(PluralCategory::Other, $this->engine->categorize(11, Locale::of('hr')));
     }
 
-    public function testNonFiniteValuesAreOther(): void
+    #[Test]
+    public function nonFiniteValuesAreOther(): void
     {
         self::assertSame(PluralCategory::Other, $this->engine->categorize(INF, Locale::of('fr')));
         self::assertSame(PluralCategory::Other, $this->engine->categorize(NAN, Locale::of('fr')));

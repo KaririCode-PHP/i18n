@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\XliffLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class XliffLoaderTest extends TestCase
@@ -30,7 +31,8 @@ final class XliffLoaderTest extends TestCase
         rmdir($this->fixtureDir);
     }
 
-    public function testLoadsXliff12(): void
+    #[Test]
+    public function loadsXliff12(): void
     {
         $file = $this->fixtureDir . '/messages.xlf';
         file_put_contents($file, <<<'XML'
@@ -57,7 +59,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Adeus!', $catalog->get('app.goodbye'));
     }
 
-    public function testLoadsXliff20WithoutNamespace(): void
+    #[Test]
+    public function loadsXliff20WithoutNamespace(): void
     {
         $file = $this->fixtureDir . '/messages.xliff';
         file_put_contents($file, <<<'XML'
@@ -79,7 +82,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Bem-vindo!', $catalog->get('app.welcome'));
     }
 
-    public function testLoadsXliff20WithNamespace(): void
+    #[Test]
+    public function loadsXliff20WithNamespace(): void
     {
         $file = $this->fixtureDir . '/messages.xliff';
         file_put_contents($file, <<<'XML'
@@ -102,7 +106,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Olá', $catalog->get('app.hello'));
     }
 
-    public function testFallsBackToSourceWhenTargetMissing(): void
+    #[Test]
+    public function fallsBackToSourceWhenTargetMissing(): void
     {
         $file = $this->fixtureDir . '/messages.xlf';
         file_put_contents($file, <<<'XML'
@@ -123,7 +128,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Untranslated', $catalog->get('app.pending'));
     }
 
-    public function testThrowsOnMalformedXml(): void
+    #[Test]
+    public function throwsOnMalformedXml(): void
     {
         $file = $this->fixtureDir . '/bad.xlf';
         file_put_contents($file, '<<<NOT XML>>>');
@@ -133,14 +139,16 @@ final class XliffLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
-    public function testThrowsOnMissingFile(): void
+    #[Test]
+    public function throwsOnMissingFile(): void
     {
         $this->expectException(CatalogNotFoundException::class);
 
         $this->loader->load('/non/existent.xlf', $this->locale, 'messages');
     }
 
-    public function testLoadsXliff12WithNamespace(): void
+    #[Test]
+    public function loadsXliff12WithNamespace(): void
     {
         $file = $this->fixtureDir . '/messages.xlf';
         file_put_contents($file, <<<'XML'
@@ -162,7 +170,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Bem-vindo!', $catalog->get('app.welcome'));
     }
 
-    public function testSupportsXliffExtensions(): void
+    #[Test]
+    public function supportsXliffExtensions(): void
     {
         self::assertTrue($this->loader->supports('messages.xlf'));
         self::assertTrue($this->loader->supports('messages.xliff'));
@@ -170,7 +179,8 @@ final class XliffLoaderTest extends TestCase
         self::assertFalse($this->loader->supports('messages.xml'));
     }
 
-    public function testSkipsUnitsWithoutId(): void
+    #[Test]
+    public function skipsUnitsWithoutId(): void
     {
         $file = $this->fixtureDir . '/messages.xlf';
         file_put_contents($file, <<<'XML'
@@ -197,7 +207,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Válido', $catalog->get('valid.key'));
     }
 
-    public function testConcatenatesAllXliff2SegmentsOfAUnit(): void
+    #[Test]
+    public function concatenatesAllXliff2SegmentsOfAUnit(): void
     {
         $file = $this->fixtureDir . '/segments.xlf';
         file_put_contents($file, <<<'XML'
@@ -216,7 +227,8 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Um. Dois.', $this->loader->load($file, $this->locale, 'messages')->get('intro'));
     }
 
-    public function testKeepsTextInsideInlineMarkup(): void
+    #[Test]
+    public function keepsTextInsideInlineMarkup(): void
     {
         $file = $this->fixtureDir . '/inline.xlf';
         file_put_contents($file, <<<'XML'

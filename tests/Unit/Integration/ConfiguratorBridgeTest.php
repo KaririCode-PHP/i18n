@@ -6,11 +6,13 @@ namespace KaririCode\I18n\Tests\Unit\Integration;
 
 use KaririCode\I18n\Exception\ConfigurationException;
 use KaririCode\I18n\Integration\ConfiguratorBridge;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ConfiguratorBridgeTest extends TestCase
 {
-    public function testBuildsATranslatorWithTheValidatedConfiguration(): void
+    #[Test]
+    public function buildsATranslatorWithTheValidatedConfiguration(): void
     {
         $translator = ConfiguratorBridge::build(['default_locale' => 'pt-BR', 'default_domain' => 'emails']);
 
@@ -18,7 +20,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame('subject', $translator->trans('subject'));
     }
 
-    public function testRejectsUnknownOptionsLikeTheProvider(): void
+    #[Test]
+    public function rejectsUnknownOptionsLikeTheProvider(): void
     {
         $this->expectException(ConfigurationException::class);
         ConfiguratorBridge::build(['fallback_locale' => 'en']);

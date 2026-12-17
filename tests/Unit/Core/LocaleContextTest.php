@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 use KaririCode\I18n\Core\LocaleContext;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LocaleContextTest extends TestCase
@@ -29,17 +30,20 @@ final class LocaleContextTest extends TestCase
         );
     }
 
-    public function testCurrentReturnsActiveLocale(): void
+    #[Test]
+    public function currentReturnsActiveLocale(): void
     {
         self::assertTrue($this->en->equals($this->context->current));
     }
 
-    public function testDefaultReturnsConfiguredDefault(): void
+    #[Test]
+    public function defaultReturnsConfiguredDefault(): void
     {
         self::assertTrue($this->en->equals($this->context->default));
     }
 
-    public function testSupportedReturnsAllLocales(): void
+    #[Test]
+    public function supportedReturnsAllLocales(): void
     {
         $supported = $this->context->supported;
         $tags = array_map(static fn(Locale $l): string => $l->tag, $supported);
@@ -50,23 +54,27 @@ final class LocaleContextTest extends TestCase
         self::assertContains('fr', $tags);
     }
 
-    public function testIsSupportedExactMatch(): void
+    #[Test]
+    public function isSupportedExactMatch(): void
     {
         self::assertTrue($this->context->isSupported(Locale::of('pt-BR')));
     }
 
-    public function testIsSupportedLanguageFallback(): void
+    #[Test]
+    public function isSupportedLanguageFallback(): void
     {
         // "en" matches because "en" is in the list
         self::assertTrue($this->context->isSupported(Locale::of('en-US')));
     }
 
-    public function testIsSupportedReturnsFalseForUnknown(): void
+    #[Test]
+    public function isSupportedReturnsFalseForUnknown(): void
     {
         self::assertFalse($this->context->isSupported(Locale::of('de')));
     }
 
-    public function testWithLocaleReturnsNewInstance(): void
+    #[Test]
+    public function withLocaleReturnsNewInstance(): void
     {
         $newContext = $this->context->withLocale($this->ptBr);
 
@@ -75,13 +83,15 @@ final class LocaleContextTest extends TestCase
         self::assertTrue($this->en->equals($this->context->current));
     }
 
-    public function testWithLocaleThrowsForUnsupported(): void
+    #[Test]
+    public function withLocaleThrowsForUnsupported(): void
     {
         $this->expectException(InvalidLocaleException::class);
         $this->context->withLocale(Locale::of('de'));
     }
 
-    public function testWithLocaleThrowsWhenNeitherRegionNorLanguageSupported(): void
+    #[Test]
+    public function withLocaleThrowsWhenNeitherRegionNorLanguageSupported(): void
     {
         // pt-PT is not supported, and "pt" (language-only) is also not in the
         // supported set (which has pt-BR, not pt). Degradation is impossible.
@@ -89,7 +99,8 @@ final class LocaleContextTest extends TestCase
         $this->context->withLocale(Locale::of('pt-PT'));
     }
 
-    public function testConstructorThrowsWhenDefaultNotInSupported(): void
+    #[Test]
+    public function constructorThrowsWhenDefaultNotInSupported(): void
     {
         $this->expectException(InvalidLocaleException::class);
 
@@ -100,7 +111,8 @@ final class LocaleContextTest extends TestCase
         );
     }
 
-    public function testSingleFactory(): void
+    #[Test]
+    public function singleFactory(): void
     {
         $single = LocaleContext::single($this->en);
 
@@ -109,14 +121,16 @@ final class LocaleContextTest extends TestCase
         self::assertCount(1, $single->supported);
     }
 
-    public function testRegionalVariantOfASupportedLanguageIsKept(): void
+    #[Test]
+    public function regionalVariantOfASupportedLanguageIsKept(): void
     {
         $context = new LocaleContext(Locale::of('en'), [Locale::of('en'), Locale::of('pt')], Locale::of('en'));
 
         self::assertSame('pt-PT', $context->withLocale(Locale::of('pt-PT'))->current->tag);
     }
 
-    public function testConstructorRejectsAnUnsupportedCurrentLocale(): void
+    #[Test]
+    public function constructorRejectsAnUnsupportedCurrentLocale(): void
     {
         $this->expectException(InvalidLocaleException::class);
         new LocaleContext(Locale::of('en'), [Locale::of('en')], Locale::of('de'));

@@ -10,11 +10,13 @@ use KaririCode\I18n\Exception\ConfigurationException;
 use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class I18nConfigurationTest extends TestCase
 {
-    public function testDefaults(): void
+    #[Test]
+    public function defaults(): void
     {
         $configuration = I18nConfiguration::fromConfig([]);
 
@@ -26,7 +28,8 @@ final class I18nConfigurationTest extends TestCase
         self::assertSame('lang', $configuration->queryParam);
     }
 
-    public function testLocaleKeysAreCanonicalised(): void
+    #[Test]
+    public function localeKeysAreCanonicalised(): void
     {
         $configuration = I18nConfiguration::fromConfig([
             'supported_locales' => ['en', 'pt_BR'],
@@ -39,7 +42,8 @@ final class I18nConfigurationTest extends TestCase
         self::assertSame('pt-BR', $configuration->supportedLocales[1]->tag);
     }
 
-    public function testFallbackModeAcceptsTheCaseName(): void
+    #[Test]
+    public function fallbackModeAcceptsTheCaseName(): void
     {
         self::assertSame(
             FallbackMode::ThrowException,
@@ -47,14 +51,18 @@ final class I18nConfigurationTest extends TestCase
         );
     }
 
-    public function testUnknownOptionIsRejected(): void
+    #[Test]
+    public function unknownOptionIsRejected(): void
     {
         try {
             I18nConfiguration::fromConfig(['suported_locales' => ['en']]);
             self::fail('Expected ConfigurationException');
         } catch (ConfigurationException $e) {
             self::assertSame(I18nCode::UnknownOption, $e->errorCode);
-            self::assertStringContainsString('suported_locales', $e->getMessage());
+            // The rejected option stays out of the message; the known ones are listed (E-047; ADR-I18N-009).
+            self::assertStringNotContainsString('suported_locales', $e->getMessage());
+            self::assertStringContainsString('supported_locales', $e->getMessage());
+            self::assertContains('supported_locales', $e->known);
         }
     }
 
@@ -62,7 +70,8 @@ final class I18nConfigurationTest extends TestCase
      * @param array<string, mixed> $config
      */
     #[DataProvider('malformedOptions')]
-    public function testMalformedOptionIsRejected(array $config): void
+    #[Test]
+    public function malformedOptionIsRejected(array $config): void
     {
         try {
             I18nConfiguration::fromConfig($config);
@@ -96,7 +105,8 @@ final class I18nConfigurationTest extends TestCase
         yield 'listeners not an array' => [['event_listeners' => 'strlen']];
     }
 
-    public function testMalformedLocaleTagIsRejected(): void
+    #[Test]
+    public function malformedLocaleTagIsRejected(): void
     {
         $this->expectException(InvalidLocaleException::class);
         I18nConfiguration::fromConfig(['default_locale' => 'not a locale']);

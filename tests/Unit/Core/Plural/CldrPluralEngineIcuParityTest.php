@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Plural;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 // ── Plural: ICU parity ───────────────────────────────────────────────
@@ -19,7 +20,8 @@ final class CldrPluralEngineIcuParityTest extends TestCase
 {
     private const string PATTERN = '{n, plural, zero{zero} one{one} two{two} few{few} many{many} other{other}}';
 
-    public function testEveryRuleMatchesIcu(): void
+    #[Test]
+    public function everyRuleMatchesIcu(): void
     {
         $engine = new CldrPluralEngine();
         $samples = array_merge(

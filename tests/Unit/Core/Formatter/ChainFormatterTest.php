@@ -12,11 +12,13 @@ use KaririCode\I18n\Core\Formatter\SimpleFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ChainFormatterTest extends TestCase
 {
-    public function testRoutesToTheFirstSupportingFormatter(): void
+    #[Test]
+    public function routesToTheFirstSupportingFormatter(): void
     {
         // The composition ChainFormatter::create() builds without ext-intl.
         $chain = (new ChainFormatter())
@@ -28,7 +30,8 @@ final class ChainFormatterTest extends TestCase
         self::assertSame('Hi Ann', $chain->format('Hi {name}', ['name' => 'Ann'], $en));
     }
 
-    public function testThrowsWhenNoFormatterSupportsTheTemplate(): void
+    #[Test]
+    public function throwsWhenNoFormatterSupportsTheTemplate(): void
     {
         $chain = (new ChainFormatter())->add(new SimpleFormatter());
 
@@ -43,7 +46,8 @@ final class ChainFormatterTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testCreatePrefersIcuWhenIntlIsLoaded(): void
+    #[Test]
+    public function createPrefersIcuWhenIntlIsLoaded(): void
     {
         // Only IcuFormatter groups digits — "1,000" proves it handled the call.
         $formatted = ChainFormatter::create()->format('{n, plural, one {# item} other {# items}}', ['n' => 1000], Locale::of('en'));

@@ -6,11 +6,13 @@ namespace KaririCode\I18n\Tests\Unit\ValueObject;
 
 use KaririCode\I18n\Exception\InvalidTranslationKeyException;
 use KaririCode\I18n\ValueObject\TranslationKey;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class TranslationKeyTest extends TestCase
 {
-    public function testSimpleKey(): void
+    #[Test]
+    public function simpleKey(): void
     {
         $key = TranslationKey::of('hello');
 
@@ -20,7 +22,8 @@ final class TranslationKeyTest extends TestCase
         self::assertSame(1, $key->depth());
     }
 
-    public function testDotNotationKey(): void
+    #[Test]
+    public function dotNotationKey(): void
     {
         $key = TranslationKey::of('errors.validation.required');
 
@@ -28,7 +31,8 @@ final class TranslationKeyTest extends TestCase
         self::assertSame(3, $key->depth());
     }
 
-    public function testCustomDomain(): void
+    #[Test]
+    public function customDomain(): void
     {
         $key = TranslationKey::of('welcome.subject', 'emails');
 
@@ -36,25 +40,29 @@ final class TranslationKeyTest extends TestCase
         self::assertSame('emails:welcome.subject', $key->cacheKey());
     }
 
-    public function testEmptyKeyThrows(): void
+    #[Test]
+    public function emptyKeyThrows(): void
     {
         $this->expectException(InvalidTranslationKeyException::class);
         TranslationKey::of('');
     }
 
-    public function testTooLongKeyThrows(): void
+    #[Test]
+    public function tooLongKeyThrows(): void
     {
         $this->expectException(InvalidTranslationKeyException::class);
         TranslationKey::of(str_repeat('a', 257));
     }
 
-    public function testTooDeepKeyThrows(): void
+    #[Test]
+    public function tooDeepKeyThrows(): void
     {
         $this->expectException(InvalidTranslationKeyException::class);
         TranslationKey::of(implode('.', array_fill(0, 11, 'a')));
     }
 
-    public function testEquality(): void
+    #[Test]
+    public function equality(): void
     {
         $a = TranslationKey::of('hello', 'messages');
         $b = TranslationKey::of('hello', 'messages');
@@ -64,14 +72,16 @@ final class TranslationKeyTest extends TestCase
         self::assertFalse($a->equals($c));
     }
 
-    public function testToString(): void
+    #[Test]
+    public function castsToItsDottedKey(): void
     {
         $key = TranslationKey::of('app.title');
 
         self::assertSame('app.title', (string) $key);
     }
 
-    public function testConsecutiveDotsAreFilteredOut(): void
+    #[Test]
+    public function consecutiveDotsAreFilteredOut(): void
     {
         $key = TranslationKey::of('a..b');
 

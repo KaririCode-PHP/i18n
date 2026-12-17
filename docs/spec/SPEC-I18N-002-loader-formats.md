@@ -70,7 +70,7 @@ Repeated access has zero I/O overhead.
 }
 ```
 
-JSON root must be an object. Arrays at root throw `LoaderException::invalidStructure()`.
+JSON root must be an object. Arrays at root throw `LoaderException::jsonRootNotAnObject()`.
 
 ---
 

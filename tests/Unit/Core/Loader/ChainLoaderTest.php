@@ -10,6 +10,7 @@ use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ChainLoaderTest extends TestCase
@@ -29,7 +30,8 @@ final class ChainLoaderTest extends TestCase
     }
 
     #[DataProvider('resources')]
-    public function testTheDefaultChainSupportsTheFormatsItHasLoadersFor(string $resource, bool $supported): void
+    #[Test]
+    public function theDefaultChainSupportsTheFormatsItHasLoadersFor(string $resource, bool $supported): void
     {
         self::assertSame($supported, ChainLoader::withDefaults()->supports($resource));
     }
@@ -39,7 +41,8 @@ final class ChainLoaderTest extends TestCase
      * that supports everything, so an unsupported file yielded an empty
      * catalog instead of the documented failure.
      */
-    public function testAnUnsupportedResourceFailsInsteadOfLoadingAnEmptyCatalog(): void
+    #[Test]
+    public function anUnsupportedResourceFailsInsteadOfLoadingAnEmptyCatalog(): void
     {
         try {
             ChainLoader::withDefaults()->load('messages.pt-BR.yaml', Locale::of('pt-BR'), 'messages');
@@ -49,7 +52,8 @@ final class ChainLoaderTest extends TestCase
         }
     }
 
-    public function testTheFirstLoaderThatSupportsTheResourceWins(): void
+    #[Test]
+    public function theFirstLoaderThatSupportsTheResourceWins(): void
     {
         $en = Locale::of('en');
         $first = new ArrayLoader();
@@ -62,7 +66,8 @@ final class ChainLoaderTest extends TestCase
         self::assertSame('first', $catalog->get('a'));
     }
 
-    public function testAnEmptyChainSupportsNothing(): void
+    #[Test]
+    public function anEmptyChainSupportsNothing(): void
     {
         self::assertFalse((new ChainLoader())->supports('messages.php'));
     }

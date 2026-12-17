@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\ValueObject;
 
 use KaririCode\I18n\ValueObject\PluralOperands;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PluralOperandsTest extends TestCase
@@ -14,7 +15,8 @@ final class PluralOperandsTest extends TestCase
      * @param array{float, int, int, int, int} $expected n, i, v, f, t
      */
     #[DataProvider('operands')]
-    public function testOperands(int|float $number, array $expected): void
+    #[Test]
+    public function derivesTheCldrOperands(int|float $number, array $expected): void
     {
         $o = PluralOperands::of($number);
 

@@ -48,7 +48,6 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
     #[\Override]
     public function negotiate(array $preferred, array $supported): Locale
     {
-        /** @var array<string, Locale> $supportedIndex tag→Locale */
         $supportedIndex = [];
         foreach ($supported as $locale) {
             $supportedIndex[$locale->tag] = $locale;
@@ -82,7 +81,6 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
 
         // Parse "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
         $parts = explode(',', $headerValue);
-        /** @var list<array{locale: Locale, q: float}> $entries */
         $entries = [];
 
         foreach ($parts as $part) {

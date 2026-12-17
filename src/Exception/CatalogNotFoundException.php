@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
+use KaririCode\Exception\ErrorCode;
 use KaririCode\Exception\NotFoundException;
 
 // ── Exception: CatalogNotFoundException ──────────────────────────────
@@ -38,8 +39,22 @@ use KaririCode\Exception\NotFoundException;
  */
 final class CatalogNotFoundException extends NotFoundException implements I18nException
 {
+    /** The catalog file that does not exist. */
+    public private(set) string $path = '';
+
+    /**
+     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-I18N-009).
+     */
+    public function __construct(ErrorCode $errorCode, string $message, ?\Throwable $previous = null)
+    {
+        parent::__construct(errorCode: $errorCode, message: $message, previous: $previous);
+    }
+
     public static function fileNotFound(string $path): self
     {
-        return new self(I18nCode::CatalogFileNotFound, 'Translation file not found: ' . self::quote($path));
+        $missing = new self(I18nCode::CatalogFileNotFound, 'Translation file not found: ' . self::quote($path));
+        $missing->path = $path;
+
+        return $missing;
     }
 }

@@ -5,6 +5,67 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [5.1.0] — 2026-12-17
+
+Conformance with KaririCode Specification 4.8.1 (ADR-I18N-009). Nothing a
+5.0 caller uses is removed; codes stay, and the messages that repeated a
+rejected value or an ICU pattern no longer do.
+
+### Added
+
+- One named constructor per rule (§8.4, E-073):
+  `ConfigurationException::optionNotANonEmptyString()`,
+  `optionNotALocaleList()`, `fallbackModeInvalid()`,
+  `translationPathsNotAMap()`, `translationPathNotAString()`,
+  `customFallbacksNotAMap()`, `customFallbackNotATag()`,
+  `eventListenersNotCallables()` and `optionUnknown()`;
+  `LoaderException::poLineNotQuoted()`, `jsonUnparseable()`,
+  `xmlUnparseable()`, `jsonRootNotAnObject()` and
+  `phpCatalogNotAnArray()`; one per rule of the ICU renderer on
+  `FormatterException` (`icuUnmatchedClosingBrace()`,
+  `icuOtherBranchMissing()`, `icuArgumentNameExpected()`…),
+  `icuPatternRejected()` and `templateUnsupported()`;
+  `InvalidTranslationKeyException::keyTooLong()` and `keyTooDeep()`.
+- Typed failure data, `public private(set)`: `$option`, `$givenType` and
+  `$known`; `$offset`, `$expected` and `$intlCode`; `$path`, `$lineNumber`,
+  `$key` and `$type`; `$max`; `CatalogNotFoundException::$path`;
+  `TranslationNotFoundException::$key`, `$locale` and `$domain`.
+- Instruction lane `i18n-translate`, with OPcache and with JIT, its
+  baseline in `tools/quality/devkit-instructions.json` and `composer
+  perf-cachegrind` (§13.4).
+- `ExceptionShapeTest` and `TestNamesTest` in the conformance suite; the
+  exception test checks each rule's code, message and data.
+
+### Changed
+
+- Messages no longer repeat an ICU pattern, ext-intl's message (its code
+  stays), libxml's messages (the line of the first error stays), a
+  `JsonException`'s message (chained as the previous exception), an unknown
+  option, a template or a key over its limits (E-047). Messages are not part
+  of the compatibility promise (§32.3).
+- The ICU renderer's token reader returns null where it finds no token; the
+  caller throws the rule it expected.
+- Eight inline overrides name the tool limitation beside them; four `@var`
+  tags that changed nothing go (E-077).
+- Tests carry `#[Test]` and no `test` prefix (§19.8); the PER-CS rule set
+  takes its canonical name, `@PER-CS3x0`.
+- CI runs KaririCode Devkit 1.9.0 from its release PHAR, checked by
+  SHA-256; `composer.json` declares Specification 4.8.1.
+
+### Deprecated
+
+- `ConfigurationException::invalidOption()` and `unknownOption()`,
+  `LoaderException::parseError()` and `invalidStructure()`,
+  `FormatterException::icuPatternError()` and `unknownFormatter()`, and
+  `InvalidTranslationKeyException::tooLong()` and `tooDeep()`: use the named
+  constructor of the rule. All go in 6.0.0.
+- The public constructors of `CatalogNotFoundException`,
+  `ConfigurationException`, `FormatterException`,
+  `InvalidTranslationKeyException`, `LoaderException` and
+  `TranslationNotFoundException`, inherited from their `kariricode/exception`
+  base: each class now declares it with `@deprecated 5.1.0 Private in
+  6.0.0`.
+
 ## [5.0.0] — 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\GetTextLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class GetTextLoaderTest extends TestCase
@@ -29,7 +30,8 @@ final class GetTextLoaderTest extends TestCase
         rmdir($this->fixtureDir);
     }
 
-    public function testLoadsSingleEntry(): void
+    #[Test]
+    public function loadsSingleEntry(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -42,7 +44,8 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame('Olá', $catalog->get('hello'));
     }
 
-    public function testSkipsHeaderEntry(): void
+    #[Test]
+    public function skipsHeaderEntry(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -59,7 +62,8 @@ final class GetTextLoaderTest extends TestCase
         self::assertNull($catalog->get(''));
     }
 
-    public function testLoadsPluralForms(): void
+    #[Test]
+    public function loadsPluralForms(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -76,14 +80,16 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame('%d itens', $catalog->get('%d item[1]'));
     }
 
-    public function testSupportsPoExtension(): void
+    #[Test]
+    public function supportsPoExtension(): void
     {
         self::assertTrue($this->loader->supports('messages.po'));
         self::assertFalse($this->loader->supports('messages.json'));
         self::assertFalse($this->loader->supports('messages.mo'));
     }
 
-    public function testLoadsMultiLineMsgid(): void
+    #[Test]
+    public function loadsMultiLineMsgid(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -98,7 +104,8 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame('Esta é uma chave longa', $catalog->get('This is a long message key'));
     }
 
-    public function testLoadsMultiLineMsgstr(): void
+    #[Test]
+    public function loadsMultiLineMsgstr(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -117,7 +124,8 @@ final class GetTextLoaderTest extends TestCase
      * Regression (4.0.1): stripslashes() turned "\n" into "n", and trim()
      * dropped an escaped quote at the end of a literal.
      */
-    public function testDecodesTheCEscapesOfPoStrings(): void
+    #[Test]
+    public function decodesTheCEscapesOfPoStrings(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -142,7 +150,8 @@ final class GetTextLoaderTest extends TestCase
      * Regression (4.0.1): without a blank line between entries, the second
      * msgid overwrote the first entry.
      */
-    public function testANewMsgidStartsANewEntry(): void
+    #[Test]
+    public function aNewMsgidStartsANewEntry(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -158,7 +167,8 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame('B', $catalog->get('b'));
     }
 
-    public function testContextLinesDoNotLeakIntoTheMessage(): void
+    #[Test]
+    public function contextLinesDoNotLeakIntoTheMessage(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -174,7 +184,8 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame(['File'], $catalog->keys());
     }
 
-    public function testAnUnquotedLiteralIsAParseError(): void
+    #[Test]
+    public function anUnquotedLiteralIsAParseError(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'
@@ -188,7 +199,8 @@ final class GetTextLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
-    public function testUntranslatedEntriesAreSkipped(): void
+    #[Test]
+    public function untranslatedEntriesAreSkipped(): void
     {
         $file = $this->fixtureDir . '/messages.po';
         file_put_contents($file, <<<'PO'

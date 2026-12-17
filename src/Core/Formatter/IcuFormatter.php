@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Core\Formatter;
+
+use KaririCode\I18n\Contract\Formatter;
+use KaririCode\I18n\Exception\FormatterException;
+use KaririCode\I18n\ValueObject\Locale;
+
+// ── Formatter: IcuFormatter ──────────────────────────────────────────
+// ICU MessageFormat 1.0 via PHP ext-intl's MessageFormatter.
+// Handles: plural, select, selectordinal, date, time, number, spellout.
+// Reference: https://unicode-org.github.io/icu/userguide/format_parse/messages/
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Renders the full ICU MessageFormat syntax through ext-intl's
+ * MessageFormatter: plural, select, selectordinal, number, date, time and
+ * spellout, with the locale's symbols:
+ *
+ *   {count, plural, one {# item} other {# items}}
+ *   {price, number, currency}
+ *   {pos, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}
+ *
+ * Without ext-intl, ChainFormatter uses CldrMessageFormatter (plural and
+ * select) and SimpleFormatter instead.
+ *
+ * Preconditions: ext-intl is loaded, or construction raises
+ * FormatterException (9122).
+ *
+ * Thread-safety: holds no state.
+ *
+ * Side effects: none; a pattern ICU rejects raises FormatterException
+ * (9120).
+ *
+ * Example:
+ *
+ *     $formatter = new IcuFormatter();
+ *     $text = $formatter->format('{price, number, currency}', ['price' => 9.9], Locale::of('pt-BR'));
+ *
+ * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
+ * formatting.
+ *
+ * @see https://www.php.net/manual/en/class.messageformatter.php
+ *
+ * @api
+ */
+final class IcuFormatter implements Formatter
+{
+    /**
+     * @throws FormatterException when ext-intl is not available
+     */
+    public function __construct()
+    {
+        if (!extension_loaded('intl')) {
+            throw FormatterException::extIntlRequired();
+        }
+    }
+
+    #[\Override]
+    public function format(string $template, array $parameters, Locale $locale): string
+    {
+        // MessageFormatter::formatMessage() is faster than creating an instance
+        // for one-shot patterns and avoids object allocation in hot path.
+        $result = \MessageFormatter::formatMessage(
+            locale: $locale->toPosix(),
+            pattern: $template,
+            values: $parameters,
+        );
+
+        if ($result === false) {
+            // Retrieve the last error from the intl extension
+            $code  = intl_get_error_code();
+            $detail = intl_get_error_message();
+
+            throw FormatterException::icuPatternError($template, "{$detail} (code: {$code})");
+        }
+
+        return $result;
+    }
+
+    #[\Override]
+    public function supports(string $template): bool
+    {
+        // Claim ICU-style patterns: {name, type, style} or {name, plural, ...}
+        return (bool) preg_match('/\{\s*\w+\s*,\s*(plural|select|selectordinal|number|date|time|spellout|duration)\s*/u', $template);
+    }
+}

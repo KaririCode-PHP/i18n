@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\JsonLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class JsonLoaderTest extends TestCase
@@ -29,7 +30,8 @@ final class JsonLoaderTest extends TestCase
         rmdir($this->fixtureDir);
     }
 
-    public function testLoadsFlatJson(): void
+    #[Test]
+    public function loadsFlatJson(): void
     {
         $file = $this->fixtureDir . '/messages.json';
         file_put_contents($file, json_encode(['welcome' => 'Bem-vindo!']));
@@ -39,7 +41,8 @@ final class JsonLoaderTest extends TestCase
         self::assertSame('Bem-vindo!', $catalog->get('welcome'));
     }
 
-    public function testLoadsNestedJson(): void
+    #[Test]
+    public function loadsNestedJson(): void
     {
         $file = $this->fixtureDir . '/messages.json';
         file_put_contents($file, json_encode(['errors' => ['required' => '{field} é obrigatório.']]));
@@ -49,7 +52,8 @@ final class JsonLoaderTest extends TestCase
         self::assertSame('{field} é obrigatório.', $catalog->get('errors.required'));
     }
 
-    public function testThrowsOnInvalidJson(): void
+    #[Test]
+    public function throwsOnInvalidJson(): void
     {
         $file = $this->fixtureDir . '/bad.json';
         file_put_contents($file, '{invalid json}');
@@ -59,7 +63,8 @@ final class JsonLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
-    public function testThrowsWhenJsonRootIsNotObject(): void
+    #[Test]
+    public function throwsWhenJsonRootIsNotObject(): void
     {
         $file = $this->fixtureDir . '/array.json';
         file_put_contents($file, json_encode(['a', 'b', 'c']));
@@ -69,13 +74,15 @@ final class JsonLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
-    public function testSupportsJsonExtension(): void
+    #[Test]
+    public function supportsJsonExtension(): void
     {
         self::assertTrue($this->loader->supports('messages.json'));
         self::assertFalse($this->loader->supports('messages.php'));
     }
 
-    public function testAcceptsAUtf8ByteOrderMark(): void
+    #[Test]
+    public function acceptsAUtf8ByteOrderMark(): void
     {
         $file = $this->fixtureDir . '/bom.json';
         file_put_contents($file, "\u{FEFF}" . '{"hello": "Olá"}');

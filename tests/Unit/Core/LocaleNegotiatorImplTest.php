@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 
 use KaririCode\I18n\Core\LocaleNegotiatorImpl;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LocaleNegotiatorImplTest extends TestCase
@@ -21,7 +22,8 @@ final class LocaleNegotiatorImplTest extends TestCase
 
     // ── negotiate() ──────────────────────────────────────────────────────
 
-    public function testExactMatch(): void
+    #[Test]
+    public function exactMatch(): void
     {
         $supported = [Locale::of('en'), Locale::of('pt-BR')];
         $preferred = [Locale::of('pt-BR')];
@@ -31,7 +33,8 @@ final class LocaleNegotiatorImplTest extends TestCase
         self::assertSame('pt-BR', $result->tag);
     }
 
-    public function testSubtagPruning(): void
+    #[Test]
+    public function subtagPruning(): void
     {
         // Client wants pt-BR, we only support pt
         $supported = [Locale::of('en'), Locale::of('pt')];
@@ -42,7 +45,8 @@ final class LocaleNegotiatorImplTest extends TestCase
         self::assertSame('pt', $result->tag);
     }
 
-    public function testFallsBackToDefault(): void
+    #[Test]
+    public function fallsBackToDefault(): void
     {
         $supported = [Locale::of('en'), Locale::of('fr')];
         $preferred = [Locale::of('de')];
@@ -52,7 +56,8 @@ final class LocaleNegotiatorImplTest extends TestCase
         self::assertSame('en', $result->tag);
     }
 
-    public function testHigherQualityPreferredFirst(): void
+    #[Test]
+    public function higherQualityPreferredFirst(): void
     {
         // Client: pt-BR;q=0.9, en;q=1.0 → en should win
         $supported = [Locale::of('en'), Locale::of('pt-BR')];
@@ -65,7 +70,8 @@ final class LocaleNegotiatorImplTest extends TestCase
 
     // ── parseHeader() ────────────────────────────────────────────────────
 
-    public function testParseFullAcceptLanguageHeader(): void
+    #[Test]
+    public function parseFullAcceptLanguageHeader(): void
     {
         $locales = $this->negotiator->parseHeader('pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7');
 
@@ -76,7 +82,8 @@ final class LocaleNegotiatorImplTest extends TestCase
         self::assertSame('en', $locales[3]->tag);
     }
 
-    public function testParseHeaderSkipsWildcard(): void
+    #[Test]
+    public function parseHeaderSkipsWildcard(): void
     {
         $locales = $this->negotiator->parseHeader('en,*;q=0.5');
 
@@ -84,13 +91,15 @@ final class LocaleNegotiatorImplTest extends TestCase
         self::assertSame('en', $locales[0]->tag);
     }
 
-    public function testParseEmptyHeaderReturnsEmpty(): void
+    #[Test]
+    public function parseEmptyHeaderReturnsEmpty(): void
     {
         self::assertSame([], $this->negotiator->parseHeader(''));
         self::assertSame([], $this->negotiator->parseHeader('*'));
     }
 
-    public function testParseMalformedTagsSkipped(): void
+    #[Test]
+    public function parseMalformedTagsSkipped(): void
     {
         $locales = $this->negotiator->parseHeader('en,INVALID_!!,pt-BR');
 

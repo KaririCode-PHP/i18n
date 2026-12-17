@@ -132,7 +132,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
      */
     private static function flattenInto(array $messages, string $prefix, array &$flat): void
     {
-        /** @var mixed $value catalog leaves are untyped; each is checked below. */
+        /** @var mixed $value Psalm reports MixedAssignment for any mixed value, even one narrowed next; catalog leaves are untyped and each is checked below (E-077). */
         foreach ($messages as $key => $value) {
             $fullKey = $prefix === '' ? (string) $key : $prefix . '.' . $key;
 

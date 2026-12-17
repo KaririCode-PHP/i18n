@@ -8,6 +8,7 @@ use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface;
 
@@ -24,12 +25,14 @@ final class CacheBridgeTest extends TestCase
         $this->ptBr = Locale::of('pt-BR');
     }
 
-    public function testGetReturnsNullOnMiss(): void
+    #[Test]
+    public function getReturnsNullOnMiss(): void
     {
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
-    public function testRoundTripRebuildsTheCatalog(): void
+    #[Test]
+    public function roundTripRebuildsTheCatalog(): void
     {
         $catalog = new MessageCatalogImpl(
             $this->ptBr,
@@ -56,7 +59,8 @@ final class CacheBridgeTest extends TestCase
      * Spec V4.3.3 §23.4: the backend holds a plain array, never a
      * serialized object, so reading it back never calls unserialize().
      */
-    public function testTheBackendHoldsAPlainArray(): void
+    #[Test]
+    public function theBackendHoldsAPlainArray(): void
     {
         $this->bridge->set(new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A', '404' => 'Não encontrado']));
 
@@ -67,7 +71,8 @@ final class CacheBridgeTest extends TestCase
         self::assertSame('Não encontrado', $this->bridge->get($this->ptBr, 'messages')?->get('404'));
     }
 
-    public function testWarmStoresEveryCatalogAsAPlainArray(): void
+    #[Test]
+    public function warmStoresEveryCatalogAsAPlainArray(): void
     {
         $this->bridge->warm([
             new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']),
@@ -96,14 +101,16 @@ final class CacheBridgeTest extends TestCase
     }
 
     #[DataProvider('entriesThatAreMisses')]
-    public function testAnEntryThatIsNotAValidCatalogIsAMiss(mixed $entry): void
+    #[Test]
+    public function anEntryThatIsNotAValidCatalogIsAMiss(mixed $entry): void
     {
         $this->psr16->set('i18n:pt-BR:messages', $entry);
 
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
-    public function testInvalidateRemovesEntry(): void
+    #[Test]
+    public function invalidateRemovesEntry(): void
     {
         $catalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']);
         $this->bridge->set($catalog);
@@ -113,7 +120,8 @@ final class CacheBridgeTest extends TestCase
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
-    public function testCacheFailureNeverThrows(): void
+    #[Test]
+    public function cacheFailureNeverThrows(): void
     {
         // A backend that throws on every operation must not break translation.
         $throwing = new class implements CacheInterface {

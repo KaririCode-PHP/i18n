@@ -10,6 +10,7 @@ use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 // ── Formatter: ICU parity ────────────────────────────────────────────
@@ -24,7 +25,8 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
      * @param array<array-key, mixed> $parameters
      */
     #[DataProvider('icuCases')]
-    public function testOutputMatchesIcu(string $locale, string $template, array $parameters): void
+    #[Test]
+    public function outputMatchesIcu(string $locale, string $template, array $parameters): void
     {
         $expected = \MessageFormatter::formatMessage($locale, $template, $parameters);
 
@@ -33,7 +35,8 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
     }
 
     #[DataProvider('icuSyntaxErrors')]
-    public function testRejectsWhatIcuRejects(string $template): void
+    #[Test]
+    public function rejectsWhatIcuRejects(string $template): void
     {
         self::assertFalse(\MessageFormatter::formatMessage('en', $template, ['n' => 1, 'g' => 'a']));
 
@@ -41,7 +44,8 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
         $this->formatter()->format($template, ['n' => 1, 'g' => 'a'], Locale::of('en'));
     }
 
-    public function testNumbersAreRenderedWithoutLocaleSymbols(): void
+    #[Test]
+    public function numbersAreRenderedWithoutLocaleSymbols(): void
     {
         $template = '{n, plural, one {# книга} few {# книги} many {# книг} other {# книги}}';
 

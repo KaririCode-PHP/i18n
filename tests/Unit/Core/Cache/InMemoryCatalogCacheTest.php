@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Cache;
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class InMemoryCatalogCacheTest extends TestCase
@@ -22,12 +23,14 @@ final class InMemoryCatalogCacheTest extends TestCase
         $this->ptBr  = Locale::of('pt-BR');
     }
 
-    public function testGetReturnsNullOnMiss(): void
+    #[Test]
+    public function getReturnsNullOnMiss(): void
     {
         self::assertNull($this->cache->get($this->en, 'messages'));
     }
 
-    public function testSetAndGet(): void
+    #[Test]
+    public function setAndGet(): void
     {
         $catalog = new MessageCatalogImpl($this->en, 'messages', ['hello' => 'Hello!']);
 
@@ -38,7 +41,8 @@ final class InMemoryCatalogCacheTest extends TestCase
         self::assertSame('Hello!', $retrieved->get('hello'));
     }
 
-    public function testInvalidateRemovesSingleEntry(): void
+    #[Test]
+    public function invalidateRemovesSingleEntry(): void
     {
         $catalog = new MessageCatalogImpl($this->en, 'messages', ['hello' => 'Hello!']);
         $this->cache->set($catalog);
@@ -48,7 +52,8 @@ final class InMemoryCatalogCacheTest extends TestCase
         self::assertNull($this->cache->get($this->en, 'messages'));
     }
 
-    public function testInvalidateLocaleRemovesAllDomains(): void
+    #[Test]
+    public function invalidateLocaleRemovesAllDomains(): void
     {
         $this->cache->set(new MessageCatalogImpl($this->en, 'messages', ['a' => 'A']));
         $this->cache->set(new MessageCatalogImpl($this->en, 'validators', ['b' => 'B']));
@@ -61,7 +66,8 @@ final class InMemoryCatalogCacheTest extends TestCase
         self::assertNotNull($this->cache->get($this->ptBr, 'messages'));
     }
 
-    public function testWarmPopulatesMultipleCatalogs(): void
+    #[Test]
+    public function warmPopulatesMultipleCatalogs(): void
     {
         $catalogs = [
             new MessageCatalogImpl($this->en, 'messages', ['a' => 'A']),
@@ -75,7 +81,8 @@ final class InMemoryCatalogCacheTest extends TestCase
         self::assertNotNull($this->cache->get($this->ptBr, 'messages'));
     }
 
-    public function testClearRemovesAll(): void
+    #[Test]
+    public function clearRemovesAll(): void
     {
         $this->cache->set(new MessageCatalogImpl($this->en, 'messages', ['a' => 'A']));
         $this->cache->set(new MessageCatalogImpl($this->ptBr, 'messages', ['b' => 'B']));
@@ -85,7 +92,8 @@ final class InMemoryCatalogCacheTest extends TestCase
         self::assertSame(0, $this->cache->count());
     }
 
-    public function testCountReflectsStoredEntries(): void
+    #[Test]
+    public function countReflectsStoredEntries(): void
     {
         self::assertSame(0, $this->cache->count());
 

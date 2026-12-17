@@ -6,6 +6,18 @@ declare(strict_types=1);
 // with the configs committed at the root (ADR-I18N-007). Versions are exact,
 // so every run uses the toolchain the gates were last verified with (§32).
 return [
+    // An application translates on the requests it serves: the lane counts
+    // the instructions of a translation through the README's provider, and
+    // `composer perf-cachegrind` fails when it grows more than 1% (§13.4,
+    // E-078; ADR-I18N-009).
+    'performance' => [
+        'benchmarks' => [
+            'i18n-translate' => ['script' => 'tools/quality/lane-translate.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [

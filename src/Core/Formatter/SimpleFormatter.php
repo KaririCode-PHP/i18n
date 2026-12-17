@@ -47,7 +47,7 @@ final class SimpleFormatter implements Formatter
         }
 
         $values = [];
-        /** @var mixed $value parameters are untyped; stringify() decides. */
+        /** @var mixed $value Psalm reports MixedAssignment for any mixed value, even one narrowed next; parameters are untyped and stringify() decides (E-077). */
         foreach ($parameters as $key => $value) {
             $values[(string) $key] = $this->stringify($value);
         }

@@ -14,12 +14,14 @@ use KaririCode\I18n\Event\TranslationMissing;
 use KaririCode\I18n\Integration\EventDispatcherBridge;
 use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 final class EventDispatcherBridgeTest extends TestCase
 {
-    public function testForwardsResolverEventsToThePsr14Dispatcher(): void
+    #[Test]
+    public function forwardsResolverEventsToThePsr14Dispatcher(): void
     {
         $dispatcher = new class implements EventDispatcherInterface {
             /** @var list<object> */

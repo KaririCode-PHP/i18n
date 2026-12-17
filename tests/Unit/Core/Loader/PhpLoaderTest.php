@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\PhpLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PhpLoaderTest extends TestCase
@@ -30,7 +31,8 @@ final class PhpLoaderTest extends TestCase
         rmdir($this->fixtureDir);
     }
 
-    public function testLoadsFlatPhpArray(): void
+    #[Test]
+    public function loadsFlatPhpArray(): void
     {
         $file = $this->fixtureDir . '/messages.php';
         file_put_contents($file, "<?php\nreturn ['hello' => 'Hello!'];\n");
@@ -40,7 +42,8 @@ final class PhpLoaderTest extends TestCase
         self::assertSame('Hello!', $catalog->get('hello'));
     }
 
-    public function testLoadsNestedPhpArray(): void
+    #[Test]
+    public function loadsNestedPhpArray(): void
     {
         $file = $this->fixtureDir . '/messages.php';
         file_put_contents($file, "<?php\nreturn ['errors' => ['required' => 'Required!']];\n");
@@ -50,14 +53,16 @@ final class PhpLoaderTest extends TestCase
         self::assertSame('Required!', $catalog->get('errors.required'));
     }
 
-    public function testThrowsOnMissingFile(): void
+    #[Test]
+    public function throwsOnMissingFile(): void
     {
         $this->expectException(CatalogNotFoundException::class);
 
         $this->loader->load('/non/existent.php', $this->locale, 'messages');
     }
 
-    public function testThrowsWhenFileDoesNotReturnArray(): void
+    #[Test]
+    public function throwsWhenFileDoesNotReturnArray(): void
     {
         $file = $this->fixtureDir . '/bad.php';
         file_put_contents($file, "<?php\nreturn 'not an array';\n");
@@ -67,7 +72,8 @@ final class PhpLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
-    public function testSupportsPhpExtension(): void
+    #[Test]
+    public function supportsPhpExtension(): void
     {
         self::assertTrue($this->loader->supports('messages.php'));
         self::assertFalse($this->loader->supports('messages.json'));

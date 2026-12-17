@@ -57,11 +57,13 @@ src/
 | [ADR-I18N-006](adr/ADR-I18N-006-fallback-event-policy.md) | FallbackMode Event Dispatch Policy |
 | [ADR-I18N-007](adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality Gates through KaririCode Devkit, with the Root Configs |
 | [ADR-I18N-008](adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception Bases, Codes in I18nCode |
+| [ADR-I18N-009](adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: One Rule per Named Constructor, Typed Failure Data, a Translate Lane |
 
 ## Quality
 
 | Document | Description |
 |---|---|
+| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 5.1.0 against Specification 4.8.1 |
 | [QD-V433](quality/QD-V433-COMPLIANCE.md) | Measured KaririCode Spec V4.3.3 / ARFA 1.3 conformance record |
 | [Security](../SECURITY.md) | Threat model, ASVS 5.0 controls, supply chain |
 | [Competitive analysis](COMPETITIVE-ANALYSIS.md) | Symfony Translation, Laravel, ICU/CLDR, gettext |

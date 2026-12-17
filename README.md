@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Translation with ICU MessageFormat, CLDR plural rules, locale negotiation and PHP, JSON, XLIFF and gettext catalogs.
 
@@ -14,7 +15,7 @@ GNU gettext · RTL detection · a coverage auditor · interface-only dependencie
 
 **ARFA 1.3:** Level 1 (structural) — P1 immutable locales, catalogs and
 translators, P4 detection over a plain context bag, P5 events, statistics and
-coverage reports. **KaririCode Spec:** 4.6.0, measured by the gates in
+coverage reports. **KaririCode Spec:** 4.8.1, measured by the gates in
 [Development](#development).
 
 ## Contents
@@ -373,6 +374,11 @@ Every exception implements `I18nException`, whose `$errorCode` is an
 `I18nCode` case (`getCode()` is its integer); messages start with
 `[I18N_91xx]`, and each class extends the kariricode/exception base of one
 kariricode/contract family (ADR-I18N-008). Block 9100–9199, prefix I18N.
+Each named constructor states one rule and sets typed data that a handler
+reads instead of the message — `$option`, `$givenType`, `$known`,
+`$offset`, `$intlCode`, `$path`, `$lineNumber`, `$key`, `$max`, `$locale`,
+`$domain`; a message names the file, option, key or offset that locates the
+fault, never the rejected value or the ICU pattern (E-047; ADR-I18N-009).
 
 | Code | Exception | Family | Meaning |
 |---|---|---|---|
@@ -395,11 +401,11 @@ Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | I18N 9100–9199 |
@@ -418,7 +424,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 64 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 64 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -430,9 +436,10 @@ composer install     # the runtime, from composer.lock
 kcode init           # the pinned toolchain, into .kcode/
 composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
 composer security    # validate, audit of both locks, secret scan
+composer perf-cachegrind  # the instructions of a translation, where Valgrind is installed (ADR-I18N-009)
 ```
 
-Results are in [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md);
+Results are in [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md);
 CI runs the same gates on PHP 8.4, and the suites on PHP 8.5 with the
 lowest dependencies, both with ext-intl so the ICU parity suites run.
 Security: [SECURITY.md](SECURITY.md). Contributing:
@@ -452,6 +459,7 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md) | When missing keys raise events |
 | [ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
 | [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
+| [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a translate lane |
 
 ## Security
 

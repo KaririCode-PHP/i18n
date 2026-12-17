@@ -168,7 +168,7 @@ final class GetTextLoader implements Loader
         $literal = trim($literal);
 
         if (strlen($literal) < 2 || !str_starts_with($literal, '"') || !str_ends_with($literal, '"')) {
-            throw LoaderException::parseError($resource, "line {$line} is not a quoted PO string");
+            throw LoaderException::poLineNotQuoted(path: $resource, lineNumber: $line);
         }
 
         return stripcslashes(substr(string: $literal, offset: 1, length: -1));

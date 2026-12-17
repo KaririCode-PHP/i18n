@@ -11,6 +11,7 @@ use KaririCode\I18n\Core\Detector\DetectorChain;
 use KaririCode\I18n\Core\Detector\HeaderDetector;
 use KaririCode\I18n\Core\Detector\UrlDetector;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class DetectorChainTest extends TestCase
@@ -34,7 +35,8 @@ final class DetectorChainTest extends TestCase
             ->add(new DefaultDetector($this->defaultLocale));
     }
 
-    public function testUrlDetectionTakesPriority(): void
+    #[Test]
+    public function urlDetectionTakesPriority(): void
     {
         $context = [
             'path'           => '/pt-BR/dashboard',
@@ -48,7 +50,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt-BR', $locale->tag);
     }
 
-    public function testHeaderDetectionMatchesViaSubtagPruning(): void
+    #[Test]
+    public function headerDetectionMatchesViaSubtagPruning(): void
     {
         // Client requests pt-BR; app supports only language-level "pt".
         // The negotiator prunes pt-BR → pt; HeaderDetector must accept it.
@@ -63,7 +66,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt', $locale->tag);
     }
 
-    public function testHeaderFallsThroughWhenLanguageUnavailable(): void
+    #[Test]
+    public function headerFallsThroughWhenLanguageUnavailable(): void
     {
         // Client requests only zh; app has no Chinese → header has no opinion,
         // chain continues to the cookie detector.
@@ -82,7 +86,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt-BR', $locale->tag);
     }
 
-    public function testHeaderDetectionWhenNoUrl(): void
+    #[Test]
+    public function headerDetectionWhenNoUrl(): void
     {
         $context = [
             'path'            => '/dashboard',
@@ -95,7 +100,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('fr', $locale->tag);
     }
 
-    public function testCookieDetectionWhenNoUrlOrHeader(): void
+    #[Test]
+    public function cookieDetectionWhenNoUrlOrHeader(): void
     {
         $context = [
             'path'    => '/dashboard',
@@ -108,7 +114,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt-BR', $locale->tag);
     }
 
-    public function testDefaultFallsToApplicationDefault(): void
+    #[Test]
+    public function defaultFallsToApplicationDefault(): void
     {
         $locale = $this->chain->detect([]);
 
@@ -116,7 +123,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('en', $locale->tag);
     }
 
-    public function testPriorityOrdering(): void
+    #[Test]
+    public function priorityOrdering(): void
     {
         $chain = new DetectorChain();
         $chain->add(new DefaultDetector(Locale::of('en')));
@@ -128,12 +136,14 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt-BR', $locale?->tag);
     }
 
-    public function testCount(): void
+    #[Test]
+    public function countsItsFourDetectors(): void
     {
         self::assertSame(4, $this->chain->count());
     }
 
-    public function testHeaderDetectionAcceptsPsr7HeaderMaps(): void
+    #[Test]
+    public function headerDetectionAcceptsPsr7HeaderMaps(): void
     {
         $detector = new HeaderDetector(new LocaleNegotiatorImpl(Locale::of('en')), [Locale::of('en'), Locale::of('pt-BR')]);
 
@@ -142,7 +152,8 @@ final class DetectorChainTest extends TestCase
         self::assertSame('pt-BR', $locale?->tag);
     }
 
-    public function testCookieOutsideTheSupportedSetHasNoOpinion(): void
+    #[Test]
+    public function cookieOutsideTheSupportedSetHasNoOpinion(): void
     {
         $detector = new CookieDetector('locale', [Locale::of('en'), Locale::of('pt')]);
 

@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Formatter;
 
 use KaririCode\I18n\Core\Formatter\SimpleFormatter;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SimpleFormatterTest extends TestCase
@@ -19,21 +20,24 @@ final class SimpleFormatterTest extends TestCase
         $this->locale    = Locale::of('en');
     }
 
-    public function testCurlyPlaceholder(): void
+    #[Test]
+    public function curlyPlaceholder(): void
     {
         $result = $this->formatter->format('Hello, {name}!', ['name' => 'Alice'], $this->locale);
 
         self::assertSame('Hello, Alice!', $result);
     }
 
-    public function testColonPlaceholder(): void
+    #[Test]
+    public function colonPlaceholder(): void
     {
         $result = $this->formatter->format('Error on :line', ['line' => 42], $this->locale);
 
         self::assertSame('Error on 42', $result);
     }
 
-    public function testMultipleParameters(): void
+    #[Test]
+    public function multipleParameters(): void
     {
         $result = $this->formatter->format(
             '{count} items in {container}',
@@ -44,34 +48,39 @@ final class SimpleFormatterTest extends TestCase
         self::assertSame('5 items in cart', $result);
     }
 
-    public function testBooleanParameters(): void
+    #[Test]
+    public function booleanParameters(): void
     {
         $result = $this->formatter->format('{active}', ['active' => true], $this->locale);
 
         self::assertSame('true', $result);
     }
 
-    public function testNullParameter(): void
+    #[Test]
+    public function nullParameter(): void
     {
         $result = $this->formatter->format('{value}', ['value' => null], $this->locale);
 
         self::assertSame('', $result);
     }
 
-    public function testUnknownPlaceholderLeftIntact(): void
+    #[Test]
+    public function unknownPlaceholderLeftIntact(): void
     {
         $result = $this->formatter->format('Hello, {name}!', [], $this->locale);
 
         self::assertSame('Hello, {name}!', $result);
     }
 
-    public function testSupportsSimplePattern(): void
+    #[Test]
+    public function supportsSimplePattern(): void
     {
         self::assertTrue($this->formatter->supports('Hello, {name}!'));
         self::assertTrue($this->formatter->supports('Error: :code'));
     }
 
-    public function testDoesNotSupportIcuPluralPattern(): void
+    #[Test]
+    public function doesNotSupportIcuPluralPattern(): void
     {
         self::assertFalse(
             $this->formatter->supports('{count, plural, one {# item} other {# items}}'),
@@ -80,7 +89,8 @@ final class SimpleFormatterTest extends TestCase
 
     // ── Single-pass, whole-token substitution ────────────────────────────
 
-    public function testColonPlaceholderDoesNotMatchInsideALongerName(): void
+    #[Test]
+    public function colonPlaceholderDoesNotMatchInsideALongerName(): void
     {
         self::assertSame(
             'Ann and Bob',
@@ -88,7 +98,8 @@ final class SimpleFormatterTest extends TestCase
         );
     }
 
-    public function testReplacedValuesAreNeverExpandedAgain(): void
+    #[Test]
+    public function replacedValuesAreNeverExpandedAgain(): void
     {
         self::assertSame(
             'Hi {code}, code 123',
@@ -96,12 +107,14 @@ final class SimpleFormatterTest extends TestCase
         );
     }
 
-    public function testPositionalParametersDoNotTouchClockTimes(): void
+    #[Test]
+    public function positionalParametersDoNotTouchClockTimes(): void
     {
         self::assertSame('Starts 10:00, host Ann', $this->formatter->format('Starts 10:00, host {0}', ['Ann'], $this->locale));
     }
 
-    public function testUnknownPlaceholdersAreKept(): void
+    #[Test]
+    public function unknownPlaceholdersAreKept(): void
     {
         self::assertSame(
             '7 :missing {missing}',

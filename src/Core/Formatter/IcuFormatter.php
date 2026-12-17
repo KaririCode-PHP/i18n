@@ -70,11 +70,8 @@ final class IcuFormatter implements Formatter
         );
 
         if ($result === false) {
-            // Retrieve the last error from the intl extension
-            $code  = intl_get_error_code();
-            $detail = intl_get_error_message();
-
-            throw FormatterException::icuPatternError($template, "{$detail} (code: {$code})");
+            // ext-intl's message repeats parts of the pattern; the code says what failed (E-047).
+            throw FormatterException::icuPatternRejected(intl_get_error_code());
         }
 
         return $result;

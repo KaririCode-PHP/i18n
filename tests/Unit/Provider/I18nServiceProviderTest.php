@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\Provider\I18nServiceProvider;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class I18nServiceProviderTest extends TestCase
@@ -28,7 +29,8 @@ final class I18nServiceProviderTest extends TestCase
         rmdir($this->dir);
     }
 
-    public function testACatalogInAnUnsupportedFormatFailsAtBootstrap(): void
+    #[Test]
+    public function aCatalogInAnUnsupportedFormatFailsAtBootstrap(): void
     {
         $this->expectException(LoaderException::class);
 
@@ -38,7 +40,8 @@ final class I18nServiceProviderTest extends TestCase
         ]);
     }
 
-    public function testTranslatesFromPosixStylePathKeys(): void
+    #[Test]
+    public function translatesFromPosixStylePathKeys(): void
     {
         // Regression: "pt_BR" path keys were never found (lookup uses "pt-BR").
         $translator = $this->provider()->translator()->withLocale(Locale::of('pt-BR'));
@@ -47,13 +50,15 @@ final class I18nServiceProviderTest extends TestCase
         self::assertSame('Bye', $translator->trans('bye'), 'falls back to the default locale');
     }
 
-    public function testFallbackModeFromConfiguration(): void
+    #[Test]
+    public function fallbackModeFromConfiguration(): void
     {
         $this->expectException(TranslationNotFoundException::class);
         $this->provider(['fallback_mode' => 'ThrowException'])->translator()->trans('missing');
     }
 
-    public function testCookieOutsideTheSupportedSetIsIgnored(): void
+    #[Test]
+    public function cookieOutsideTheSupportedSetIsIgnored(): void
     {
         $chain = $this->provider()->detectorChain();
 
@@ -65,7 +70,8 @@ final class I18nServiceProviderTest extends TestCase
      * Regression (4.0.1): the analyzer saw only the catalogs a translation
      * had already loaded, so a fresh audit reported every key missing.
      */
-    public function testCoverageAnalyzerLoadsTheCatalogsItAudits(): void
+    #[Test]
+    public function coverageAnalyzerLoadsTheCatalogsItAudits(): void
     {
         $report = $this->provider()->coverageAnalyzer()->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
 
@@ -73,7 +79,8 @@ final class I18nServiceProviderTest extends TestCase
         self::assertSame(2, $report->totalReferenceKeys);
     }
 
-    public function testCoverageAnalyzerSeesLoadedCatalogs(): void
+    #[Test]
+    public function coverageAnalyzerSeesLoadedCatalogs(): void
     {
         $provider = $this->provider();
         $provider->translator()->trans('welcome');
@@ -84,7 +91,8 @@ final class I18nServiceProviderTest extends TestCase
         self::assertSame(['bye'], $report->missingKeys);
     }
 
-    public function testForTestingNeedsNoFiles(): void
+    #[Test]
+    public function forTestingNeedsNoFiles(): void
     {
         self::assertSame('any.key', I18nServiceProvider::forTesting(Locale::of('en'))->translator()->trans('any.key'));
     }

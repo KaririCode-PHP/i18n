@@ -17,6 +17,7 @@ use KaririCode\I18n\Core\Formatter\ChainFormatter;
 use KaririCode\I18n\Core\Formatter\SimpleFormatter;
 use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 // ── Integration: Full translation pipeline E2E ───────────────────────
@@ -102,14 +103,16 @@ final class TranslationE2ETest extends TestCase
 
     // ── Basic translation ────────────────────────────────────────────────
 
-    public function testTranslatesKeyInEnglish(): void
+    #[Test]
+    public function translatesKeyInEnglish(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
         self::assertSame('Welcome, Alice!', $translator->trans('app.welcome', ['name' => 'Alice']));
     }
 
-    public function testTranslatesKeyInPortuguese(): void
+    #[Test]
+    public function translatesKeyInPortuguese(): void
     {
         $translator = $this->buildTranslator($this->ptBrLocale);
 
@@ -118,7 +121,8 @@ final class TranslationE2ETest extends TestCase
 
     // ── Fallback chain ───────────────────────────────────────────────────
 
-    public function testFallsBackToEnglishForMissingPtBrKey(): void
+    #[Test]
+    public function fallsBackToEnglishForMissingPtBrKey(): void
     {
         $events  = [];
         $translator = $this->buildTranslator(
@@ -138,7 +142,8 @@ final class TranslationE2ETest extends TestCase
 
     // ── Missing key ──────────────────────────────────────────────────────
 
-    public function testReturnsMissingKeyWhenNotFound(): void
+    #[Test]
+    public function returnsMissingKeyWhenNotFound(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
@@ -147,7 +152,8 @@ final class TranslationE2ETest extends TestCase
         self::assertSame('non.existent.key', $result);
     }
 
-    public function testDispatchesMissingEventForUnknownKey(): void
+    #[Test]
+    public function dispatchesMissingEventForUnknownKey(): void
     {
         $events  = [];
         $translator = $this->buildTranslator(
@@ -163,7 +169,8 @@ final class TranslationE2ETest extends TestCase
         self::assertCount(1, $missing);
     }
 
-    public function testThrowsInStrictMode(): void
+    #[Test]
+    public function throwsInStrictMode(): void
     {
         $translator = $this->buildTranslator($this->enLocale, FallbackMode::ThrowException);
 
@@ -174,7 +181,8 @@ final class TranslationE2ETest extends TestCase
 
     // ── withLocale / withDomain ──────────────────────────────────────────
 
-    public function testWithLocaleSwitchesTranslationContext(): void
+    #[Test]
+    public function withLocaleSwitchesTranslationContext(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
@@ -184,7 +192,8 @@ final class TranslationE2ETest extends TestCase
         self::assertSame('Bem-vindo, Alice!', $ptTranslator->trans('app.welcome', ['name' => 'Alice']));
     }
 
-    public function testWithDomainScopesTranslations(): void
+    #[Test]
+    public function withDomainScopesTranslations(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
@@ -197,14 +206,16 @@ final class TranslationE2ETest extends TestCase
 
     // ── has() ────────────────────────────────────────────────────────────
 
-    public function testHasReturnsTrueForExistingKey(): void
+    #[Test]
+    public function hasReturnsTrueForExistingKey(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
         self::assertTrue($translator->has('app.welcome'));
     }
 
-    public function testHasReturnsFalseForMissingKey(): void
+    #[Test]
+    public function hasReturnsFalseForMissingKey(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
@@ -213,7 +224,8 @@ final class TranslationE2ETest extends TestCase
 
     // ── transChoice() ────────────────────────────────────────────────────
 
-    public function testTransChoicePassesCountAsParameter(): void
+    #[Test]
+    public function transChoicePassesCountAsParameter(): void
     {
         $translator = $this->buildTranslator($this->enLocale);
 
@@ -224,7 +236,8 @@ final class TranslationE2ETest extends TestCase
 
     // ── Cache ────────────────────────────────────────────────────────────
 
-    public function testCatalogCachedOnSecondAccess(): void
+    #[Test]
+    public function catalogCachedOnSecondAccess(): void
     {
         $cache   = new InMemoryCatalogCache();
         $translator = $this->buildTranslator($this->enLocale);

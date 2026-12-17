@@ -7,13 +7,15 @@ namespace KaririCode\I18n\Tests\Unit\ValueObject;
 use KaririCode\I18n\Enum\TextDirection;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LocaleTest extends TestCase
 {
     // ── Construction ─────────────────────────────────────────────────────
 
-    public function testCreateFromBcp47Tag(): void
+    #[Test]
+    public function createFromBcp47Tag(): void
     {
         $locale = Locale::of('en-US');
 
@@ -23,7 +25,8 @@ final class LocaleTest extends TestCase
         self::assertNull($locale->script);
     }
 
-    public function testCreateFromPosixNotation(): void
+    #[Test]
+    public function createFromPosixNotation(): void
     {
         $locale = Locale::of('pt_BR');
 
@@ -32,7 +35,8 @@ final class LocaleTest extends TestCase
         self::assertSame('BR', $locale->region);
     }
 
-    public function testCreateLanguageOnly(): void
+    #[Test]
+    public function createLanguageOnly(): void
     {
         $locale = Locale::of('fr');
 
@@ -42,7 +46,8 @@ final class LocaleTest extends TestCase
         self::assertNull($locale->script);
     }
 
-    public function testCreateWithScript(): void
+    #[Test]
+    public function createWithScript(): void
     {
         $locale = Locale::of('zh-Hant-TW');
 
@@ -52,21 +57,24 @@ final class LocaleTest extends TestCase
         self::assertSame('TW', $locale->region);
     }
 
-    public function testCanonicalCasing(): void
+    #[Test]
+    public function canonicalCasing(): void
     {
         $locale = Locale::of('PT-br');
 
         self::assertSame('pt-BR', $locale->tag);
     }
 
-    public function testMalformedTagThrows(): void
+    #[Test]
+    public function malformedTagThrows(): void
     {
         $this->expectException(InvalidLocaleException::class);
 
         Locale::of('not a locale!!!');
     }
 
-    public function testEmptyTagThrows(): void
+    #[Test]
+    public function emptyTagThrows(): void
     {
         $this->expectException(InvalidLocaleException::class);
 
@@ -75,19 +83,22 @@ final class LocaleTest extends TestCase
 
     // ── RTL ──────────────────────────────────────────────────────────────
 
-    public function testRtlDetectionForArabic(): void
+    #[Test]
+    public function rtlDetectionForArabic(): void
     {
         self::assertTrue(Locale::of('ar')->isRtl());
         self::assertSame(TextDirection::Rtl, Locale::of('ar')->textDirection());
         self::assertSame('rtl', Locale::of('ar')->textDirection()->htmlAttribute());
     }
 
-    public function testRtlDetectionForHebrew(): void
+    #[Test]
+    public function rtlDetectionForHebrew(): void
     {
         self::assertTrue(Locale::of('he')->isRtl());
     }
 
-    public function testLtrForEnglish(): void
+    #[Test]
+    public function ltrForEnglish(): void
     {
         self::assertFalse(Locale::of('en-US')->isRtl());
         self::assertSame('ltr', Locale::of('en')->textDirection()->htmlAttribute());
@@ -95,14 +106,16 @@ final class LocaleTest extends TestCase
 
     // ── Conversion ───────────────────────────────────────────────────────
 
-    public function testToPosix(): void
+    #[Test]
+    public function toPosix(): void
     {
         self::assertSame('pt_BR', Locale::of('pt-BR')->toPosix());
         self::assertSame('en_US', Locale::of('en-US')->toPosix());
         self::assertSame('fr', Locale::of('fr')->toPosix());
     }
 
-    public function testLanguageOnly(): void
+    #[Test]
+    public function languageOnly(): void
     {
         $locale = Locale::of('pt-BR')->languageOnly();
 
@@ -112,41 +125,47 @@ final class LocaleTest extends TestCase
 
     // ── Comparison ───────────────────────────────────────────────────────
 
-    public function testEquality(): void
+    #[Test]
+    public function equality(): void
     {
         self::assertTrue(Locale::of('en-US')->equals(Locale::of('en-US')));
         self::assertFalse(Locale::of('en-US')->equals(Locale::of('en-GB')));
     }
 
-    public function testIsVariantOf(): void
+    #[Test]
+    public function isVariantOf(): void
     {
         self::assertTrue(Locale::of('pt-BR')->isVariantOf(Locale::of('pt')));
         self::assertFalse(Locale::of('pt')->isVariantOf(Locale::of('pt')));
         self::assertFalse(Locale::of('en-US')->isVariantOf(Locale::of('pt')));
     }
 
-    public function testToString(): void
+    #[Test]
+    public function castsToItsTag(): void
     {
         self::assertSame('pt-BR', (string) Locale::of('pt-BR'));
     }
 
     // ── Accept-Language ──────────────────────────────────────────────────
 
-    public function testFromAcceptEntryStripsQualityFactor(): void
+    #[Test]
+    public function fromAcceptEntryStripsQualityFactor(): void
     {
         $locale = Locale::fromAcceptEntry('pt-BR;q=0.9');
 
         self::assertSame('pt-BR', $locale->tag);
     }
 
-    public function testFromAcceptEntryWithoutQualityFactor(): void
+    #[Test]
+    public function fromAcceptEntryWithoutQualityFactor(): void
     {
         $locale = Locale::fromAcceptEntry('en-US');
 
         self::assertSame('en-US', $locale->tag);
     }
 
-    public function testTextDirectionFollowsScriptThenLanguage(): void
+    #[Test]
+    public function textDirectionFollowsScriptThenLanguage(): void
     {
         foreach (['ar', 'he', 'fa', 'ur', 'ckb', 'ug', 'pa-Arab', 'ff-Adlm'] as $rtl) {
             self::assertTrue(Locale::of($rtl)->isRtl(), $rtl);

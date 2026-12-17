@@ -15,6 +15,7 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class MessageResolverTest extends TestCase
@@ -22,7 +23,8 @@ final class MessageResolverTest extends TestCase
     /** @var list<object> */
     private array $events = [];
 
-    public function testDispatchesCatalogLoadedOnlyWhenTheLoaderRuns(): void
+    #[Test]
+    public function dispatchesCatalogLoadedOnlyWhenTheLoaderRuns(): void
     {
         $en = Locale::of('en');
         $loader = new ArrayLoader();
@@ -42,7 +44,8 @@ final class MessageResolverTest extends TestCase
         self::assertSame(1, $loaded[0]->stats->emptyValueCount);
     }
 
-    public function testPreloadedCatalogDispatchesNoLoadEvent(): void
+    #[Test]
+    public function preloadedCatalogDispatchesNoLoadEvent(): void
     {
         $en = Locale::of('en');
         $resolver = $this->resolver(new ArrayLoader(), new InMemoryCatalogCache());
@@ -52,7 +55,8 @@ final class MessageResolverTest extends TestCase
         self::assertSame([], $this->events);
     }
 
-    public function testFindCatalogNeverLoadsButReadsTheCache(): void
+    #[Test]
+    public function findCatalogNeverLoadsButReadsTheCache(): void
     {
         $en = Locale::of('en');
         $loader = new ArrayLoader();
@@ -71,7 +75,8 @@ final class MessageResolverTest extends TestCase
         self::assertSame([], $this->events, 'no catalog was read through the loader');
     }
 
-    public function testACacheHitIsServedWithoutTheLoader(): void
+    #[Test]
+    public function aCacheHitIsServedWithoutTheLoader(): void
     {
         $en = Locale::of('en');
         $cache = new InMemoryCatalogCache();
@@ -87,7 +92,8 @@ final class MessageResolverTest extends TestCase
      * A catalog path no loader supports fails when it is registered, at
      * bootstrap, not when the catalog is first needed.
      */
-    public function testAPathNoLoaderSupportsFailsWhenRegistered(): void
+    #[Test]
+    public function aPathNoLoaderSupportsFailsWhenRegistered(): void
     {
         $resolver = new MessageResolver(ChainLoader::withDefaults(), new InMemoryCatalogCache(), new FallbackChain(Locale::of('en')));
 

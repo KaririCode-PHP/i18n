@@ -58,13 +58,13 @@ final readonly class TranslationKey
         }
 
         if (strlen($key) > self::MAX_LENGTH) {
-            throw InvalidTranslationKeyException::tooLong($key, self::MAX_LENGTH);
+            throw InvalidTranslationKeyException::keyTooLong(self::MAX_LENGTH);
         }
 
         $segments = array_values(array_filter(explode('.', $key), static fn(string $s): bool => $s !== ''));
 
         if (count($segments) > self::MAX_DEPTH) {
-            throw InvalidTranslationKeyException::tooDeep($key, self::MAX_DEPTH);
+            throw InvalidTranslationKeyException::keyTooDeep(self::MAX_DEPTH);
         }
 
         return new self(raw: $key, domain: $domain, segments: $segments);

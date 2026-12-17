@@ -79,7 +79,7 @@ final readonly class I18nConfiguration
     {
         foreach (array_keys($config) as $option) {
             if (!in_array(needle: $option, haystack: self::KNOWN_OPTIONS, strict: true)) {
-                throw ConfigurationException::unknownOption((string) $option, self::KNOWN_OPTIONS);
+                throw ConfigurationException::optionUnknown(self::KNOWN_OPTIONS);
             }
         }
 
@@ -108,7 +108,7 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_string($value) || trim($value) === '') {
-            throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty string', given: $value);
+            throw ConfigurationException::optionNotANonEmptyString(option: $option, given: $value);
         }
 
         return $value;
@@ -125,13 +125,13 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_array($value) || $value === [] || !array_is_list($value)) {
-            throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty list of locale tags', given: $value);
+            throw ConfigurationException::optionNotALocaleList(option: $option, given: $value);
         }
 
         $tags = [];
         foreach ($value as $tag) {
             if (!is_string($tag)) {
-                throw ConfigurationException::invalidOption(option: $option, expected: 'a non-empty list of locale tags', given: $tag);
+                throw ConfigurationException::optionNotALocaleList(option: $option, given: $tag);
             }
             $tags[] = $tag;
         }
@@ -151,7 +151,7 @@ final readonly class I18nConfiguration
             }
         }
 
-        throw ConfigurationException::invalidOption(option: 'fallback_mode', expected: 'a FallbackMode case or case name', given: $value);
+        throw ConfigurationException::fallbackModeInvalid($value);
     }
 
     /**
@@ -160,19 +160,19 @@ final readonly class I18nConfiguration
     private static function translationPaths(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'a map of locale → domain → path', given: $value);
+            throw ConfigurationException::translationPathsNotAMap($value);
         }
 
         $paths = [];
         foreach ($value as $tag => $domains) {
             if (!is_string($tag) || !is_array($domains)) {
-                throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'a map of locale → domain → path', given: $domains);
+                throw ConfigurationException::translationPathsNotAMap($domains);
             }
 
-            /** @var mixed $path configuration values are untyped; checked below. */
+            /** @var mixed $path Psalm reports MixedAssignment for any mixed value, even one narrowed next; configuration values are untyped and checked below (E-077). */
             foreach ($domains as $domain => $path) {
                 if (!is_string($domain) || !is_string($path) || $path === '') {
-                    throw ConfigurationException::invalidOption(option: 'translation_paths', expected: 'domain → path strings', given: $path);
+                    throw ConfigurationException::translationPathNotAString($path);
                 }
 
                 $paths[Locale::of($tag)->tag][$domain] = $path;
@@ -188,20 +188,20 @@ final readonly class I18nConfiguration
     private static function customFallbacks(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'a map of locale → list of locales', given: $value);
+            throw ConfigurationException::customFallbacksNotAMap($value);
         }
 
         $chains = [];
         foreach ($value as $tag => $chain) {
             if (!is_string($tag) || !is_array($chain) || !array_is_list($chain)) {
-                throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'a map of locale → list of locales', given: $chain);
+                throw ConfigurationException::customFallbacksNotAMap($chain);
             }
 
             $locales = [];
-            /** @var mixed $fallbackTag configuration values are untyped; checked below. */
+            /** @var mixed $fallbackTag Psalm reports MixedAssignment for any mixed value, even one narrowed next; configuration values are untyped and checked below (E-077). */
             foreach ($chain as $fallbackTag) {
                 if (!is_string($fallbackTag)) {
-                    throw ConfigurationException::invalidOption(option: 'custom_fallbacks', expected: 'locale tag strings', given: $fallbackTag);
+                    throw ConfigurationException::customFallbackNotATag($fallbackTag);
                 }
                 $locales[] = Locale::of($fallbackTag);
             }
@@ -221,13 +221,13 @@ final readonly class I18nConfiguration
     private static function listeners(mixed $value): array
     {
         if (!is_array($value) || !array_is_list($value)) {
-            throw ConfigurationException::invalidOption(option: 'event_listeners', expected: 'a list of callables', given: $value);
+            throw ConfigurationException::eventListenersNotCallables($value);
         }
 
         $listeners = [];
         foreach ($value as $listener) {
             if (!is_callable($listener)) {
-                throw ConfigurationException::invalidOption(option: 'event_listeners', expected: 'a list of callables', given: $listener);
+                throw ConfigurationException::eventListenersNotCallables($listener);
             }
             $listeners[] = $listener;
         }

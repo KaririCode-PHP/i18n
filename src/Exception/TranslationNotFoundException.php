@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
+use KaririCode\Exception\ErrorCode;
 use KaririCode\Exception\NotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -39,11 +40,33 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class TranslationNotFoundException extends NotFoundException implements I18nException
 {
+    /** The key that has no message. */
+    public private(set) string $key = '';
+
+    /** The tag of the locale the key was looked up in. */
+    public private(set) string $locale = '';
+
+    /** The domain the key was looked up in. */
+    public private(set) string $domain = '';
+
+    /**
+     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-I18N-009).
+     */
+    public function __construct(ErrorCode $errorCode, string $message, ?\Throwable $previous = null)
+    {
+        parent::__construct(errorCode: $errorCode, message: $message, previous: $previous);
+    }
+
     public static function keyMissing(string $key, Locale $locale, string $domain): self
     {
-        return new self(
+        $missing = new self(
             I18nCode::TranslationMissing,
             'Translation key ' . self::quote($key) . ' not found in domain ' . self::quote($domain) . ' for locale ' . self::quote($locale->tag),
         );
+        $missing->key = $key;
+        $missing->locale = $locale->tag;
+        $missing->domain = $domain;
+
+        return $missing;
     }
 }

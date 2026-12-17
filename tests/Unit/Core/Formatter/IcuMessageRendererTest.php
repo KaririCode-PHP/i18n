@@ -10,6 +10,7 @@ use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,8 +26,8 @@ final class IcuMessageRendererTest extends TestCase
     public static function malformedPatterns(): iterable
     {
         yield 'unterminated branch' => ['{n, plural, other {# items', 'unterminated plural/select branch'];
-        yield 'non-numeric offset' => ['{n, plural, offset:x other {#}}', 'invalid plural offset "x"'];
-        yield 'non-numeric explicit value' => ['{n, plural, =one {a} other {b}}', 'invalid explicit value "=one"'];
+        yield 'non-numeric offset' => ['{n, plural, offset:x other {#}}', 'the plural offset is not a number'];
+        yield 'non-numeric explicit value' => ['{n, plural, =one {a} other {b}}', 'an explicit value is not "=" followed by a number'];
         yield 'missing comma after the type' => ['{n, plural other {#}}', "expected ','"];
         yield 'missing brace before a branch' => ['{n, plural, one # other {#}}', "expected '{'"];
         yield 'missing argument name' => ['{, plural, other {#}}', 'expected argument name'];
@@ -34,7 +35,8 @@ final class IcuMessageRendererTest extends TestCase
     }
 
     #[DataProvider('malformedPatterns')]
-    public function testMalformedPatternsAreRejectedWithTheReason(string $pattern, string $reason): void
+    #[Test]
+    public function malformedPatternsAreRejectedWithTheReason(string $pattern, string $reason): void
     {
         try {
             $this->format($pattern, ['n' => 1, 'd' => 0]);
@@ -42,10 +44,13 @@ final class IcuMessageRendererTest extends TestCase
         } catch (FormatterException $e) {
             self::assertSame(I18nCode::IcuPatternError, $e->errorCode);
             self::assertStringContainsString($reason, $e->getMessage());
+            // The pattern stays out of the message; it can carry text from the catalog (E-047; ADR-I18N-009).
+            self::assertStringNotContainsString($pattern, $e->getMessage());
         }
     }
 
-    public function testATypedArgumentRendersItsPlainValueAndSkipsItsStyle(): void
+    #[Test]
+    public function aTypedArgumentRendersItsPlainValueAndSkipsItsStyle(): void
     {
         self::assertSame(
             '2 files, 1234.5 and {d}',
@@ -53,17 +58,20 @@ final class IcuMessageRendererTest extends TestCase
         );
     }
 
-    public function testAnArgumentWithAnEmptyStyleRendersItsValue(): void
+    #[Test]
+    public function anArgumentWithAnEmptyStyleRendersItsValue(): void
     {
         self::assertSame('a: 7', $this->format('{n, plural, other {a}}: {v, number}', ['n' => 1, 'v' => 7]));
     }
 
-    public function testDoubledApostrophesInsideAQuotedLiteralAreOneApostrophe(): void
+    #[Test]
+    public function doubledApostrophesInsideAQuotedLiteralAreOneApostrophe(): void
     {
         self::assertSame("{it''s}x", $this->format("'{it''''s}'{n, plural, other {x}}", ['n' => 1]));
     }
 
-    public function testAnUnterminatedQuoteRunsToTheEnd(): void
+    #[Test]
+    public function anUnterminatedQuoteRunsToTheEnd(): void
     {
         self::assertSame('x {open', $this->format("{n, plural, other {x}} '{open", ['n' => 1]));
     }
@@ -92,22 +100,26 @@ final class IcuMessageRendererTest extends TestCase
     }
 
     #[DataProvider('values')]
-    public function testEachKindOfValueRendersAsIcuWould(mixed $value, string $expected): void
+    #[Test]
+    public function eachKindOfValueRendersAsIcuWould(mixed $value, string $expected): void
     {
         self::assertSame($expected . ' x', $this->format('{v} {n, plural, other {x}}', ['v' => $value, 'n' => 1]));
     }
 
-    public function testAMissingSelectArgumentRendersAsItsPlaceholder(): void
+    #[Test]
+    public function aMissingSelectArgumentRendersAsItsPlaceholder(): void
     {
         self::assertSame('{g}', $this->format('{g, select, f {She} other {They}}', []));
     }
 
-    public function testNonNumericPluralValuesCountAsZero(): void
+    #[Test]
+    public function nonNumericPluralValuesCountAsZero(): void
     {
         self::assertSame('none', $this->format('{n, plural, =0 {none} other {#}}', ['n' => 'many']));
     }
 
-    public function testBooleanPluralValuesCountAsOneAndZero(): void
+    #[Test]
+    public function booleanPluralValuesCountAsOneAndZero(): void
     {
         self::assertSame('one|none', $this->format('{a, plural, =1 {one} other {#}}|{b, plural, =0 {none} other {#}}', ['a' => true, 'b' => false]));
     }

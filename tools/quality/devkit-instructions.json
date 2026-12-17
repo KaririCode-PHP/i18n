@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "i18n-translate/jit": {
+            "instructions": 49996897,
+            "ratio": null
+        },
+        "i18n-translate/opcache": {
+            "instructions": 52875123,
+            "ratio": null
+        }
+    }
+}

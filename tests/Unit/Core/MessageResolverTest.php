@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core;
 
-use KaririCode\I18n\Cache\InMemoryCatalogCache;
+use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\Core\MessageResolver;
@@ -12,8 +12,8 @@ use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
 use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\LoaderException;
-use KaririCode\I18n\Loader\ArrayLoader;
-use KaririCode\I18n\Loader\ChainLoader;
+use KaririCode\I18n\Core\Loader\ArrayLoader;
+use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\TestCase;
 

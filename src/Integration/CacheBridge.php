@@ -85,9 +85,9 @@ final class CacheBridge implements CatalogCache
         try {
             // Positional: PSR-16 implementations may name their parameters differently.
             $this->psr16->set(
-                $this->cacheKey($catalog->locale(), $catalog->domain()),
-                $this->entry($catalog),
-                $ttl ?? $this->defaultTtl,
+                key: $this->cacheKey($catalog->locale(), $catalog->domain()),
+                value: $this->entry($catalog),
+                ttl: $ttl ?? $this->defaultTtl,
             );
         } catch (\Throwable) {
             // Cache write failures are silent — MessageResolver falls back to disk

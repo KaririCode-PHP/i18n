@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Integration;
 
-use KaririCode\I18n\Cache\InMemoryCatalogCache;
+use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\Core\LocaleContext;
 use KaririCode\I18n\Core\MessageResolver;
@@ -13,9 +13,9 @@ use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\FallbackTriggered;
 use KaririCode\I18n\Event\TranslationMissing;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
-use KaririCode\I18n\Formatter\ChainFormatter;
-use KaririCode\I18n\Formatter\SimpleFormatter;
-use KaririCode\I18n\Loader\ArrayLoader;
+use KaririCode\I18n\Core\Formatter\ChainFormatter;
+use KaririCode\I18n\Core\Formatter\SimpleFormatter;
+use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\TestCase;
 

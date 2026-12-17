@@ -198,8 +198,8 @@ msgstr[1] "%d itens"
 
 ```php
 // illustrative — MyDatabaseLoader is a class of your application
-use KaririCode\I18n\Loader\ChainLoader;
-use KaririCode\I18n\Loader\PhpLoader;
+use KaririCode\I18n\Core\Loader\ChainLoader;
+use KaririCode\I18n\Core\Loader\PhpLoader;
 use KaririCode\I18n\Core\MessageResolver;
 
 $loader = (new ChainLoader())
@@ -243,9 +243,9 @@ $translator->trans('reply', ['gender' => 'female']);
 ## Plural rules
 
 ```php
-use KaririCode\I18n\Plural\CldrPluralEngine;
-use KaririCode\I18n\ValueObject\Locale;
+use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\Enum\PluralCategory;
+use KaririCode\I18n\ValueObject\Locale;
 
 $engine = new CldrPluralEngine();
 
@@ -260,8 +260,8 @@ $engine->categorize(5, Locale::of('ar'));   // PluralCategory::Few
 ## Locale detection
 
 ```php
-use KaririCode\I18n\Detector\DetectorChain;
-use KaririCode\I18n\Detector\{UrlDetector, HeaderDetector, CookieDetector, DefaultDetector};
+use KaririCode\I18n\Core\Detector\DetectorChain;
+use KaririCode\I18n\Core\Detector\{UrlDetector, HeaderDetector, CookieDetector, DefaultDetector};
 use KaririCode\I18n\Core\LocaleNegotiatorImpl;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -418,7 +418,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 64 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 64 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 

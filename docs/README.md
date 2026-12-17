@@ -21,20 +21,20 @@ I18nServiceProvider        wires the graph from I18nConfiguration
 ```
 src/
 ├── Attribute/     ( 2)
-├── Cache/         ( 2)
 ├── Configuration/ ( 1)
 ├── Contract/      (10)
 ├── Core/          ( 7)
-├── Detector/      ( 5)
+│   ├── Cache/     ( 2)
+│   ├── Detector/  ( 5)
+│   ├── Formatter/ ( 5)
+│   ├── Loader/    ( 6)
+│   └── Plural/    ( 1)
 ├── Enum/          ( 3)
 ├── Event/         ( 4)
 ├── Exception/     ( 9)
-├── Formatter/     ( 5)
 ├── Integration/   ( 3)
-├── Loader/        ( 6)
-├── Plural/        ( 1)
 ├── Provider/      ( 1)
-├── ValueObject/   ( 5)
+└── ValueObject/   ( 5)
 ```
 
 ## Specifications

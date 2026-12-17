@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Provider;
 
-use KaririCode\I18n\Cache\InMemoryCatalogCache;
-use KaririCode\I18n\Cache\NullCatalogCache;
+use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
+use KaririCode\I18n\Core\Cache\NullCatalogCache;
 use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Contract\MessageCatalog;
@@ -15,15 +15,15 @@ use KaririCode\I18n\Core\LocaleContext;
 use KaririCode\I18n\Core\LocaleNegotiatorImpl;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Core\MessageTranslator;
-use KaririCode\I18n\Detector\CookieDetector;
-use KaririCode\I18n\Detector\DefaultDetector;
-use KaririCode\I18n\Detector\DetectorChain;
-use KaririCode\I18n\Detector\HeaderDetector;
-use KaririCode\I18n\Detector\UrlDetector;
+use KaririCode\I18n\Core\Detector\CookieDetector;
+use KaririCode\I18n\Core\Detector\DefaultDetector;
+use KaririCode\I18n\Core\Detector\DetectorChain;
+use KaririCode\I18n\Core\Detector\HeaderDetector;
+use KaririCode\I18n\Core\Detector\UrlDetector;
 use KaririCode\I18n\Exception\ConfigurationException;
 use KaririCode\I18n\Exception\InvalidLocaleException;
-use KaririCode\I18n\Formatter\ChainFormatter;
-use KaririCode\I18n\Loader\ChainLoader;
+use KaririCode\I18n\Core\Formatter\ChainFormatter;
+use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Provider: I18nServiceProvider ────────────────────────────────────

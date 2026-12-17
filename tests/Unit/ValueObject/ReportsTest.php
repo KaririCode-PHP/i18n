@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\ValueObject;
 
-use KaririCode\I18n\Cache\NullCatalogCache;
+use KaririCode\I18n\Core\Cache\NullCatalogCache;
 use KaririCode\I18n\Core\MessageCatalogImpl;
 use KaririCode\I18n\Enum\TextDirection;
 use KaririCode\I18n\ValueObject\CatalogStats;

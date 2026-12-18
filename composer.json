@@ -33,6 +33,9 @@
         "kariricode/contract": "^2.11",
         "kariricode/exception": "^2.0.2",
         "psr/event-dispatcher": "^1.0",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0",
+        "psr/http-server-middleware": "^1.0",
         "psr/simple-cache": "^3.0"
     },
     "suggest": {
@@ -109,5 +112,8 @@
     "support": {
         "issues": "https://github.com/KaririCode-PHP/i18n/issues",
         "source": "https://github.com/KaririCode-PHP/i18n"
+    },
+    "require-dev": {
+        "nyholm/psr7": "^1.8.2"
     }
 }

@@ -58,6 +58,8 @@ src/
 | [ADR-I18N-007](adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality Gates through KaririCode Devkit, with the Root Configs |
 | [ADR-I18N-008](adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception Bases, Codes in I18nCode |
 | [ADR-I18N-009](adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: One Rule per Named Constructor, Typed Failure Data, a Translate Lane |
+| [ADR-I18N-010](adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One Class per Failure, an Interface per Block, Names of the Domain |
+| [ADR-I18N-011](adr/ADR-I18N-011-the-http-edge.md) | The HTTP Edge: a PSR-15 Middleware for the Localization Slot |
 
 ## Quality
 

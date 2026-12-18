@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Integration;
+
+use KaririCode\I18n\Contract\LocaleDetector;
+use KaririCode\I18n\ValueObject\Locale;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+// ── Integration: LocaleMiddleware ────────────────────────────────────
+// The HTTP edge of locale detection: the request gets its locale, the
+// response says which language it is in.
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * PSR-15 middleware for the framework's Localization slot. It hands the
+ * detector the parts of the request the detectors read (the header map,
+ * the path, the query and the cookies), puts the locale it finds, or the
+ * default, on the `locale` attribute, and labels the response the handler
+ * returns: `Content-Language` with the locale's tag, unless the handler
+ * set one or the response has no content (204, 304), and `Accept-Language`
+ * in `Vary`, so a cache keeps one copy per language instead of serving
+ * the first one to every client (RFC 9110 §12.5.5). A failure thrown past
+ * it reaches the error boundary unlabelled.
+ *
+ * Preconditions: the detector answers with supported locales (the
+ * detectors negotiate against the supported set); `$vary` is false only
+ * when no detector reads Accept-Language.
+ *
+ * Thread-safety: immutable; safe to share when the detector is.
+ *
+ * Side effects: none beyond the detector's and the handler's.
+ *
+ * Example:
+ *
+ *     $default = Locale::of('en');
+ *     $chain = (new DetectorChain())
+ *         ->add(new UrlDetector(['pt-BR', 'en']))
+ *         ->add(new HeaderDetector(new LocaleNegotiator($default), [Locale::of('pt-BR'), $default]));
+ *     $middleware = new LocaleMiddleware($chain, $default);
+ *     // GET /orders, Accept-Language: pt-BR, en;q=0.5 → Content-Language: pt-BR, Vary: Accept-Language
+ *
+ * References: RFC 9110 §8.5, §12.5.4, §12.5.5, §15.4.5; RFC 4647 §3.4;
+ * SPEC-I18N-003; ADR-I18N-011. ARFA 1.3 P4: the HTTP types stay in this
+ * edge; the detectors read plain maps.
+ *
+ * @api
+ */
+final readonly class LocaleMiddleware implements MiddlewareInterface
+{
+    /** The request attribute that holds the Locale. */
+    public const string ATTRIBUTE = 'locale';
+
+    /** Statuses whose responses carry no content to label (RFC 9110 §15.3.5, §15.4.5). */
+    private const array WITHOUT_CONTENT = [204, 304];
+
+    /**
+     * @param LocaleDetector $detector a DetectorChain, usually
+     * @param Locale         $default  the locale when the detector has no opinion
+     * @param bool           $vary     whether the response depends on Accept-Language
+     */
+    public function __construct(
+        private LocaleDetector $detector,
+        private Locale $default,
+        private bool $vary = true,
+    ) {}
+
+    #[\Override]
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        $locale = $this->detector->detect(self::context($request)) ?? $this->default;
+        $response = $handler->handle($request->withAttribute(self::ATTRIBUTE, $locale));
+
+        if (!$response->hasHeader('Content-Language') && !in_array(needle: $response->getStatusCode(), haystack: self::WITHOUT_CONTENT, strict: true)) {
+            $response = $response->withHeader('Content-Language', $locale->tag);
+        }
+
+        return $this->vary ? self::varied($response) : $response;
+    }
+
+    /**
+     * The context bag the detectors read (SPEC-I18N-003).
+     *
+     * @return array<string, mixed>
+     */
+    private static function context(ServerRequestInterface $request): array
+    {
+        return [
+            'headers' => $request->getHeaders(),
+            'path' => $request->getUri()->getPath(),
+            'query' => $request->getQueryParams(),
+            'cookies' => $request->getCookieParams(),
+        ];
+    }
+
+    /** The response with Accept-Language in Vary, unless it is there or Vary is "*". */
+    private static function varied(ResponseInterface $response): ResponseInterface
+    {
+        $listed = array_map(static fn(string $name): string => strtolower(trim($name)), explode(',', $response->getHeaderLine('Vary')));
+
+        return in_array(needle: '*', haystack: $listed, strict: true) || in_array(needle: 'accept-language', haystack: $listed, strict: true)
+            ? $response
+            : $response->withAddedHeader('Vary', 'Accept-Language');
+    }
+}

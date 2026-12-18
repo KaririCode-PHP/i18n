@@ -65,7 +65,7 @@ final class CoverageCommand implements Command
         $minimum = self::text($input->getOption('min', '100'));
 
         if (!is_numeric($minimum) || (float) $minimum < 0.0 || (float) $minimum > 100.0) {
-            $output->writeln('<error>✗ --min is a percentage from 0 to 100, such as 95.</error>');
+            $output->writeln('<e>✗ --min is a percentage from 0 to 100, such as 95.</e>');
 
             return ExitCode::Failure;
         }
@@ -73,7 +73,7 @@ final class CoverageCommand implements Command
         try {
             $reports = $this->analyzer->analyzeAll(Locale::of(self::text($input->getOption('reference', 'en'))), self::text($input->getOption('domain', 'messages')));
         } catch (ExceptionInterface $e) {
-            $output->writeln('<error>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</error>');
+            $output->writeln('<e>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</e>');
 
             return ExitCode::Failure;
         }
@@ -95,7 +95,7 @@ final class CoverageCommand implements Command
         foreach ($reports as $report) {
             $passed = $report->passes($minimum);
             $passes = $passes && $passed;
-            $output->writeln(($passed ? '<info>  pass</info>  ' : '<error>  fail</error>  ') . AnsiFormatter::escape($report->summary()));
+            $output->writeln(($passed ? '<info>  pass</info>  ' : '<e>  fail</e>  ') . AnsiFormatter::escape($report->summary()));
 
             foreach ($passed ? [] : $report->missingKeys as $key) {
                 $output->writeln('          missing  ' . AnsiFormatter::escape($key));

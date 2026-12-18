@@ -298,13 +298,36 @@ attribute, and labels the response with `Content-Language` and
 ([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
 
 ```php
+use KaririCode\I18n\Core\Detector\{DefaultDetector, DetectorChain, HeaderDetector};
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\Integration\LocaleMiddleware;
+use KaririCode\I18n\ValueObject\Locale;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
+$supported = [Locale::of('en'), Locale::of('pt-BR')];
+$chain = (new DetectorChain())
+    ->add(new HeaderDetector(new LocaleNegotiator(Locale::of('en')), $supported))
+    ->add(new DefaultDetector(Locale::of('en')));
 $middleware = new LocaleMiddleware($chain, Locale::of('en'));
-// GET /dashboard, Accept-Language: pt-BR,pt;q=0.9
-//   → the handler reads $request->getAttribute(LocaleMiddleware::ATTRIBUTE), Locale("pt-BR")
-//   → Content-Language: pt-BR
-//   → Vary: Accept-Language
+
+$psr17 = new Psr17Factory();
+$dashboard = new class ($psr17) implements RequestHandlerInterface {
+    public function __construct(private readonly Psr17Factory $psr17) {}
+
+    public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->psr17->createResponse(200)->withBody($this->psr17->createStream('locale ' . $request->getAttribute(LocaleMiddleware::ATTRIBUTE)));
+    }
+};
+
+$request = $psr17->createServerRequest('GET', '/dashboard')->withHeader('Accept-Language', 'pt-BR,pt;q=0.9');
+$response = $middleware->process($request, $dashboard);
+echo $response->getBody(), "\n";                          // locale pt-BR
+echo $response->getHeaderLine('Content-Language'), "\n";  // pt-BR
+echo $response->getHeaderLine('Vary'), "\n";              // Accept-Language
 ```
 
 A `Content-Language` the handler set is kept; 204 and 304 get none, and

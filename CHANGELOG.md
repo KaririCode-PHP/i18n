@@ -5,6 +5,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `i18n:coverage`, a command of kariricode/console that compares every
+  locale with the reference one and exits 1 under `--min`;
+  `TranslationServiceProvider`, which binds the translator, the locale
+  context, the coverage analyzer and the command into a container; and
+  `extra.kariricode.recipe` for `kcli add i18n` (ADR-I18N-012).
+
 ## [6.1.0] — 2026-12-18
 
 The HTTP edge (ADR-I18N-011). Nothing a 6.0 caller uses changes.

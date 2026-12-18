@@ -43,7 +43,8 @@
         "ext-simplexml": "Required by XliffLoader (bundled with PHP).",
         "kariricode/cache": "PSR-16 backends (Redis, APCu, filesystem) for CacheBridge.",
         "kariricode/event-dispatcher": "PSR-14 dispatcher for TranslationMissing / FallbackTriggered through EventDispatcherBridge.",
-        "kariricode/configurator": "Config-section wiring through ConfiguratorBridge."
+        "kariricode/configurator": "Config-section wiring through ConfiguratorBridge.",
+        "kariricode/console": "i18n:coverage, through TranslationServiceProvider (^6.1)"
     },
     "autoload": {
         "psr-4": {
@@ -103,7 +104,17 @@
                 "level": 2
             },
             "spec": "4.8.1",
-            "error-code-range": "I18N 9100–9199"
+            "error-code-range": "I18N 9100–9199",
+            "recipe": {
+                "files": {
+                    "recipe/i18n.php": "config/packages/i18n.php",
+                    "recipe/lang/en/messages.php": "lang/en/messages.php",
+                    "recipe/lang/pt-BR/messages.php": "lang/pt-BR/messages.php"
+                },
+                "env": {
+                    "APP_LOCALE": "en"
+                }
+            }
         },
         "branch-alias": {
             "dev-main": "6.x-dev"
@@ -114,6 +125,7 @@
         "source": "https://github.com/KaririCode-PHP/i18n"
     },
     "require-dev": {
-        "nyholm/psr7": "^1.8.2"
+        "nyholm/psr7": "^1.8.2",
+        "kariricode/console": "^6.1"
     }
 }

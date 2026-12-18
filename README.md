@@ -65,6 +65,9 @@ coverage reports. **KaririCode Spec:** 4.8.1, measured by the gates in
 - [psr/event-dispatcher](https://packagist.org/packages/psr/event-dispatcher)
   ^1.0
 - [psr/simple-cache](https://packagist.org/packages/psr/simple-cache) ^3.0
+- [psr/http-message](https://www.php-fig.org/psr/psr-7/) ^2.0,
+  psr/http-server-handler and psr/http-server-middleware ^1.0 (interfaces
+  only, for `LocaleMiddleware`)
 
 ## Installation
 
@@ -285,6 +288,29 @@ $context = [
 $locale = $chain->detect($context); // → Locale("pt-BR") — URL wins
 ```
 
+### In the HTTP pipeline
+
+`Integration\LocaleMiddleware` runs the chain for each request, in the
+framework's Localization slot: it builds the context bag from the request
+(headers, path, query, cookies), puts the `Locale` on the `locale`
+attribute, and labels the response with `Content-Language` and
+`Vary: Accept-Language`, so a cache keeps one copy per language
+([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
+
+```php
+use KaririCode\I18n\Integration\LocaleMiddleware;
+
+$middleware = new LocaleMiddleware($chain, Locale::of('en'));
+// GET /dashboard, Accept-Language: pt-BR,pt;q=0.9
+//   → the handler reads $request->getAttribute(LocaleMiddleware::ATTRIBUTE), Locale("pt-BR")
+//   → Content-Language: pt-BR
+//   → Vary: Accept-Language
+```
+
+A `Content-Language` the handler set is kept; 204 and 304 get none, and
+the 304 keeps the Vary. With a chain that reads no Accept-Language, pass
+`vary: false`.
+
 ## Fallback chain
 
 ```php
@@ -428,7 +454,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 78 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
+The 79 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -465,6 +491,7 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
 | [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a translate lane |
 | [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One class per failure, an interface per block, names of the domain |
+| [ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md) | The HTTP edge: a PSR-15 middleware for the Localization slot |
 
 ## Security
 

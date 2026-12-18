@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Status:** Approved
 **Date:** 2026-03-08  
-**Revised:** 2026-11-28 (4.0.1)
+**Revised:** 2026-12-18 (6.1.0: §7, the HTTP edge)
 
 ---
 
@@ -21,7 +21,9 @@ generic context bag, not on HTTP-specific abstractions.
 
 All detectors receive an `array<string, mixed> $context` bag.
 
-For HTTP requests, the framework bridge populates:
+For HTTP requests, `Integration\LocaleMiddleware` (§7) populates `path`,
+`query`, `headers` (the PSR-7 map: names as sent, lists of values) and
+`cookies`; another bridge may populate:
 
 | Key | Type | Source |
 |---|---|---|
@@ -100,6 +102,30 @@ wants the default."
 |---|---|
 | P4 (Protocol Agnostic) | Context bag abstraction — detectors never import HTTP classes |
 | P5 (Observability) | `LocaleChanged` is an application event: the package never switches the active locale, so the code that switches it dispatches the event (ADR-I18N-006) |
+
+---
+
+## 7. The HTTP Edge (6.1.0)
+
+`Integration\LocaleMiddleware` is the PSR-15 middleware of the framework's
+Localization slot (ADR-I18N-011). Per request it MUST:
+
+1. build the context bag of §2 from the request: `headers`
+   (`getHeaders()`), `path`, `query` and `cookies`;
+2. ask its detector, usually a `DetectorChain`, and take the default it is
+   given when the detector has no opinion;
+3. pass the request on with the `Locale` in the `locale` attribute
+   (`LocaleMiddleware::ATTRIBUTE`);
+4. on the response the handler returns, add `Content-Language` with the
+   locale's tag, unless the handler set one or the status is 204 or 304
+   (RFC 9110 §8.5, §15.4.5);
+5. add `Accept-Language` to `Vary`, unless `Vary` lists it or is `*`
+   (RFC 9110 §12.5.5); an application whose chain reads no Accept-Language
+   turns this off with `vary: false`.
+
+A failure thrown past the middleware reaches the error boundary
+unlabelled. The HTTP types stay in `Integration`: the core and the
+detectors still read plain maps (ArfaConformanceTest).
 
 ## Behaviour notes (4.0.1)
 

@@ -5,6 +5,29 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [6.1.0] — 2026-12-18
+
+The HTTP edge (ADR-I18N-011). Nothing a 6.0 caller uses changes.
+
+### Added
+
+- `Integration\LocaleMiddleware`, a PSR-15 middleware for the framework's
+  Localization slot: it builds the context bag of SPEC-I18N-003 from the
+  request, asks the detector (falling back to the default), puts the
+  `Locale` on the `locale` attribute, and labels the response with
+  `Content-Language` (unless the handler set one, or on 204 and 304) and
+  `Vary: Accept-Language` (unless listed or `*`; `vary: false` turns it
+  off).
+- SPEC-I18N-003 §7, the HTTP edge.
+
+### Changed
+
+- Requires `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0 and
+  `psr/http-server-middleware` ^1.0 (interfaces only); `nyholm/psr7` is a
+  development dependency for the tests.
+
+---
+
 ## [6.0.0] — 2026-12-17
 
 One final class per failure, an interface per block, and names of the

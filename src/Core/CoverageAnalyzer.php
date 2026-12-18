@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core;
 
-use KaririCode\I18n\Contract\CoverageAnalyzer;
-use KaririCode\I18n\Contract\MessageCatalog;
+use KaririCode\I18n\Contract\CoverageAnalyzer as CoverageAnalyzerContract;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
 use KaririCode\I18n\ValueObject\CoverageReport;
 use KaririCode\I18n\ValueObject\Locale;
 
-// ── Core: CoverageAnalyzerImpl ───────────────────────────────────────
+// ── Core: CoverageAnalyzer ───────────────────────────────────────────
 // ARFA 1.3 P5 — Continuous observability: surfaces translation gaps
 // as structured data, suitable for CI quality gates and dashboards.
 // ─────────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $analyzer = new CoverageAnalyzerImpl($supported, $resolver->findCatalog(...));
+ *     $analyzer = new CoverageAnalyzer($supported, $resolver->findCatalog(...));
  *     $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
  *
  * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: gaps as
@@ -39,17 +39,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * @api
  */
-final class CoverageAnalyzerImpl implements CoverageAnalyzer
+final class CoverageAnalyzer implements CoverageAnalyzerContract
 {
     /** @var list<Locale> */
     private array $supportedLocales;
 
-    /** @var callable(Locale, string): ?MessageCatalog */
+    /** @var callable(Locale, string): ?MessageCatalogContract */
     private $catalogLoader;
 
     /**
      * @param list<Locale>                              $supportedLocales
-     * @param callable(Locale, string): ?MessageCatalog $catalogLoader
+     * @param callable(Locale, string): ?MessageCatalogContract $catalogLoader
      */
     public function __construct(
         array $supportedLocales,

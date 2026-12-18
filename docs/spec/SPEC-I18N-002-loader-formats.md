@@ -24,7 +24,7 @@
 `ChainLoader` probes loaders in registration order via `supports()`.
 Default order (`ChainLoader::withDefaults()`): XliffLoader → JsonLoader →
 PhpLoader → GetTextLoader. A resource none of them supports raises
-`LoaderException` I18N_9114, and `MessageResolver::addPath()` checks this
+`LoaderNotFoundException` I18N_9114, and `MessageResolver::addPath()` checks this
 when the path is registered, so a catalog in an unsupported format fails
 at bootstrap.
 
@@ -70,7 +70,7 @@ Repeated access has zero I/O overhead.
 }
 ```
 
-JSON root must be an object. Arrays at root throw `LoaderException::jsonRootNotAnObject()`.
+JSON root must be an object. Arrays at root throw `InvalidCatalogStructureException::jsonRootNotAnObject()`.
 
 ---
 
@@ -124,10 +124,13 @@ ext-gettext is **not** required — pure PHP parser.
 | Code | Exception (family) | Condition |
 |---|---|---|
 | `I18N_9110` | `CatalogNotFoundException` (NotFound) | File not found |
-| `I18N_9111` | `LoaderException` (Configuration) | Parse error (JSON, XML, PO literal) |
-| `I18N_9113` | `LoaderException` | Invalid catalog structure (e.g. JSON root not an object, PHP file not returning an array) |
-| `I18N_9114` | `LoaderException` | No loader supports the resource |
-| `I18N_9115` | `LoaderException` | A message is not text |
+| `I18N_9111` | `UnparseableCatalogException` (Configuration) | Parse error (JSON, XML, PO literal) |
+| `I18N_9113` | `InvalidCatalogStructureException` (Configuration) | Invalid catalog structure (e.g. JSON root not an object, PHP file not returning an array) |
+| `I18N_9114` | `LoaderNotFoundException` (Configuration) | No loader supports the resource |
+| `I18N_9115` | `InvalidCatalogMessageException` (Configuration) | A message is not text |
+
+The four Configuration classes implement `LoaderException`, one `catch` for
+the failures of a loader (ADR-I18N-010).
 
 9112 (unsupported extension) was retired in 4.0.1; ADR-I18N-008 has the full table.
 

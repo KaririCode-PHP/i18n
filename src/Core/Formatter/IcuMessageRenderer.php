@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Formatter;
 
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
 use KaririCode\I18n\Contract\PluralRule;
 use KaririCode\I18n\Exception\FormatterException;
 use KaririCode\I18n\ValueObject\Locale;
@@ -79,7 +80,7 @@ final class IcuMessageRenderer
 
             if ($char === '}') {
                 if ($depth === 0) {
-                    throw FormatterException::icuUnmatchedClosingBrace($this->position);
+                    throw InvalidIcuPatternException::unmatchedClosingBrace($this->position);
                 }
 
                 return $emit ? $output : '';
@@ -89,7 +90,7 @@ final class IcuMessageRenderer
         }
 
         if ($depth > 0) {
-            throw FormatterException::icuUnterminatedBranch();
+            throw InvalidIcuPatternException::unterminatedBranch();
         }
 
         return $emit ? $output : '';
@@ -172,14 +173,14 @@ final class IcuMessageRenderer
     private function argument(int $depth, bool $emit): string
     {
         ++$this->position;
-        $name = $this->readToken() ?? throw FormatterException::icuArgumentNameExpected($this->position);
+        $name = $this->readToken() ?? throw InvalidIcuPatternException::argumentNameExpected($this->position);
 
         if ($this->consume('}')) {
             return $emit ? $this->renderValue($name) : '';
         }
 
         $this->expect(',');
-        $type = $this->readToken() ?? throw FormatterException::icuArgumentTypeExpected($this->position);
+        $type = $this->readToken() ?? throw InvalidIcuPatternException::argumentTypeExpected($this->position);
 
         if ($this->consume('}')) {
             return $emit ? $this->renderValue($name) : '';
@@ -190,7 +191,7 @@ final class IcuMessageRenderer
         return match ($type) {
             'plural' => $this->plural(name: $name, depth: $depth, emit: $emit),
             'select' => $this->select(name: $name, depth: $depth, emit: $emit),
-            'selectordinal' => throw FormatterException::icuSelectOrdinalNeedsIntl(),
+            'selectordinal' => throw InvalidIcuPatternException::selectOrdinalNeedsIntl(),
             default => $this->skipStyle() . ($emit ? $this->renderValue($name) : ''),
         };
     }
@@ -231,10 +232,10 @@ final class IcuMessageRenderer
         }
 
         $this->position += 7;
-        $token = $this->readToken() ?? throw FormatterException::icuPluralOffsetExpected($this->position);
+        $token = $this->readToken() ?? throw InvalidIcuPatternException::pluralOffsetExpected($this->position);
 
         if (!is_numeric($token)) {
-            throw FormatterException::icuPluralOffsetNotANumber();
+            throw InvalidIcuPatternException::pluralOffsetNotANumber();
         }
 
         return self::toNumber($token);
@@ -297,10 +298,10 @@ final class IcuMessageRenderer
         $branches = [];
 
         while (!$this->consume('}')) {
-            $selector = $this->readToken() ?? throw FormatterException::icuSelectorExpected($this->position);
+            $selector = $this->readToken() ?? throw InvalidIcuPatternException::selectorExpected($this->position);
 
             if (str_starts_with($selector, '=') && !is_numeric(substr($selector, 1))) {
-                throw FormatterException::icuExplicitValueNotANumber();
+                throw InvalidIcuPatternException::explicitValueNotANumber();
             }
 
             $this->expect('{');
@@ -313,7 +314,7 @@ final class IcuMessageRenderer
         }
 
         if (!isset($branches['other'])) {
-            throw FormatterException::icuOtherBranchMissing();
+            throw InvalidIcuPatternException::otherBranchMissing();
         }
 
         return [$branches, $branches['other']];
@@ -349,7 +350,7 @@ final class IcuMessageRenderer
             };
         }
 
-        throw FormatterException::icuUnterminatedStyle();
+        throw InvalidIcuPatternException::unterminatedStyle();
     }
 
     // ── Lexing helpers ───────────────────────────────────────────────────
@@ -390,7 +391,7 @@ final class IcuMessageRenderer
     private function expect(string $char): void
     {
         if (!$this->consume($char)) {
-            throw FormatterException::icuCharacterExpected(character: $char, offset: $this->position);
+            throw InvalidIcuPatternException::characterExpected(character: $char, offset: $this->position);
         }
     }
 

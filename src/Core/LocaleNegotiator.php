@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core;
 
-use KaririCode\I18n\Contract\LocaleNegotiator;
-use KaririCode\I18n\Exception\InvalidLocaleException;
+use KaririCode\I18n\Exception\MalformedLocaleTagException;
+use KaririCode\I18n\Contract\LocaleNegotiator as LocaleNegotiatorContract;
 use KaririCode\I18n\ValueObject\Locale;
 
-// ── Core: LocaleNegotiatorImpl ───────────────────────────────────────
+// ── Core: LocaleNegotiator ───────────────────────────────────────────
 // RFC 4647 §3.4 Lookup + §3.3 Filtering.
 // Implements the same algorithm used by modern browsers and RFC-compliant servers.
 // ─────────────────────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
+ *     $negotiator = new LocaleNegotiator(Locale::of('en'));
  *     $locale = $negotiator->negotiate($negotiator->parseHeader('pt-BR,pt;q=0.9'), $supported);
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: header values as
@@ -37,7 +37,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * @api
  */
-final class LocaleNegotiatorImpl implements LocaleNegotiator
+final class LocaleNegotiator implements LocaleNegotiatorContract
 {
     public function __construct(
         private readonly Locale $default,
@@ -105,7 +105,7 @@ final class LocaleNegotiatorImpl implements LocaleNegotiator
 
             try {
                 $entries[] = ['locale' => Locale::of($tag), 'q' => $quality];
-            } catch (InvalidLocaleException) {
+            } catch (MalformedLocaleTagException) {
                 // Skip malformed tags — RFC 4647 §2.3 allows this
                 continue;
             }

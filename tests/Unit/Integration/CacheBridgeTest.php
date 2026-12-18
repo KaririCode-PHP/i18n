@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Integration;
 
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,7 +34,7 @@ final class CacheBridgeTest extends TestCase
     #[Test]
     public function roundTripRebuildsTheCatalog(): void
     {
-        $catalog = new MessageCatalogImpl(
+        $catalog = new MessageCatalog(
             $this->ptBr,
             'messages',
             ['app' => ['welcome' => 'Bem-vindo, {name}!']],
@@ -62,7 +62,7 @@ final class CacheBridgeTest extends TestCase
     #[Test]
     public function theBackendHoldsAPlainArray(): void
     {
-        $this->bridge->set(new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A', '404' => 'Não encontrado']));
+        $this->bridge->set(new MessageCatalog($this->ptBr, 'messages', ['a' => 'A', '404' => 'Não encontrado']));
 
         self::assertSame(
             ['format' => 1, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => ['a' => 'A', '404' => 'Não encontrado']],
@@ -75,8 +75,8 @@ final class CacheBridgeTest extends TestCase
     public function warmStoresEveryCatalogAsAPlainArray(): void
     {
         $this->bridge->warm([
-            new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']),
-            new MessageCatalogImpl($this->ptBr, 'admin', ['b' => 'B']),
+            new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']),
+            new MessageCatalog($this->ptBr, 'admin', ['b' => 'B']),
         ]);
 
         self::assertSame('A', $this->bridge->get($this->ptBr, 'messages')?->get('a'));
@@ -89,7 +89,7 @@ final class CacheBridgeTest extends TestCase
      */
     public static function entriesThatAreMisses(): iterable
     {
-        $serialized = serialize(new MessageCatalogImpl(Locale::of('pt-BR'), 'messages', ['a' => 'A']));
+        $serialized = serialize(new MessageCatalog(Locale::of('pt-BR'), 'messages', ['a' => 'A']));
 
         yield 'a serialized object (4.0.x format)' => [$serialized];
         yield 'another format version' => [['format' => 2, 'locale' => 'pt-BR', 'domain' => 'messages', 'messages' => ['a' => 'A']]];
@@ -112,7 +112,7 @@ final class CacheBridgeTest extends TestCase
     #[Test]
     public function invalidateRemovesEntry(): void
     {
-        $catalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']);
+        $catalog = new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']);
         $this->bridge->set($catalog);
 
         $this->bridge->invalidate($this->ptBr, 'messages');
@@ -173,7 +173,7 @@ final class CacheBridgeTest extends TestCase
         // get() swallows the exception and returns null
         self::assertNull($bridge->get($this->ptBr, 'messages'));
         // set() swallows the exception (no throw)
-        $bridge->set(new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']));
+        $bridge->set(new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']));
         $this->addToAssertionCount(1);
     }
 

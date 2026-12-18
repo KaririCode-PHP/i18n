@@ -6,7 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
@@ -49,7 +49,7 @@ final class MessageResolverTest extends TestCase
     {
         $en = Locale::of('en');
         $resolver = $this->resolver(new ArrayLoader(), new InMemoryCatalogCache());
-        $resolver->addCatalog(new MessageCatalogImpl($en, 'messages', ['a' => 'A']));
+        $resolver->addCatalog(new MessageCatalog($en, 'messages', ['a' => 'A']));
 
         self::assertSame('A', $resolver->resolve('a', $en, 'messages'));
         self::assertSame([], $this->events);
@@ -68,7 +68,7 @@ final class MessageResolverTest extends TestCase
         $beforeCaching = $resolver->findCatalog($en, 'messages');
         self::assertNull($beforeCaching, 'a registered path is not loaded by findCatalog()');
 
-        $cache->set(new MessageCatalogImpl($en, 'messages', ['a' => 'cached']));
+        $cache->set(new MessageCatalog($en, 'messages', ['a' => 'cached']));
 
         self::assertSame('cached', $resolver->findCatalog($en, 'messages')?->get('a'));
         self::assertSame('cached', $resolver->resolve('a', $en, 'messages'), 'the cache hit is kept for later lookups');
@@ -80,7 +80,7 @@ final class MessageResolverTest extends TestCase
     {
         $en = Locale::of('en');
         $cache = new InMemoryCatalogCache();
-        $cache->set(new MessageCatalogImpl($en, 'messages', ['a' => 'cached']));
+        $cache->set(new MessageCatalog($en, 'messages', ['a' => 'cached']));
         $resolver = $this->resolver(new ArrayLoader(), $cache);
         $resolver->addPath('en', 'messages', 'memory://en');
 

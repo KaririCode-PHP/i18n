@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Loader;
 
+use KaririCode\I18n\Exception\UnparseableCatalogException;
 use KaririCode\I18n\Contract\Loader;
-use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
@@ -52,7 +53,7 @@ final class GetTextLoader implements Loader
     private const array EMPTY_ENTRY = ['texts' => [], 'plurals' => []];
 
     #[\Override]
-    public function load(string $resource, Locale $locale, string $domain): MessageCatalog
+    public function load(string $resource, Locale $locale, string $domain): MessageCatalogContract
     {
         if (!is_file($resource)) {
             throw CatalogNotFoundException::fileNotFound($resource);
@@ -68,7 +69,7 @@ final class GetTextLoader implements Loader
         $messages = $this->parsePo($raw, $resource);
         $elapsed = (microtime(true) - $start) * 1000.0;
 
-        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages, loadTimeMs: $elapsed);
+        return new MessageCatalog(locale: $locale, domain: $domain, messages: $messages, loadTimeMs: $elapsed);
     }
 
     #[\Override]
@@ -168,7 +169,7 @@ final class GetTextLoader implements Loader
         $literal = trim($literal);
 
         if (strlen($literal) < 2 || !str_starts_with($literal, '"') || !str_ends_with($literal, '"')) {
-            throw LoaderException::poLineNotQuoted(path: $resource, lineNumber: $line);
+            throw UnparseableCatalogException::poLineNotQuoted(path: $resource, lineNumber: $line);
         }
 
         return stripcslashes(substr(string: $literal, offset: 1, length: -1));

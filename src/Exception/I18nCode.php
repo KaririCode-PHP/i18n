@@ -17,13 +17,21 @@ use KaririCode\Exception\ErrorCode;
  * `[I18N_9120]` names this package and one failure.
  *
  * Error code ranges:
- *   9100-9109  Locale tags (InvalidLocaleException)
- *   9110-9119  Catalog files and loaders (CatalogNotFoundException,
- *              LoaderException)
- *   9120-9129  Formatters and ICU patterns (FormatterException)
- *   9130-9139  Translations and keys (TranslationNotFoundException,
- *              InvalidTranslationKeyException)
- *   9160-9169  Configuration (ConfigurationException)
+ *   9100-9109  Locale tags (InvalidLocaleException: MalformedLocaleTag-,
+ *              UnsupportedLocaleException)
+ *   9110-9119  Catalog files and loaders (CatalogNotFoundException;
+ *              LoaderException: UnparseableCatalog-, InvalidCatalog-
+ *              Structure-, LoaderNotFound-, InvalidCatalogMessageException)
+ *   9120-9129  Formatters and ICU patterns (FormatterException:
+ *              InvalidIcuPattern-, IntlExtensionMissing-,
+ *              FormatterNotFoundException)
+ *   9130-9139  Translations and keys (TranslationNotFoundException;
+ *              InvalidTranslationKeyException: EmptyTranslationKey-,
+ *              TranslationKeyTooLong-, TranslationKeyTooDeepException)
+ *   9160-9169  Configuration (ConfigurationException: InvalidOption-,
+ *              UnknownOptionException)
+ *   Each code has its final class; a category in parentheses is the
+ *   interface its classes implement, one `catch` for the block.
  *   9140-9159, 9170-9199  reserved; 9102, 9112, 9121, 9131 and 9132 were
  *   retired before the first release and are never reused
  *

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\ValueObject;
 
+use KaririCode\I18n\Exception\TranslationKeyTooLongException;
+use KaririCode\I18n\Exception\TranslationKeyTooDeepException;
+use KaririCode\I18n\Exception\EmptyTranslationKeyException;
 use KaririCode\I18n\Exception\InvalidTranslationKeyException;
 
 // ── ValueObject: TranslationKey ──────────────────────────────────────
@@ -54,17 +57,17 @@ final readonly class TranslationKey
     public static function of(string $key, string $domain = 'messages'): self
     {
         if ($key === '') {
-            throw InvalidTranslationKeyException::empty();
+            throw EmptyTranslationKeyException::given();
         }
 
         if (strlen($key) > self::MAX_LENGTH) {
-            throw InvalidTranslationKeyException::keyTooLong(self::MAX_LENGTH);
+            throw TranslationKeyTooLongException::beyond(self::MAX_LENGTH);
         }
 
         $segments = array_values(array_filter(explode('.', $key), static fn(string $s): bool => $s !== ''));
 
         if (count($segments) > self::MAX_DEPTH) {
-            throw InvalidTranslationKeyException::keyTooDeep(self::MAX_DEPTH);
+            throw TranslationKeyTooDeepException::beyond(self::MAX_DEPTH);
         }
 
         return new self(raw: $key, domain: $domain, segments: $segments);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core;
 
-use KaririCode\I18n\Exception\InvalidLocaleException;
+use KaririCode\I18n\Exception\UnsupportedLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Core: LocaleContext ──────────────────────────────────────────────
@@ -23,7 +23,7 @@ use KaririCode\I18n\ValueObject\Locale;
  * CLDR plural rule, so degrading it to "pt" would be wrong.
  *
  * Preconditions: the default and the current locale are supported, or
- * InvalidLocaleException (9101) is thrown.
+ * UnsupportedLocaleException (9101) is thrown.
  *
  * Thread-safety: immutable.
  *
@@ -52,7 +52,7 @@ final readonly class LocaleContext
     /**
      * @param list<Locale> $supported
      *
-     * @throws InvalidLocaleException when $default is not in $supported or $current is unsupported
+     * @throws UnsupportedLocaleException when $default is not in $supported or $current is unsupported
      */
     public function __construct(
         public Locale $default,
@@ -68,11 +68,11 @@ final readonly class LocaleContext
         $this->supported = array_values($index);
 
         if (!isset($index[$default->tag])) {
-            throw InvalidLocaleException::unsupported($default->tag);
+            throw UnsupportedLocaleException::notConfigured($default->tag);
         }
 
         if (!$this->isSupported($current)) {
-            throw InvalidLocaleException::unsupported($current->tag);
+            throw UnsupportedLocaleException::notConfigured($current->tag);
         }
     }
 
@@ -96,7 +96,7 @@ final readonly class LocaleContext
     /**
      * New context with $locale active.
      *
-     * @throws InvalidLocaleException when neither $locale nor its language is supported
+     * @throws UnsupportedLocaleException when neither $locale nor its language is supported
      */
     public function withLocale(Locale $locale): self
     {

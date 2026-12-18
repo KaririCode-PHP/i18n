@@ -4,61 +4,38 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Exception;
 
-use KaririCode\Exception\ValidationException;
-
 // ── Exception: InvalidLocaleException ────────────────────────────────
-// A locale tag that is malformed or not supported (9100–9109).
+// Locale tags (9100–9109).
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Rejects a locale tag that is not a well-formed BCP-47 tag, or that the
- * application does not support. The tag often comes from a request (an
- * Accept-Language header, a cookie, a URL), so it is kept in `$subject`
- * and never echoed into the message (E-047).
+ * A locale tag the package refuses: one that is not BCP-47, or one the
+ * application does not support. One `catch` of it takes every class of
+ * its block.
  *
- * Preconditions: built only through its named constructors.
+ * MalformedLocaleTagException (9100) and UnsupportedLocaleException
+ * (9101) implement it; both are of the Validation family and keep the tag
+ * in `$tag`, never in the message.
  *
- * Thread-safety: immutable once built.
+ * Preconditions: implemented only by the final exceptions of this
+ * namespace.
+ *
+ * Thread-safety: an interface; no state.
  *
  * Side effects: none.
  *
  * Example:
  *
  *     try {
- *         $locale = Locale::of($request->cookie('locale'));
+ *         $locale = Locale::of($request->getHeaderLine('Content-Language'));
  *     } catch (InvalidLocaleException $e) {
- *         $logger->info($e->getMessage(), ['tag' => $e->subject]);
+ *         $locale = Locale::of('en');
  *     }
  *
- * References: ADR-I18N-001, ADR-I18N-008; Spec V4.3.3 §8.4 (Validation
- * family); RFC 5646. ARFA 1.3 P5: coded failures.
+ * References: ADR-I18N-008, ADR-I18N-010; RFC 5646; Spec V4.3.3 §8.4.
  *
  * @see https://www.rfc-editor.org/rfc/rfc5646
  *
  * @api
  */
-final class InvalidLocaleException extends ValidationException implements I18nException
-{
-    /** The rejected tag, outside the message. */
-    public readonly string $subject;
-
-    private function __construct(I18nCode $code, string $message, string $subject)
-    {
-        parent::__construct($code, $message);
-        $this->subject = $subject;
-    }
-
-    public static function malformedTag(string $tag): self
-    {
-        return new self(
-            code: I18nCode::MalformedLocaleTag,
-            message: 'Malformed BCP-47 locale tag; expected language[-script][-region], such as "en", "pt-BR" or "zh-Hant-TW"',
-            subject: $tag,
-        );
-    }
-
-    public static function unsupported(string $tag): self
-    {
-        return new self(code: I18nCode::UnsupportedLocale, message: "The locale is not in the application's supported locale list", subject: $tag);
-    }
-}
+interface InvalidLocaleException extends I18nException {}

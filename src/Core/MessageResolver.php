@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core;
 
+use KaririCode\I18n\Exception\LoaderNotFoundException;
 use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Contract\FallbackStrategy;
 use KaririCode\I18n\Contract\Loader;
-use KaririCode\I18n\Contract\MessageCatalog;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
 use KaririCode\I18n\Event\FallbackTriggered;
 use KaririCode\I18n\Event\TranslationMissing;
-use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 
@@ -51,7 +51,7 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class MessageResolver
 {
-    /** @var array<string, MessageCatalog> In-process catalog registry (locale:domain → catalog) */
+    /** @var array<string, MessageCatalogContract> In-process catalog registry (locale:domain → catalog) */
     private array $loaded = [];
 
     /** @var array<string, array<string, string>> Two-level translation paths: locale → domain → path */
@@ -124,12 +124,12 @@ final class MessageResolver
      * supports fails here, at bootstrap, instead of being skipped when
      * the catalog is first needed.
      *
-     * @throws LoaderException I18N_9114 when the loader does not support the path
+     * @throws LoaderNotFoundException I18N_9114 when the loader does not support the path
      */
     public function addPath(string $locale, string $domain, string $path): void
     {
         if (!$this->loader->supports($path)) {
-            throw LoaderException::noLoaderFound($path);
+            throw LoaderNotFoundException::forResource($path);
         }
 
         $this->translationPaths[$locale][$domain] = $path;
@@ -141,7 +141,7 @@ final class MessageResolver
      * Returns null if the catalog has not been loaded yet; catalog()
      * loads it.
      */
-    public function findCatalog(Locale $locale, string $domain): ?MessageCatalog
+    public function findCatalog(Locale $locale, string $domain): ?MessageCatalogContract
     {
         $key = $this->cacheKey($locale, $domain);
 
@@ -163,7 +163,7 @@ final class MessageResolver
     /**
      * Pre-load a catalog directly (bypasses loader — used in tests and warm-up).
      */
-    public function addCatalog(MessageCatalog $catalog): void
+    public function addCatalog(MessageCatalogContract $catalog): void
     {
         $cacheKey = $this->cacheKey($catalog->locale(), $catalog->domain());
         $this->loaded[$cacheKey] = $catalog;
@@ -176,7 +176,7 @@ final class MessageResolver
      * one, else the one read from its registered path (which dispatches
      * CatalogLoaded and fills the cache). Null when no path is registered.
      */
-    public function catalog(Locale $locale, string $domain): ?MessageCatalog
+    public function catalog(Locale $locale, string $domain): ?MessageCatalogContract
     {
         $key = $this->cacheKey($locale, $domain);
 

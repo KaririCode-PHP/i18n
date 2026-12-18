@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Configuration;
 
+use KaririCode\I18n\Exception\UnknownOptionException;
+use KaririCode\I18n\Exception\InvalidOptionException;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Exception\ConfigurationException;
 use KaririCode\I18n\Exception\InvalidLocaleException;
@@ -79,7 +81,7 @@ final readonly class I18nConfiguration
     {
         foreach (array_keys($config) as $option) {
             if (!in_array(needle: $option, haystack: self::KNOWN_OPTIONS, strict: true)) {
-                throw ConfigurationException::optionUnknown(self::KNOWN_OPTIONS);
+                throw UnknownOptionException::notAmong(self::KNOWN_OPTIONS);
             }
         }
 
@@ -108,7 +110,7 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_string($value) || trim($value) === '') {
-            throw ConfigurationException::optionNotANonEmptyString(option: $option, given: $value);
+            throw InvalidOptionException::notANonEmptyString(option: $option, given: $value);
         }
 
         return $value;
@@ -125,13 +127,13 @@ final readonly class I18nConfiguration
         $value = $config[$option] ?? $default;
 
         if (!is_array($value) || $value === [] || !array_is_list($value)) {
-            throw ConfigurationException::optionNotALocaleList(option: $option, given: $value);
+            throw InvalidOptionException::notALocaleList(option: $option, given: $value);
         }
 
         $tags = [];
         foreach ($value as $tag) {
             if (!is_string($tag)) {
-                throw ConfigurationException::optionNotALocaleList(option: $option, given: $tag);
+                throw InvalidOptionException::notALocaleList(option: $option, given: $tag);
             }
             $tags[] = $tag;
         }
@@ -151,7 +153,7 @@ final readonly class I18nConfiguration
             }
         }
 
-        throw ConfigurationException::fallbackModeInvalid($value);
+        throw InvalidOptionException::fallbackModeNotACase($value);
     }
 
     /**
@@ -160,19 +162,19 @@ final readonly class I18nConfiguration
     private static function translationPaths(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::translationPathsNotAMap($value);
+            throw InvalidOptionException::translationPathsNotAMap($value);
         }
 
         $paths = [];
         foreach ($value as $tag => $domains) {
             if (!is_string($tag) || !is_array($domains)) {
-                throw ConfigurationException::translationPathsNotAMap($domains);
+                throw InvalidOptionException::translationPathsNotAMap($domains);
             }
 
             /** @var mixed $path Psalm reports MixedAssignment for any mixed value, even one narrowed next; configuration values are untyped and checked below (E-077). */
             foreach ($domains as $domain => $path) {
                 if (!is_string($domain) || !is_string($path) || $path === '') {
-                    throw ConfigurationException::translationPathNotAString($path);
+                    throw InvalidOptionException::translationPathNotAString($path);
                 }
 
                 $paths[Locale::of($tag)->tag][$domain] = $path;
@@ -188,20 +190,20 @@ final readonly class I18nConfiguration
     private static function customFallbacks(mixed $value): array
     {
         if (!is_array($value)) {
-            throw ConfigurationException::customFallbacksNotAMap($value);
+            throw InvalidOptionException::customFallbacksNotAMap($value);
         }
 
         $chains = [];
         foreach ($value as $tag => $chain) {
             if (!is_string($tag) || !is_array($chain) || !array_is_list($chain)) {
-                throw ConfigurationException::customFallbacksNotAMap($chain);
+                throw InvalidOptionException::customFallbacksNotAMap($chain);
             }
 
             $locales = [];
             /** @var mixed $fallbackTag Psalm reports MixedAssignment for any mixed value, even one narrowed next; configuration values are untyped and checked below (E-077). */
             foreach ($chain as $fallbackTag) {
                 if (!is_string($fallbackTag)) {
-                    throw ConfigurationException::customFallbackNotATag($fallbackTag);
+                    throw InvalidOptionException::customFallbackNotATag($fallbackTag);
                 }
                 $locales[] = Locale::of($fallbackTag);
             }
@@ -221,13 +223,13 @@ final readonly class I18nConfiguration
     private static function listeners(mixed $value): array
     {
         if (!is_array($value) || !array_is_list($value)) {
-            throw ConfigurationException::eventListenersNotCallables($value);
+            throw InvalidOptionException::eventListenersNotCallables($value);
         }
 
         $listeners = [];
         foreach ($value as $listener) {
             if (!is_callable($listener)) {
-                throw ConfigurationException::eventListenersNotCallables($listener);
+                throw InvalidOptionException::eventListenersNotCallables($listener);
             }
             $listeners[] = $listener;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Loader;
 
+use KaririCode\I18n\Exception\LoaderNotFoundException;
 use KaririCode\I18n\Contract\Loader;
 use KaririCode\I18n\Contract\MessageCatalog;
 use KaririCode\I18n\Exception\LoaderException;
@@ -55,7 +56,7 @@ final class ChainLoader implements Loader
             }
         }
 
-        throw LoaderException::noLoaderFound($resource);
+        throw LoaderNotFoundException::forResource($resource);
     }
 
     #[\Override]

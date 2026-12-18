@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core;
 
-use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-final class LocaleNegotiatorImplTest extends TestCase
+final class LocaleNegotiatorTest extends TestCase
 {
-    private LocaleNegotiatorImpl $negotiator;
+    private LocaleNegotiator $negotiator;
     private Locale $default;
 
     protected function setUp(): void
     {
         $this->default    = Locale::of('en');
-        $this->negotiator = new LocaleNegotiatorImpl($this->default);
+        $this->negotiator = new LocaleNegotiator($this->default);
     }
 
     // ── negotiate() ──────────────────────────────────────────────────────

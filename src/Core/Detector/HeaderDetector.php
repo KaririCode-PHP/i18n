@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Core\Detector;
 
 use KaririCode\I18n\Contract\LocaleDetector;
-use KaririCode\I18n\Contract\LocaleNegotiator;
+use KaririCode\I18n\Contract\LocaleNegotiator as LocaleNegotiatorContract;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Detector: HeaderDetector ─────────────────────────────────────────
@@ -25,7 +25,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $detector = new HeaderDetector(new LocaleNegotiatorImpl($default), $supported);
+ *     $detector = new HeaderDetector(new LocaleNegotiator($default), $supported);
  *     $locale = $detector->detect(['headers' => $request->getHeaders()]);
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5; RFC 9110 §12.5.4. ARFA 1.3 P4:
@@ -41,7 +41,7 @@ final class HeaderDetector implements LocaleDetector
      * @param list<Locale> $supportedLocales Application's supported locale set
      */
     public function __construct(
-        private readonly LocaleNegotiator $negotiator,
+        private readonly LocaleNegotiatorContract $negotiator,
         private readonly array $supportedLocales,
     ) {}
 

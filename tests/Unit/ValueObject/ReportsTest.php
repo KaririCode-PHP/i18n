@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Tests\Unit\ValueObject;
 
 use KaririCode\I18n\Core\Cache\NullCatalogCache;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Enum\TextDirection;
 use KaririCode\I18n\ValueObject\CatalogStats;
 use KaririCode\I18n\ValueObject\CoverageReport;
@@ -86,7 +86,7 @@ final class ReportsTest extends TestCase
     {
         $cache = new NullCatalogCache();
         $pt = Locale::of('pt-BR');
-        $catalog = new MessageCatalogImpl($pt, 'messages', ['a' => 'A']);
+        $catalog = new MessageCatalog($pt, 'messages', ['a' => 'A']);
 
         $cache->set($catalog);
         $cache->warm([$catalog]);

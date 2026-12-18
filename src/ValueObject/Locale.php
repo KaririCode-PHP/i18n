@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\ValueObject;
 
+use KaririCode\I18n\Exception\MalformedLocaleTagException;
 use KaririCode\I18n\Enum\TextDirection;
-use KaririCode\I18n\Exception\InvalidLocaleException;
 
 // ── ValueObject: Locale ──────────────────────────────────────────────
 // RFC 5646 / BCP-47 locale representation.
@@ -19,7 +19,7 @@ use KaririCode\I18n\Exception\InvalidLocaleException;
  * (Hausa and Kurmanji Kurdish are Latin-script, hence LTR).
  *
  * Preconditions: built through of() or fromAcceptEntry(); a malformed tag
- * raises InvalidLocaleException (9100).
+ * raises MalformedLocaleTagException (9100).
  *
  * Thread-safety: immutable; languageOnly() returns a new locale.
  *
@@ -72,7 +72,7 @@ final readonly class Locale
      *
      * Accepts: "en", "en-US", "en_US", "pt-BR", "pt_BR", "zh-Hant-TW".
      *
-     * @throws InvalidLocaleException on malformed tag
+     * @throws MalformedLocaleTagException on a malformed tag
      */
     public static function of(string $tag): self
     {
@@ -80,7 +80,7 @@ final readonly class Locale
         $normalised = str_replace(search: '_', replace: '-', subject: trim($tag));
 
         if (preg_match('/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*\z/', $normalised) !== 1) {
-            throw InvalidLocaleException::malformedTag($tag);
+            throw MalformedLocaleTagException::notBcp47($tag);
         }
 
         return new self(self::canonicalise($normalised));
@@ -91,7 +91,7 @@ final readonly class Locale
      *
      * The quality factor is stripped — only the locale tag is used.
      *
-     * @throws InvalidLocaleException on malformed tag
+     * @throws MalformedLocaleTagException on a malformed tag
      */
     public static function fromAcceptEntry(string $entry): self
     {

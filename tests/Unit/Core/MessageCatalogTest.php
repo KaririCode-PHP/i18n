@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core;
 
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-final class MessageCatalogImplTest extends TestCase
+final class MessageCatalogTest extends TestCase
 {
     private Locale $locale;
 
@@ -23,7 +23,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function getFlatKey(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', [
+        $catalog = new MessageCatalog($this->locale, 'messages', [
             'welcome' => 'Hello!',
         ]);
 
@@ -33,7 +33,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function getNestedKeyFlattenedOnConstruction(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', [
+        $catalog = new MessageCatalog($this->locale, 'messages', [
             'errors' => [
                 'required' => ':field is required.',
                 'email'    => 'Invalid email.',
@@ -47,7 +47,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function getReturnsNullForMissingKey(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', []);
+        $catalog = new MessageCatalog($this->locale, 'messages', []);
 
         self::assertNull($catalog->get('non.existent'));
     }
@@ -55,7 +55,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function has(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', [
+        $catalog = new MessageCatalog($this->locale, 'messages', [
             'key' => 'value',
         ]);
 
@@ -66,7 +66,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function keys(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', [
+        $catalog = new MessageCatalog($this->locale, 'messages', [
             'a' => '1',
             'b' => ['c' => '2'],
         ]);
@@ -80,12 +80,12 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function mergeOverlaySemantics(): void
     {
-        $base = new MessageCatalogImpl($this->locale, 'messages', [
+        $base = new MessageCatalog($this->locale, 'messages', [
             'a' => 'base-a',
             'b' => 'base-b',
         ]);
 
-        $overlay = new MessageCatalogImpl($this->locale, 'messages', [
+        $overlay = new MessageCatalog($this->locale, 'messages', [
             'b' => 'overlay-b',
             'c' => 'overlay-c',
         ]);
@@ -100,8 +100,8 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function mergeReturnNewInstance(): void
     {
-        $base    = new MessageCatalogImpl($this->locale, 'messages', ['a' => '1']);
-        $overlay = new MessageCatalogImpl($this->locale, 'messages', ['b' => '2']);
+        $base    = new MessageCatalog($this->locale, 'messages', ['a' => '1']);
+        $overlay = new MessageCatalog($this->locale, 'messages', ['b' => '2']);
 
         $merged = $base->merge($overlay);
 
@@ -113,7 +113,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function stats(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'messages', [
+        $catalog = new MessageCatalog($this->locale, 'messages', [
             'a' => 'val',
             'b' => '',
             'c' => 'val2',
@@ -129,7 +129,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function localeAndDomain(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'validators', []);
+        $catalog = new MessageCatalog($this->locale, 'validators', []);
 
         self::assertSame('en', $catalog->locale()->tag);
         self::assertSame('validators', $catalog->domain());
@@ -140,7 +140,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function numericKeysSurviveFlattening(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'http', [
+        $catalog = new MessageCatalog($this->locale, 'http', [
             '404' => 'Not found',
             'errors' => ['x' => 'y'],
             '500' => 'Server error',
@@ -153,8 +153,8 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function mergeKeepsNumericKeys(): void
     {
-        $merged = (new MessageCatalogImpl($this->locale, 'http', ['404' => 'A']))
-            ->merge(new MessageCatalogImpl($this->locale, 'http', ['500' => 'B', '404' => 'A2']));
+        $merged = (new MessageCatalog($this->locale, 'http', ['404' => 'A']))
+            ->merge(new MessageCatalog($this->locale, 'http', ['500' => 'B', '404' => 'A2']));
 
         self::assertSame('A2', $merged->get('404'));
         self::assertSame('B', $merged->get('500'));
@@ -163,7 +163,7 @@ final class MessageCatalogImplTest extends TestCase
     #[Test]
     public function nullLeafIsAnEmptyMessage(): void
     {
-        $catalog = new MessageCatalogImpl($this->locale, 'd', ['todo' => null, 'answer' => 42]);
+        $catalog = new MessageCatalog($this->locale, 'd', ['todo' => null, 'answer' => 42]);
 
         self::assertSame('', $catalog->get('todo'));
         self::assertSame('42', $catalog->get('answer'));
@@ -174,7 +174,7 @@ final class MessageCatalogImplTest extends TestCase
     public function invalidLeafIsRejectedWithItsKey(): void
     {
         try {
-            new MessageCatalogImpl($this->locale, 'd', ['feature' => ['enabled' => true]]);
+            new MessageCatalog($this->locale, 'd', ['feature' => ['enabled' => true]]);
             self::fail('Expected LoaderException');
         } catch (LoaderException $e) {
             self::assertSame(I18nCode::InvalidCatalogMessage, $e->errorCode);

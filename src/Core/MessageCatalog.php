@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core;
 
-use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Exception\LoaderException;
+use KaririCode\I18n\Exception\InvalidCatalogMessageException;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
 use KaririCode\I18n\ValueObject\CatalogStats;
 use KaririCode\I18n\ValueObject\Locale;
 
-// ── Core: MessageCatalogImpl ─────────────────────────────────────────
+// ── Core: MessageCatalog ─────────────────────────────────────────────
 // ARFA 1.3 P1 — Immutable catalog snapshot.
 // Readonly at construction; merge() returns a new instance.
 // Nested keys (dot-notation) are pre-flattened on load for O(1) lookup.
@@ -19,7 +19,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * The immutable, flat catalog of one locale and domain. Nested arrays are
  * flattened on construction (['foo' => ['bar' => 'baz']] becomes
  * ['foo.bar' => 'baz']), so get() is one array lookup, and every leaf is
- * checked: a message that is not text raises LoaderException (9115).
+ * checked: a message that is not text raises InvalidCatalogMessageException
+ * (9115).
  *
  * Preconditions: leaves are strings, numbers, null or Stringable objects.
  *
@@ -29,7 +30,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = new MessageCatalogImpl(Locale::of('pt-BR'), 'messages', ['app' => ['title' => 'Início']]);
+ *     $catalog = new MessageCatalog(Locale::of('pt-BR'), 'messages', ['app' => ['title' => 'Início']]);
  *     $title = $catalog->get('app.title');
  *
  * References: ADR-I18N-002, ADR-I18N-007 (the constructor's parameters);
@@ -39,7 +40,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * @api
  */
-final readonly class MessageCatalogImpl implements MessageCatalog
+final readonly class MessageCatalog implements MessageCatalogContract
 {
     /**
      * Flat key → message map. PHP stores numeric-string keys ("404") as
@@ -56,7 +57,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
      * @param float                   $loadTimeMs Wall-clock time to load this catalog
      * @param bool                    $fromCache  Whether this catalog was loaded from cache
      *
-     * @throws LoaderException when a leaf is not a string, int, float, null or Stringable
+     * @throws InvalidCatalogMessageException when a leaf is not a string, int, float, null or Stringable
      */
     public function __construct(
         private Locale $locale,
@@ -104,7 +105,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
     }
 
     #[\Override]
-    public function merge(MessageCatalog $other): static
+    public function merge(MessageCatalogContract $other): static
     {
         $overlay = [];
         foreach ($other->keys() as $key) {
@@ -147,7 +148,7 @@ final readonly class MessageCatalogImpl implements MessageCatalog
                 is_int($value), is_float($value) => (string) $value,
                 $value === null => '',
                 $value instanceof \Stringable => (string) $value,
-                default => throw LoaderException::invalidMessage($fullKey, get_debug_type($value)),
+                default => throw InvalidCatalogMessageException::unsupportedType($fullKey, get_debug_type($value)),
             };
         }
     }

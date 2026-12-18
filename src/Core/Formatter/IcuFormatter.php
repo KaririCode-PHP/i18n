@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Formatter;
 
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
+use KaririCode\I18n\Exception\IntlExtensionMissingException;
 use KaririCode\I18n\Contract\Formatter;
 use KaririCode\I18n\Exception\FormatterException;
 use KaririCode\I18n\ValueObject\Locale;
@@ -54,7 +56,7 @@ final class IcuFormatter implements Formatter
     public function __construct()
     {
         if (!extension_loaded('intl')) {
-            throw FormatterException::extIntlRequired();
+            throw IntlExtensionMissingException::forIcuFormatter();
         }
     }
 
@@ -71,7 +73,7 @@ final class IcuFormatter implements Formatter
 
         if ($result === false) {
             // ext-intl's message repeats parts of the pattern; the code says what failed (E-047).
-            throw FormatterException::icuPatternRejected(intl_get_error_code());
+            throw InvalidIcuPatternException::rejectedByIntl(intl_get_error_code());
         }
 
         return $result;

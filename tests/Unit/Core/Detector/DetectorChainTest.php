@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core\Detector;
 
-use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\Core\Detector\CookieDetector;
 use KaririCode\I18n\Core\Detector\DefaultDetector;
 use KaririCode\I18n\Core\Detector\DetectorChain;
@@ -26,7 +26,7 @@ final class DetectorChainTest extends TestCase
         $this->defaultLocale = Locale::of('en');
         $this->supported     = [Locale::of('en'), Locale::of('pt-BR'), Locale::of('fr')];
 
-        $negotiator = new LocaleNegotiatorImpl($this->defaultLocale);
+        $negotiator = new LocaleNegotiator($this->defaultLocale);
 
         $this->chain = (new DetectorChain())
             ->add(new UrlDetector(['en', 'pt-BR', 'fr']))
@@ -55,7 +55,7 @@ final class DetectorChainTest extends TestCase
     {
         // Client requests pt-BR; app supports only language-level "pt".
         // The negotiator prunes pt-BR → pt; HeaderDetector must accept it.
-        $negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
+        $negotiator = new LocaleNegotiator(Locale::of('en'));
         $chain = (new DetectorChain())
             ->add(new HeaderDetector($negotiator, [Locale::of('en'), Locale::of('pt')]))
             ->add(new DefaultDetector(Locale::of('en')));
@@ -71,7 +71,7 @@ final class DetectorChainTest extends TestCase
     {
         // Client requests only zh; app has no Chinese → header has no opinion,
         // chain continues to the cookie detector.
-        $negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
+        $negotiator = new LocaleNegotiator(Locale::of('en'));
         $chain = (new DetectorChain())
             ->add(new HeaderDetector($negotiator, [Locale::of('en'), Locale::of('pt-BR')]))
             ->add(new CookieDetector('locale'))
@@ -145,7 +145,7 @@ final class DetectorChainTest extends TestCase
     #[Test]
     public function headerDetectionAcceptsPsr7HeaderMaps(): void
     {
-        $detector = new HeaderDetector(new LocaleNegotiatorImpl(Locale::of('en')), [Locale::of('en'), Locale::of('pt-BR')]);
+        $detector = new HeaderDetector(new LocaleNegotiator(Locale::of('en')), [Locale::of('en'), Locale::of('pt-BR')]);
 
         $locale = $detector->detect(['headers' => ['ACCEPT-LANGUAGE' => ['fr;q=0.9', 'pt-BR']]]);
 

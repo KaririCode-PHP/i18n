@@ -5,6 +5,43 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [6.0.0] — 2026-12-17
+
+One final class per failure, an interface per block, and names of the
+domain (ADR-I18N-010). Codes, families and messages stay.
+
+### Changed
+
+- **Breaking:** each code has its own final class with a private
+  constructor that fixes its `I18nCode` case: `MalformedLocaleTagException`,
+  `UnsupportedLocaleException`, `UnparseableCatalogException`,
+  `InvalidCatalogStructureException`, `LoaderNotFoundException`,
+  `InvalidCatalogMessageException`, `InvalidIcuPatternException`,
+  `IntlExtensionMissingException`, `FormatterNotFoundException`,
+  `EmptyTranslationKeyException`, `TranslationKeyTooLongException`,
+  `TranslationKeyTooDeepException`, `InvalidOptionException` and
+  `UnknownOptionException`. ADR-I18N-010 maps each named constructor.
+- **Breaking:** `InvalidLocaleException`, `LoaderException`,
+  `FormatterException`, `InvalidTranslationKeyException` and
+  `ConfigurationException` are interfaces that the classes of their block
+  implement; a `catch` of them keeps working.
+- **Breaking:** `Core\CoverageAnalyzerImpl`, `Core\LocaleNegotiatorImpl` and
+  `Core\MessageCatalogImpl` are `Core\CoverageAnalyzer`,
+  `Core\LocaleNegotiator` and `Core\MessageCatalog`.
+- **Breaking:** a locale failure keeps the tag in `$tag` (was `$subject`),
+  and `LoaderNotFoundException` the resource in `$resource` (was `$path`).
+- The constructors of `CatalogNotFoundException` and
+  `TranslationNotFoundException` are private.
+
+### Removed
+
+- **Breaking:** what 5.1.0 deprecated for 6.0.0: the public constructors,
+  `invalidOption()`, `unknownOption()`, `icuPatternError()`,
+  `unknownFormatter()`, `tooLong()`, `tooDeep()`, `parseError()` and
+  `invalidStructure()`.
+
+---
+
 ## [5.1.0] — 2026-12-17
 
 Conformance with KaririCode Specification 4.8.1 (ADR-I18N-009). Nothing a

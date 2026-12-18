@@ -34,25 +34,10 @@ final class ExceptionShapeTest extends TestCase
     private const string SOURCE = __DIR__ . '/../../src';
 
     /** Exceptions whose public constructor stays, deprecated, until the next major release. */
-    private const array PUBLIC_CONSTRUCTORS = [
-        // ADR-I18N-009: inherited from their kariricode/exception base in 5.0; private in 6.0.0.
-        \KaririCode\I18n\Exception\CatalogNotFoundException::class,
-        \KaririCode\I18n\Exception\ConfigurationException::class,
-        \KaririCode\I18n\Exception\FormatterException::class,
-        \KaririCode\I18n\Exception\InvalidTranslationKeyException::class,
-        \KaririCode\I18n\Exception\LoaderException::class,
-        \KaririCode\I18n\Exception\TranslationNotFoundException::class,
-    ];
+    private const array PUBLIC_CONSTRUCTORS = [];
 
     /** Exceptions that carry several codes until the next major release gives each its own class: class => codes. */
-    private const array SEVERAL_CODES = [
-        // ADR-I18N-009: 6.0.0 gives each failure its own class.
-        \KaririCode\I18n\Exception\ConfigurationException::class => [9160, 9161],
-        \KaririCode\I18n\Exception\FormatterException::class => [9120, 9122, 9123],
-        \KaririCode\I18n\Exception\InvalidLocaleException::class => [9100, 9101],
-        \KaririCode\I18n\Exception\InvalidTranslationKeyException::class => [9133, 9134, 9135],
-        \KaririCode\I18n\Exception\LoaderException::class => [9111, 9113, 9114, 9115],
-    ];
+    private const array SEVERAL_CODES = [];
 
     /** Methods outside an exception that return one: adapters that map a caught failure at a boundary (§8.4). */
     private const array ADAPTERS = [];

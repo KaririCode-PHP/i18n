@@ -8,6 +8,7 @@ use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Exception\ConfigurationException;
 use KaririCode\I18n\Exception\I18nCode;
+use KaririCode\I18n\Exception\UnknownOptionException;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,8 +57,8 @@ final class I18nConfigurationTest extends TestCase
     {
         try {
             I18nConfiguration::fromConfig(['suported_locales' => ['en']]);
-            self::fail('Expected ConfigurationException');
-        } catch (ConfigurationException $e) {
+            self::fail('Expected UnknownOptionException');
+        } catch (UnknownOptionException $e) {
             self::assertSame(I18nCode::UnknownOption, $e->errorCode);
             // The rejected option stays out of the message; the known ones are listed (E-047; ADR-I18N-009).
             self::assertStringNotContainsString('suported_locales', $e->getMessage());

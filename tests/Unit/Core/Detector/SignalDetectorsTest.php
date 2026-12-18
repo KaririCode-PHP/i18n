@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core\Detector;
 
-use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\Core\Detector\CookieDetector;
 use KaririCode\I18n\Core\Detector\HeaderDetector;
 use KaririCode\I18n\Core\Detector\UrlDetector;
@@ -118,7 +118,7 @@ final class SignalDetectorsTest extends TestCase
     public function headerDetectorNegotiatesAcceptLanguage(array $context, ?string $expected): void
     {
         $supported = [Locale::of('en'), Locale::of('pt-BR')];
-        $detector = new HeaderDetector(new LocaleNegotiatorImpl(Locale::of('en')), $supported);
+        $detector = new HeaderDetector(new LocaleNegotiator(Locale::of('en')), $supported);
 
         self::assertSame($expected, $detector->detect($context)?->tag);
         self::assertSame(30, $detector->priority());

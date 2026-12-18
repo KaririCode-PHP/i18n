@@ -208,7 +208,7 @@ $loader = (new ChainLoader())
     ->add(new PhpLoader());
 
 // withDefaults() registers the XLIFF, JSON, PHP and gettext loaders; a path
-// none of them supports fails with LoaderException (I18N_9114) — at
+// none of them supports fails with LoaderNotFoundException (I18N_9114) — at
 // bootstrap, when it is registered with MessageResolver::addPath().
 ```
 
@@ -263,10 +263,10 @@ $engine->categorize(5, Locale::of('ar'));   // PluralCategory::Few
 ```php
 use KaririCode\I18n\Core\Detector\DetectorChain;
 use KaririCode\I18n\Core\Detector\{UrlDetector, HeaderDetector, CookieDetector, DefaultDetector};
-use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\ValueObject\Locale;
 
-$negotiator = new LocaleNegotiatorImpl(Locale::of('en'));
+$negotiator = new LocaleNegotiator(Locale::of('en'));
 $supported  = [Locale::of('en'), Locale::of('pt-BR'), Locale::of('fr')];
 
 $chain = (new DetectorChain())
@@ -374,28 +374,32 @@ Every exception implements `I18nException`, whose `$errorCode` is an
 `I18nCode` case (`getCode()` is its integer); messages start with
 `[I18N_91xx]`, and each class extends the kariricode/exception base of one
 kariricode/contract family (ADR-I18N-008). Block 9100–9199, prefix I18N.
-Each named constructor states one rule and sets typed data that a handler
-reads instead of the message — `$option`, `$givenType`, `$known`,
-`$offset`, `$intlCode`, `$path`, `$lineNumber`, `$key`, `$max`, `$locale`,
-`$domain`; a message names the file, option, key or offset that locates the
-fault, never the rejected value or the ICU pattern (E-047; ADR-I18N-009).
+Each code has its final class, built by named constructors that state one
+rule each and set typed data that a handler reads instead of the message —
+`$tag`, `$option`, `$givenType`, `$known`, `$offset`, `$intlCode`, `$path`,
+`$lineNumber`, `$resource`, `$key`, `$type`, `$max`, `$locale`, `$domain`; a
+message names the file, option, key or offset that locates the fault, never
+the rejected value or the ICU pattern (E-047; ADR-I18N-009). The classes of a
+block implement its interface, so one `catch` takes them all (ADR-I18N-010).
 
-| Code | Exception | Family | Meaning |
-|---|---|---|---|
-| 9100 | `InvalidLocaleException` | Validation | Malformed BCP-47 tag (the tag is in `$subject`, not the message) |
-| 9101 | `InvalidLocaleException` | Validation | Locale not supported |
-| 9110 | `CatalogNotFoundException` | NotFound | Catalog file not found |
-| 9111 | `LoaderException` | Configuration | Catalog does not parse |
-| 9113 | `LoaderException` | Configuration | Catalog is not a message map |
-| 9114 | `LoaderException` | Configuration | No loader supports the resource |
-| 9115 | `LoaderException` | Configuration | A message is not text |
-| 9120 | `FormatterException` | Configuration | ICU pattern does not parse |
-| 9122 | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
-| 9123 | `FormatterException` | Configuration | No formatter supports the template |
-| 9130 | `TranslationNotFoundException` | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
-| 9133–9135 | `InvalidTranslationKeyException` | Validation | Key empty, too long or too deep |
-| 9160 | `ConfigurationException` | Configuration | Malformed option |
-| 9161 | `ConfigurationException` | Configuration | Unknown option |
+| Code | Exception | Block interface | Family | Meaning |
+|---|---|---|---|---|
+| 9100 | `MalformedLocaleTagException` | `InvalidLocaleException` | Validation | Malformed BCP-47 tag (the tag is in `$tag`, not the message) |
+| 9101 | `UnsupportedLocaleException` | `InvalidLocaleException` | Validation | Locale not supported |
+| 9110 | `CatalogNotFoundException` | — | NotFound | Catalog file not found |
+| 9111 | `UnparseableCatalogException` | `LoaderException` | Configuration | Catalog does not parse |
+| 9113 | `InvalidCatalogStructureException` | `LoaderException` | Configuration | Catalog is not a message map |
+| 9114 | `LoaderNotFoundException` | `LoaderException` | Configuration | No loader supports the resource |
+| 9115 | `InvalidCatalogMessageException` | `LoaderException` | Configuration | A message is not text |
+| 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse |
+| 9122 | `IntlExtensionMissingException` | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
+| 9123 | `FormatterNotFoundException` | `FormatterException` | Configuration | No formatter supports the template |
+| 9130 | `TranslationNotFoundException` | — | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
+| 9133 | `EmptyTranslationKeyException` | `InvalidTranslationKeyException` | Validation | Key empty |
+| 9134 | `TranslationKeyTooLongException` | `InvalidTranslationKeyException` | Validation | Key over 256 characters |
+| 9135 | `TranslationKeyTooDeepException` | `InvalidTranslationKeyException` | Validation | Key over 10 segments |
+| 9160 | `InvalidOptionException` | `ConfigurationException` | Configuration | Malformed option |
+| 9161 | `UnknownOptionException` | `ConfigurationException` | Configuration | Unknown option |
 
 Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
 
@@ -414,7 +418,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 | Principle | Implementation |
 |---|---|
-| **P1 Immutable State** | `Locale`, `MessageCatalogImpl`, `LocaleContext`, events and reports are `readonly`; `withLocale()`/`withDomain()` return new instances |
+| **P1 Immutable State** | `Locale`, `MessageCatalog`, `LocaleContext`, events and reports are `readonly`; `withLocale()`/`withDomain()` return new instances |
 | **P4 Protocol Agnostic** | Detectors read a context bag `array<string, mixed>` (plain or PSR-7 header maps); no HTTP type reaches the core |
 | **P5 Continuous Observability** | `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`; `CatalogStats`; `CoverageReport`; coded exceptions |
 | P2, P3 | Not claimed: a level 1 (structural) component; the Specification reserves them for level 2 runtimes (E-009) |
@@ -424,7 +428,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 64 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 78 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -460,6 +464,7 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
 | [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
 | [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a translate lane |
+| [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One class per failure, an interface per block, names of the domain |
 
 ## Security
 

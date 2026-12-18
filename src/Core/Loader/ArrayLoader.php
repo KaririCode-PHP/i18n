@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Core\Loader;
 
 use KaririCode\I18n\Contract\Loader;
-use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Loader: ArrayLoader ──────────────────────────────────────────────
@@ -53,13 +53,13 @@ final class ArrayLoader implements Loader
     }
 
     #[\Override]
-    public function load(string $resource, Locale $locale, string $domain): MessageCatalog
+    public function load(string $resource, Locale $locale, string $domain): MessageCatalogContract
     {
         $messages = $this->messages[$locale->tag][$domain]
             ?? $this->messages[$locale->language][$domain]
             ?? [];
 
-        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages);
+        return new MessageCatalog(locale: $locale, domain: $domain, messages: $messages);
     }
 
     #[\Override]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Formatter;
 
+use KaririCode\I18n\Exception\FormatterNotFoundException;
 use KaririCode\I18n\Contract\Formatter;
 use KaririCode\I18n\Exception\FormatterException;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
@@ -58,7 +59,7 @@ final class ChainFormatter implements Formatter
         }
 
         // No ICU pattern — use SimpleFormatter as universal fallback
-        throw FormatterException::templateUnsupported();
+        throw FormatterNotFoundException::forTemplate();
     }
 
     #[\Override]

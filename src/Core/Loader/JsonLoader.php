@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Loader;
 
+use KaririCode\I18n\Exception\UnparseableCatalogException;
+use KaririCode\I18n\Exception\InvalidCatalogStructureException;
 use KaririCode\I18n\Contract\Loader;
-use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
@@ -42,7 +44,7 @@ use KaririCode\I18n\ValueObject\Locale;
 final class JsonLoader implements Loader
 {
     #[\Override]
-    public function load(string $resource, Locale $locale, string $domain): MessageCatalog
+    public function load(string $resource, Locale $locale, string $domain): MessageCatalogContract
     {
         if (!is_file($resource)) {
             throw CatalogNotFoundException::fileNotFound($resource);
@@ -64,7 +66,7 @@ final class JsonLoader implements Loader
         try {
             $data = json_decode(json: $raw, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            throw LoaderException::jsonUnparseable(path: $resource, previous: $e);
+            throw UnparseableCatalogException::invalidJson(path: $resource, previous: $e);
         }
 
         $elapsed = (microtime(true) - $start) * 1000.0;
@@ -72,14 +74,14 @@ final class JsonLoader implements Loader
         // The root must be a JSON object: a list ["a","b"] decodes to a PHP
         // list and would silently produce the keys "0", "1", ...
         if (!is_array($data)) {
-            throw LoaderException::jsonRootNotAnObject(path: $resource, type: get_debug_type($data));
+            throw InvalidCatalogStructureException::jsonRootNotAnObject(path: $resource, type: get_debug_type($data));
         }
 
         if ($data !== [] && array_is_list($data)) {
-            throw LoaderException::jsonRootNotAnObject(path: $resource, type: 'a list');
+            throw InvalidCatalogStructureException::jsonRootNotAnObject(path: $resource, type: 'a list');
         }
 
-        return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
+        return new MessageCatalog(locale: $locale, domain: $domain, messages: $data, loadTimeMs: $elapsed);
     }
 
     #[\Override]

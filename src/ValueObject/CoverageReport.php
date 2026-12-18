@@ -11,7 +11,7 @@ namespace KaririCode\I18n\ValueObject;
  * missing, extra and empty keys, the percentage covered, and whether it
  * passes a threshold — the output of the coverage audit.
  *
- * Preconditions: built by CoverageAnalyzerImpl.
+ * Preconditions: built by CoverageAnalyzer.
  *
  * Thread-safety: immutable.
  *

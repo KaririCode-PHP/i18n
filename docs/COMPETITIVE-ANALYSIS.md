@@ -63,9 +63,9 @@ including `ReturnKey` (which implies silent return). **Fixed.**
 | ext-intl required | No (pure PHP CLDR engine) | No (graceful degradation) | No (basic only) |
 | Immutable catalogs | Yes (ARFA 1.3 P1) | No (mutable `MessageCatalogue`) | No (array-based) |
 | Swoole/coroutine safe | Yes (immutable + withLocale()) | Partial (stateful translator) | No |
-| Coverage auditor | Built-in (`CoverageAnalyzerImpl`) | Requires third-party | No |
+| Coverage auditor | Built-in (`CoverageAnalyzer`) | Requires third-party | No |
 | RTL auto-detection | Built-in (`Locale::isRtl()`) | No | No |
-| RFC 4647 negotiation | Built-in (`LocaleNegotiatorImpl`) | Via `LocaleSwitcher` | Middleware only |
+| RFC 4647 negotiation | Built-in (`LocaleNegotiator`) | Via `LocaleSwitcher` | Middleware only |
 | Protocol-agnostic detectors | Yes (context bag pattern) | HTTP-only | HTTP-only |
 | ARFA 1.3 compliance | Full (P1–P5) | N/A | N/A |
 

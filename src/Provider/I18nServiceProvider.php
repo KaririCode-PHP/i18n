@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Provider;
 
+use KaririCode\I18n\Exception\UnsupportedLocaleException;
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\Cache\NullCatalogCache;
 use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Core\CoverageAnalyzerImpl;
+use KaririCode\I18n\Core\CoverageAnalyzer;
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\Core\LocaleContext;
-use KaririCode\I18n\Core\LocaleNegotiatorImpl;
+use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Core\MessageTranslator;
 use KaririCode\I18n\Core\Detector\CookieDetector;
@@ -37,7 +38,7 @@ use KaririCode\I18n\ValueObject\Locale;
  * configuration, and exposes them to a container.
  *
  * Preconditions: catalog paths exist and use a supported format; an
- * unsupported one fails here (LoaderException, 9114).
+ * unsupported one fails here (LoaderNotFoundException, 9114).
  *
  * Thread-safety: holds the graph it built; share it read-only.
  *
@@ -82,7 +83,7 @@ final class I18nServiceProvider
     }
 
     /**
-     * @throws InvalidLocaleException when the default locale is not supported
+     * @throws UnsupportedLocaleException when the default locale is not supported
      */
     public static function fromConfiguration(I18nConfiguration $configuration, ?CatalogCache $cache = null): self
     {
@@ -118,7 +119,7 @@ final class I18nServiceProvider
 
         $detectorChain = (new DetectorChain())
             ->add(new UrlDetector(array_map(static fn(Locale $l): string => $l->tag, $supported), $configuration->queryParam))
-            ->add(new HeaderDetector(new LocaleNegotiatorImpl($default), $supported))
+            ->add(new HeaderDetector(new LocaleNegotiator($default), $supported))
             ->add(new CookieDetector($configuration->cookieName, $supported))
             ->add(new DefaultDetector($default));
 
@@ -159,11 +160,11 @@ final class I18nServiceProvider
      * Catalogs must be loaded (translation paths or addCatalog()) before
      * analyze(); catalogs never loaded count as empty.
      */
-    public function coverageAnalyzer(): CoverageAnalyzerImpl
+    public function coverageAnalyzer(): CoverageAnalyzer
     {
         $resolver = $this->resolver;
 
-        return new CoverageAnalyzerImpl(
+        return new CoverageAnalyzer(
             $this->localeContext->supported,
             static fn(Locale $locale, string $domain): ?MessageCatalog => $resolver->catalog($locale, $domain),
         );

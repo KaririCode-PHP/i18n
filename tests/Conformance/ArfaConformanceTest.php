@@ -332,7 +332,7 @@ final class ArfaConformanceTest extends TestCase
             self::assertCount(1, $families, $relative);
         }
 
-        self::assertSame(7, $checked);
+        self::assertSame(16, $checked);
     }
 
     // ── Package metadata and supply chain ────────────────────────────────
@@ -404,7 +404,7 @@ final class ArfaConformanceTest extends TestCase
     public function documentationFollowsTheCanonicalLayout(): void
     {
         $adrs = self::glob('/docs/adr/ADR-I18N-*.md');
-        self::assertCount(9, $adrs);
+        self::assertCount(10, $adrs);
 
         foreach ($adrs as $path) {
             $adr = (string) file_get_contents($path);

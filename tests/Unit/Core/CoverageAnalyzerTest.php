@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core;
 
-use KaririCode\I18n\Core\CoverageAnalyzerImpl;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\CoverageAnalyzer;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-final class CoverageAnalyzerImplTest extends TestCase
+final class CoverageAnalyzerTest extends TestCase
 {
     private Locale $en;
     private Locale $ptBr;
@@ -24,17 +24,17 @@ final class CoverageAnalyzerImplTest extends TestCase
     #[Test]
     public function detectsMissingKeys(): void
     {
-        $enCatalog = new MessageCatalogImpl($this->en, 'messages', [
+        $enCatalog = new MessageCatalog($this->en, 'messages', [
             'a' => 'A',
             'b' => 'B',
             'c' => 'C',
         ]);
 
-        $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', [
+        $ptCatalog = new MessageCatalog($this->ptBr, 'messages', [
             'a' => 'A_pt',
         ]);
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->ptBr],
             function (Locale $locale, string $domain) use ($enCatalog, $ptCatalog) {
                 return $locale->tag === 'en' ? $enCatalog : $ptCatalog;
@@ -51,10 +51,10 @@ final class CoverageAnalyzerImplTest extends TestCase
     #[Test]
     public function detectsExtraKeys(): void
     {
-        $enCatalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A']);
-        $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A_pt', 'extra' => 'X']);
+        $enCatalog = new MessageCatalog($this->en, 'messages', ['a' => 'A']);
+        $ptCatalog = new MessageCatalog($this->ptBr, 'messages', ['a' => 'A_pt', 'extra' => 'X']);
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->ptBr],
             fn(Locale $locale, string $domain) => $locale->tag === 'en' ? $enCatalog : $ptCatalog,
         );
@@ -67,10 +67,10 @@ final class CoverageAnalyzerImplTest extends TestCase
     #[Test]
     public function detectsEmptyValueKeys(): void
     {
-        $enCatalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
-        $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => '', 'b' => 'B_pt']);
+        $enCatalog = new MessageCatalog($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
+        $ptCatalog = new MessageCatalog($this->ptBr, 'messages', ['a' => '', 'b' => 'B_pt']);
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->ptBr],
             fn(Locale $locale, string $domain) => $locale->tag === 'en' ? $enCatalog : $ptCatalog,
         );
@@ -83,10 +83,10 @@ final class CoverageAnalyzerImplTest extends TestCase
     #[Test]
     public function fullCoverageReports100Percent(): void
     {
-        $catalog = new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
-        $ptFull  = new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A_pt', 'b' => 'B_pt']);
+        $catalog = new MessageCatalog($this->en, 'messages', ['a' => 'A', 'b' => 'B']);
+        $ptFull  = new MessageCatalog($this->ptBr, 'messages', ['a' => 'A_pt', 'b' => 'B_pt']);
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->ptBr],
             fn(Locale $locale, string $domain) => $locale->tag === 'en' ? $catalog : $ptFull,
         );
@@ -101,15 +101,15 @@ final class CoverageAnalyzerImplTest extends TestCase
     #[Test]
     public function coveragePercentCalculation(): void
     {
-        $enCatalog = new MessageCatalogImpl($this->en, 'messages', [
+        $enCatalog = new MessageCatalog($this->en, 'messages', [
             'a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D',
         ]);
 
-        $ptCatalog = new MessageCatalogImpl($this->ptBr, 'messages', [
+        $ptCatalog = new MessageCatalog($this->ptBr, 'messages', [
             'a' => 'A_pt', 'b' => 'B_pt', // only 2/4 = 50%
         ]);
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->ptBr],
             fn(Locale $locale, string $domain) => $locale->tag === 'en' ? $enCatalog : $ptCatalog,
         );
@@ -125,14 +125,14 @@ final class CoverageAnalyzerImplTest extends TestCase
     {
         $es = Locale::of('es');
         $catalogs = [
-            'en' => new MessageCatalogImpl($this->en, 'messages', ['a' => 'A', 'b' => 'B']),
-            'pt-BR' => new MessageCatalogImpl($this->ptBr, 'messages', ['a' => 'A']),
-            'es' => new MessageCatalogImpl($es, 'messages', ['a' => 'A', 'b' => 'B']),
+            'en' => new MessageCatalog($this->en, 'messages', ['a' => 'A', 'b' => 'B']),
+            'pt-BR' => new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']),
+            'es' => new MessageCatalog($es, 'messages', ['a' => 'A', 'b' => 'B']),
         ];
 
-        $analyzer = new CoverageAnalyzerImpl(
+        $analyzer = new CoverageAnalyzer(
             [$this->en, $this->ptBr, $es],
-            static fn(Locale $locale, string $domain): ?MessageCatalogImpl => $catalogs[$locale->tag] ?? null,
+            static fn(Locale $locale, string $domain): ?MessageCatalog => $catalogs[$locale->tag] ?? null,
         );
 
         $reports = $analyzer->analyzeAll($this->en, 'messages');

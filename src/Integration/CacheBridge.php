@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Integration;
 
+use KaririCode\I18n\Exception\InvalidCatalogMessageException;
 use KaririCode\I18n\Contract\CatalogCache;
-use KaririCode\I18n\Contract\MessageCatalog;
-use KaririCode\I18n\Core\MessageCatalogImpl;
-use KaririCode\I18n\Exception\LoaderException;
+use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\ValueObject\Locale;
 use Psr\SimpleCache\CacheInterface;
 
@@ -21,7 +21,7 @@ use Psr\SimpleCache\CacheInterface;
  * Adapts a PSR-16 cache (Redis or APCu through kariricode/cache, say) to
  * CatalogCache, so built catalogs are shared between workers. A catalog is
  * stored as a plain array (format version, locale tag, domain, messages)
- * under "i18n:{tag}:{domain}" and rebuilt through MessageCatalogImpl on
+ * under "i18n:{tag}:{domain}" and rebuilt through MessageCatalog on
  * read, which validates every message again. Nothing is unserialized (Spec
  * V4.3.3 §23.4): an entry of another format, locale or domain, or that fails
  * validation, is a miss.
@@ -60,7 +60,7 @@ final class CacheBridge implements CatalogCache
     ) {}
 
     #[\Override]
-    public function get(Locale $locale, string $domain): ?MessageCatalog
+    public function get(Locale $locale, string $domain): ?MessageCatalogContract
     {
         try {
             $messages = self::messagesOf(entry: $this->psr16->get($this->cacheKey($locale, $domain)), locale: $locale, domain: $domain);
@@ -73,14 +73,14 @@ final class CacheBridge implements CatalogCache
         }
 
         try {
-            return new MessageCatalogImpl(locale: $locale, domain: $domain, messages: $messages, fromCache: true);
-        } catch (LoaderException) {
+            return new MessageCatalog(locale: $locale, domain: $domain, messages: $messages, fromCache: true);
+        } catch (InvalidCatalogMessageException) {
             return null;
         }
     }
 
     #[\Override]
-    public function set(MessageCatalog $catalog, ?int $ttl = null): void
+    public function set(MessageCatalogContract $catalog, ?int $ttl = null): void
     {
         try {
             // Positional: PSR-16 implementations may name their parameters differently.
@@ -148,7 +148,7 @@ final class CacheBridge implements CatalogCache
     /**
      * @return array{format: int, locale: string, domain: string, messages: array<string, string>}
      */
-    private function entry(MessageCatalog $catalog): array
+    private function entry(MessageCatalogContract $catalog): array
     {
         $messages = [];
         foreach ($catalog->keys() as $key) {

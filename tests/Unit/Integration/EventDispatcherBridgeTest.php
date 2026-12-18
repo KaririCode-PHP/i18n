@@ -6,7 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Integration;
 
 use KaririCode\I18n\Core\Cache\NullCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
-use KaririCode\I18n\Core\MessageCatalogImpl;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\FallbackTriggered;
@@ -44,8 +44,8 @@ final class EventDispatcherBridgeTest extends TestCase
             FallbackMode::ReturnKeyAndDispatchEvent,
             (new EventDispatcherBridge($dispatcher))->listeners(),
         );
-        $resolver->addCatalog(new MessageCatalogImpl($en, 'messages', ['greeting' => 'Hello']));
-        $resolver->addCatalog(new MessageCatalogImpl($ptBr, 'messages', []));
+        $resolver->addCatalog(new MessageCatalog($en, 'messages', ['greeting' => 'Hello']));
+        $resolver->addCatalog(new MessageCatalog($ptBr, 'messages', []));
 
         self::assertSame('Hello', $resolver->resolve('greeting', $ptBr, 'messages'));
         self::assertSame('missing', $resolver->resolve('missing', $ptBr, 'messages'));

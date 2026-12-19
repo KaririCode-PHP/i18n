@@ -343,7 +343,7 @@ final class ArfaConformanceTest extends TestCase
         $composer = self::composer();
 
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'I18N 9100–9199'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'I18N 9100–9199', 'recipe' => ['files' => ['recipe/i18n.php' => 'config/packages/i18n.php', 'recipe/lang/en/messages.php' => 'lang/en/messages.php', 'recipe/lang/pt-BR/messages.php' => 'lang/pt-BR/messages.php'], 'env' => ['APP_LOCALE' => 'en']]],
             self::at($composer, 'extra', 'kariricode'),
             'Spec V4.3.3 E-044 and gate G4',
         );
@@ -404,7 +404,7 @@ final class ArfaConformanceTest extends TestCase
     public function documentationFollowsTheCanonicalLayout(): void
     {
         $adrs = self::glob('/docs/adr/ADR-I18N-*.md');
-        self::assertCount(11, $adrs);
+        self::assertCount(12, $adrs);
 
         foreach ($adrs as $path) {
             $adr = (string) file_get_contents($path);

@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Provider;
+
+use KaririCode\Contract\DI\BindableContainer;
+use KaririCode\Contract\DI\ServiceProvider;
+use KaririCode\I18n\Contract\CoverageAnalyzer;
+use KaririCode\I18n\Core\LocaleContext;
+use KaririCode\I18n\Core\MessageTranslator;
+use KaririCode\I18n\Integration\Console\CoverageCommand;
+
+/**
+ * Binds the services of a configured I18nServiceProvider into a
+ * kariricode/contract container: the translator, the locale context, the
+ * coverage analyzer and, when kariricode/console is installed, the
+ * i18n:coverage command (ADR-I18N-012).
+ *
+ * Preconditions: $i18n is configured with the application's locales and
+ * catalogs.
+ *
+ * Thread-safety: register() only binds; the services follow their own
+ * rules.
+ *
+ * Side effects: binds services in the container.
+ *
+ * Example:
+ *     (new TranslationServiceProvider(I18nServiceProvider::create($config)))->register($container);
+ *     $translator = $container->get(MessageTranslator::class);
+ *
+ * References: ADR-I18N-012; kariricode/contract ServiceProvider. ARFA 1.3
+ * P4: the container types stay at this edge.
+ *
+ * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
+ */
+final readonly class TranslationServiceProvider implements ServiceProvider
+{
+    public function __construct(
+        private I18nServiceProvider $i18n,
+    ) {}
+
+    #[\Override]
+    public function register(BindableContainer $container): void
+    {
+        $i18n = $this->i18n;
+
+        $container->bind(abstract: MessageTranslator::class, concrete: static fn(): MessageTranslator => $i18n->translator(), singleton: true);
+        $container->bind(abstract: LocaleContext::class, concrete: static fn(): LocaleContext => $i18n->localeContext(), singleton: true);
+        $container->bind(abstract: CoverageAnalyzer::class, concrete: static fn(): CoverageAnalyzer => $i18n->coverageAnalyzer(), singleton: true);
+
+        if (interface_exists(\KaririCode\Console\Contract\Command::class)) {
+            $container->bind(abstract: CoverageCommand::class, concrete: static fn(): CoverageCommand => new CoverageCommand($i18n->coverageAnalyzer()), singleton: true);
+        }
+    }
+
+    #[\Override]
+    public function boot(): void {}
+}

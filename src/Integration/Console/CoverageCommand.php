@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\I18n\Integration\Console;
+
+use KaririCode\Console\Attribute\AsCommand;
+use KaririCode\Console\Contract\Command;
+use KaririCode\Console\Contract\Input;
+use KaririCode\Console\Contract\InputDefinition;
+use KaririCode\Console\Contract\Output;
+use KaririCode\Console\Core\Formatter\AnsiFormatter;
+use KaririCode\Console\Enum\ExitCode;
+use KaririCode\Console\ValueObject\OptionDescriptor;
+use KaririCode\Contract\Exception\ExceptionInterface;
+use KaririCode\I18n\Contract\CoverageAnalyzer;
+use KaririCode\I18n\ValueObject\CoverageReport;
+use KaririCode\I18n\ValueObject\Locale;
+
+/**
+ * i18n:coverage: compares the catalog of every supported locale with the
+ * reference locale's, for one domain, prints a line per locale and the
+ * keys missing where the coverage falls under --min; exit 1 then, so a
+ * build stops on an incomplete translation (ADR-I18N-012).
+ *
+ * Preconditions: --reference is a supported locale and --min a number
+ * from 0 to 100 (exit 1 otherwise).
+ *
+ * Thread-safety: stateless between dispatches.
+ *
+ * Side effects: loads the catalogs; lines to Output.
+ *
+ * Example:
+ *     php bin/console i18n:coverage --reference=en --domain=messages --min=95
+ *
+ * References: ADR-I18N-012; Coverage auditor (README). ARFA 1.3 P4: the
+ * console types stay in this edge.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc5646
+ *
+ * @api
+ */
+#[AsCommand(name: 'i18n:coverage', description: 'Compare every locale with the reference locale and list the missing keys')]
+final class CoverageCommand implements Command
+{
+    public private(set) string $name = 'i18n:coverage';
+
+    public private(set) string $description = 'Compare every locale with the reference locale and list the missing keys';
+
+    public function __construct(
+        private readonly CoverageAnalyzer $analyzer,
+    ) {}
+
+    #[\Override]
+    public function configure(InputDefinition $definition): void
+    {
+        $definition->addOption(new OptionDescriptor(name: 'reference', description: 'The locale the others are compared with', default: 'en'));
+        $definition->addOption(new OptionDescriptor(name: 'domain', description: 'The catalog domain', default: 'messages'));
+        $definition->addOption(new OptionDescriptor(name: 'min', description: 'The lowest coverage that passes, in percent', default: '100'));
+    }
+
+    #[\Override]
+    public function execute(Input $input, Output $output): ExitCode
+    {
+        $minimum = self::text($input->getOption('min', '100'));
+
+        if (!is_numeric($minimum) || (float) $minimum < 0.0 || (float) $minimum > 100.0) {
+            $output->writeln('<e>✗ --min is a percentage from 0 to 100, such as 95.</e>');
+
+            return ExitCode::Failure;
+        }
+
+        try {
+            $reports = $this->analyzer->analyzeAll(Locale::of(self::text($input->getOption('reference', 'en'))), self::text($input->getOption('domain', 'messages')));
+        } catch (ExceptionInterface $e) {
+            $output->writeln('<e>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</e>');
+
+            return ExitCode::Failure;
+        }
+
+        return self::report(reports: $reports, minimum: (float) $minimum, output: $output) ? ExitCode::Success : ExitCode::Failure;
+    }
+
+    /**
+     * Prints a line per locale and the missing keys of those under the minimum.
+     *
+     * @param list<CoverageReport> $reports
+     *
+     * @return bool whether every locale reaches the minimum
+     */
+    private static function report(array $reports, float $minimum, Output $output): bool
+    {
+        $passes = true;
+
+        foreach ($reports as $report) {
+            $passed = $report->passes($minimum);
+            $passes = $passes && $passed;
+            $output->writeln(($passed ? '<info>  pass</info>  ' : '<e>  fail</e>  ') . AnsiFormatter::escape($report->summary()));
+
+            foreach ($passed ? [] : $report->missingKeys as $key) {
+                $output->writeln('          missing  ' . AnsiFormatter::escape($key));
+            }
+        }
+
+        return $passes;
+    }
+
+    private static function text(mixed $value): string
+    {
+        return \is_string($value) ? $value : '';
+    }
+}

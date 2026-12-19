@@ -376,6 +376,22 @@ if (!$report->passes(95.0)) {
 $reports = $analyzer->analyzeAll(Locale::of('en'), 'messages');
 ```
 
+## From the console
+
+In an application created by `kcli new`, `kcli add i18n` installs the
+package and writes `config/packages/i18n.php` with English and Brazilian
+Portuguese catalogs under `lang/`, the translator in the container and
+`i18n:coverage` in `bin/console`:
+
+```bash
+php bin/console i18n:coverage --reference=en --domain=messages --min=100
+#   pass  [pt-BR/en] messages: 100.00% coverage — 0 missing, 0 empty, 0 extra
+```
+
+A locale under `--min` lists its missing keys and the command exits 1.
+Elsewhere, register `TranslationServiceProvider` with a configured
+`I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
+
 ## Limits
 
 - The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).

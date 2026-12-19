@@ -7,6 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [6.2.0] — 2026-12-18
+
 ### Added
 
 - `i18n:coverage`, a command of kariricode/console that compares every

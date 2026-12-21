@@ -128,6 +128,17 @@ echo $validatorTranslator->trans('required', ['field' => 'email']);
 // → "email is required."
 ```
 
+### From kariricode/configurator
+
+The package declares no `ConfigProvider`: its defaults live in
+`I18nConfiguration::fromConfig()` alone. Pass the section an application
+keeps under `i18n` to the bridge, or an empty array when there is none:
+`ConfiguratorBridge::build($config->get('i18n', []))`. Without
+`supported_locales`, the list is the default locale alone, so setting only
+`default_locale` to `pt-BR` works; an explicit list that leaves the default
+locale out is rejected when the bridge builds the translator
+(`UnsupportedLocaleException`).
+
 ## Locale value object
 
 ```php

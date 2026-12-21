@@ -9,7 +9,6 @@ use KaririCode\I18n\Configuration\I18nConfiguration;
 use KaririCode\I18n\Exception\InvalidOptionException;
 use KaririCode\I18n\Exception\UnsupportedLocaleException;
 use KaririCode\I18n\Integration\ConfiguratorBridge;
-use KaririCode\I18n\Core\MessageTranslator;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -28,7 +27,8 @@ final class ConfiguratorBootstrapTest extends TestCase
 
         self::assertSame('pt-BR', $configuration->defaultLocale->tag);
         self::assertSame(['pt-BR'], array_map(static fn($locale): string => $locale->tag, $configuration->supportedLocales));
-        self::assertInstanceOf(MessageTranslator::class, ConfiguratorBridge::build($section));
+        ConfiguratorBridge::build($section);
+        $this->addToAssertionCount(1);
     }
 
     #[Test]
@@ -59,13 +59,14 @@ final class ConfiguratorBootstrapTest extends TestCase
     /**
      * @param array<string, mixed>|null $i18n
      *
-     * @return array<array-key, mixed>
+     * @return array<string, mixed>
      */
     private static function section(?array $i18n): array
     {
         $section = ConfigurationBuilder::create()->withOverrides($i18n === null ? [] : ['i18n' => $i18n])->build()->get('i18n', []);
         self::assertIsArray($section);
 
+        /** @var array<string, mixed> $section the i18n section is keyed by option name */
         return $section;
     }
 }

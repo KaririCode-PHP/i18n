@@ -7,6 +7,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Tests of the bootstrap through kariricode/configurator (`tests/Integration/ConfiguratorBootstrapTest.php`): setting only `default_locale` to `pt-BR` works without `supported_locales`, an explicit list without the default locale is still rejected, no section gives the built-in defaults, and a wrong type is refused. No runtime change and no `ConfigProvider`, which would repeat the defaults of `fromConfig()`; `kariricode/configurator` joins `require-dev`, and the README documents the entry.
+
 ## [6.2.0] — 2026-12-18
 
 ### Added

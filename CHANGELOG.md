@@ -7,6 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt signed and attested DevKit 1.14.0 and its first-party cognitive
+  complexity rule (Specification E-099). Remove only the abandoned extension
+  from the engineering lock; retain runtime dependencies and quality ceilings.
+
 ## [6.2.2] — 2026-12-21
 
 ### Added

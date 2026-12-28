@@ -24,6 +24,7 @@ final class SignalDetectorsTest extends TestCase
         yield 'path prefix' => [['path' => '/pt-BR/dashboard'], 'pt-BR'];
         yield 'path without trailing slash' => [['path' => '/pt-BR'], 'pt-BR'];
         yield 'request_uri when there is no path' => [['request_uri' => '/en/about'], 'en'];
+        yield 'request_uri with a query after the tag' => [['request_uri' => '/pt-BR?page=2'], 'pt-BR'];
         yield 'query map' => [['query' => ['lang' => 'pt-BR']], 'pt-BR'];
         yield 'query parameter in the bag' => [['lang' => 'pt-br'], 'pt-BR'];
         yield 'query map wins over the bag' => [['query' => ['lang' => 'en'], 'lang' => 'pt-BR'], 'en'];

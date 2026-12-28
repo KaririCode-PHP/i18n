@@ -43,8 +43,8 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class UrlDetector implements LocaleDetector
 {
-    /** A path that starts with a language tag segment: /pt-BR/… or /en. */
-    private const string PATH_PREFIX = '#^/([a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*)(?:/|\z)#';
+    /** A path that starts with a language tag segment: /pt-BR/…, /en or /en?page=2. */
+    private const string PATH_PREFIX = '#^/([a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*)(?:[/?]|\z)#';
 
     /** @var array<string, true> lowercase tag index */
     private readonly array $supportedIndex;

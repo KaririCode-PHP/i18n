@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Status:** Approved
 **Date:** 2026-03-08  
-**Revised:** 2026-12-18 (6.1.0: §7, the HTTP edge), 2026-12-28 (6.3.0: weights in §5)
+**Revised:** 2026-12-18 (6.1.0: §7, the HTTP edge), 2026-12-28 (6.3.0: `request_uri` in §2, weights in §5)
 
 ---
 
@@ -28,6 +28,7 @@ For HTTP requests, `Integration\LocaleMiddleware` (§7) populates `path`,
 | Key | Type | Source |
 |---|---|---|
 | `path` | `string` | Request URI path |
+| `request_uri` | `string` | Request target, read when there is no `path`: `/pt-BR/list` or `/pt-BR?page=2` |
 | `query` | `array<string, string>` | Query parameters |
 | `headers` | `array<string, string>` | HTTP headers (lowercase keys) |
 | `accept_language` | `string` | `Accept-Language` header value |

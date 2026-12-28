@@ -13,6 +13,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
   complexity rule (Specification E-099). Remove only the abandoned extension
   from the engineering lock; retain runtime dependencies and quality ceilings.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ## [6.2.2] — 2026-12-21
 
 ### Added

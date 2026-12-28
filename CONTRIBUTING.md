@@ -1,16 +1,16 @@
 # Contributing to KaririCode I18n
 
 Part of the KaririCode Framework. Contributions follow **ARFA 1.3 (Level 1)**
-and the **KaririCode Specification V4.3.3**. A pull request is mergeable only
+and the KaririCode Specification version that `composer.json` declares. A pull request is mergeable only
 when `composer check` passes.
 
 ## Requirements
 
 - PHP 8.4+ and Composer 2; ext-intl to run the ICU parity suites (they are
   skipped without it)
-- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-  1.3.1, checked against its published SHA-256; pcov or Xdebug for mutation
-  testing
+- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), the
+  release that [ci.yml](.github/workflows/ci.yml) pins by version and SHA-256;
+  pcov or Xdebug for mutation testing
 
 ```bash
 git clone https://github.com/KaririCode-PHP/i18n.git
@@ -36,7 +36,7 @@ composer security    # validate, audit of both locks, secret scan
 | SBOM | `composer sbom` | CycloneDX 1.5 written to `sbom.cdx.json` |
 
 A surviving mutant is either killed with a test or documented as equivalent
-in the QD-V433 record.
+in the newest record of [docs/quality](docs/quality).
 
 ## Code Standards
 

@@ -105,7 +105,7 @@ final class MessageTranslator implements Translator
     ): string {
         return $this->trans(
             key: $key,
-            parameters: array_merge($parameters, ['count' => $count]),
+            parameters: ['count' => $count] + $parameters,
             domain: $domain,
             locale: $locale,
         );

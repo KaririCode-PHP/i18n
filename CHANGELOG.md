@@ -67,6 +67,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `Accept-Language: fr;q=0` no longer selects French: weight 0 means that the
   client does not accept the language (RFC 9110 §12.4.2). `Q=0.5` counts as a
   weight, and a parameter whose name only ends in `q` does not.
+- `transChoice()` fills numbered arguments such as `{1}`, as `trans()` does. They
+  stayed in the text.
 - When ext-intl refuses a pattern that uses one argument with two types
   (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
   of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.

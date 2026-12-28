@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Core;
 
+use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
 use KaririCode\I18n\Core\MessageCatalog;
@@ -156,6 +157,62 @@ final class MessageResolverTest extends TestCase
     }
 
     /**
+     * French has files, but none for "admin". A page with many messages of
+     * that domain must not ask a shared cache for each of them.
+     */
+    #[Test]
+    public function aDomainThatALocaleLacksIsAskedFromTheCacheOnce(): void
+    {
+        $asked = [];
+        $loader = new ArrayLoader();
+        $loader->addMessages(Locale::of('en'), 'admin', ['a' => 'A', 'b' => 'B']);
+        $loader->addMessages(Locale::of('fr'), 'messages', ['a' => 'A français']);
+        $resolver = $this->resolver($loader, $this->emptyCache($asked));
+        $resolver->addPath('en', 'admin', 'memory://en/admin');
+        $resolver->addPath('fr', 'messages', 'memory://fr/messages');
+
+        self::assertSame(['A', 'B', 'A'], array_map(static fn(string $key): string => $resolver->resolve($key, Locale::of('fr'), 'admin'), ['a', 'b', 'a']));
+        self::assertSame(['fr:admin', 'en:admin'], $asked);
+    }
+
+    /**
+     * A path or a catalog may come after the first question.
+     */
+    #[Test]
+    public function aDomainThatALocaleGetsLaterIsFound(): void
+    {
+        $loader = new ArrayLoader();
+        $loader->addMessages(Locale::of('fr'), 'admin', ['a' => 'from the file']);
+        $resolver = $this->resolver($loader, new InMemoryCatalogCache());
+        $resolver->addPath('fr', 'messages', 'memory://fr/messages');
+        self::assertSame(['a', 'b'], [$resolver->resolve('a', Locale::of('fr'), 'admin'), $resolver->resolve('b', Locale::of('fr'), 'mail')]);
+
+        $resolver->addPath('fr', 'admin', 'memory://fr/admin');
+        $resolver->addCatalog(new MessageCatalog(Locale::of('fr'), 'mail', ['b' => 'from the catalog']));
+
+        self::assertSame('from the file', $resolver->resolve('a', Locale::of('fr'), 'admin'));
+        self::assertSame('from the catalog', $resolver->resolve('b', Locale::of('fr'), 'mail'));
+    }
+
+    /**
+     * The number of variants in use has no limit, so the resolver keeps
+     * nothing for one without files: not even that it has none.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function nothingIsKeptForAVariantWithoutFiles(): void
+    {
+        $asked = [];
+        $resolver = $this->resolver(new ArrayLoader(), $this->emptyCache($asked));
+        $resolver->addPath('fr', 'messages', 'memory://fr/messages');
+
+        $resolver->peek('a', Locale::of('fr-CA'), 'admin');
+        $resolver->peek('a', Locale::of('fr-CA'), 'admin');
+
+        self::assertSame(['fr-CA:admin', 'fr-CA:admin'], $asked);
+    }
+
+    /**
      * A catalog path no loader supports fails when it is registered, at
      * bootstrap, not when the catalog is first needed.
      */
@@ -172,7 +229,22 @@ final class MessageResolverTest extends TestCase
         }
     }
 
-    private function resolver(ArrayLoader $loader, InMemoryCatalogCache $cache): MessageResolver
+    /**
+     * @param list<string> $asked the catalogs that the resolver asks for
+     */
+    private function emptyCache(array &$asked): CatalogCache
+    {
+        $cache = self::createStub(CatalogCache::class);
+        $cache->method('get')->willReturnCallback(static function (Locale $locale, string $domain) use (&$asked): null {
+            $asked[] = $locale->tag . ':' . $domain;
+
+            return null;
+        });
+
+        return $cache;
+    }
+
+    private function resolver(ArrayLoader $loader, CatalogCache $cache): MessageResolver
     {
         return new MessageResolver(
             $loader,

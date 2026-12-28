@@ -50,6 +50,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
   domains, for every process that shares the cache, and with them the texts of the
   variants that read its files. It did nothing before. The price is one more read
   of the cache for each catalog that is read or stored.
+- A domain that a locale with files lacks is asked from the cache once, not for each
+  message.
 - `zh-Hant-TW` reads the files of `zh-Hant`, and `sr-Latn-RS` those of `sr-Latn`,
   when these exist. Before, both read the files of the plain language, which may
   be in another script.

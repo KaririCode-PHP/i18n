@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 
 use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
+use KaririCode\I18n\Exception\UnparseableCatalogException;
 use KaririCode\I18n\Core\Loader\XliffLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Group;
@@ -271,5 +272,34 @@ final class XliffLoaderTest extends TestCase
             XML);
 
         self::assertSame('[]', $this->loader->load($file, $this->locale, 'messages')->get('leak'));
+    }
+
+    /**
+     * Half a kilobyte that would become ten megabytes of text.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function aFileWhoseEntitiesMultiplyIsRefused(): void
+    {
+        $entities = '<!ENTITY e0 "0123456789">';
+        foreach (range(1, 6) as $level) {
+            $entities .= sprintf('<!ENTITY e%d "%s">', $level, str_repeat(sprintf('&e%d;', $level - 1), 10));
+        }
+        $file = $this->fixtureDir . '/entities.xlf';
+        file_put_contents($file, <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE xliff [{$entities}]>
+            <xliff version="1.2">
+              <file source-language="en" target-language="pt-BR">
+                <body>
+                  <trans-unit id="grown"><source>Grown</source><target>&e6;</target></trans-unit>
+                </body>
+              </file>
+            </xliff>
+            XML);
+
+        $this->expectException(UnparseableCatalogException::class);
+
+        $this->loader->load($file, $this->locale, 'messages');
     }
 }

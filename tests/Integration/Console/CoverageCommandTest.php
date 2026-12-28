@@ -38,7 +38,9 @@ final class CoverageCommandTest extends TestCase
 
         $strict = new BufferedOutput();
         self::assertSame(ExitCode::Failure, $console->run('i18n:coverage', new ArrayInput([]), $strict)->exitCode);
-        self::assertStringContainsString('missing  app.bye', $strict->fetch());
+        $report = $strict->fetch();
+        self::assertStringContainsString('fail  [pt-BR/en] messages: 50.00% coverage', $report);
+        self::assertStringContainsString('missing  app.bye', $report);
 
         self::assertSame(ExitCode::Success, $console->run('i18n:coverage', new ArrayInput([], ['min' => '50']), new BufferedOutput())->exitCode);
         self::assertSame(ExitCode::Failure, $console->run('i18n:coverage', new ArrayInput([], ['min' => 'all']), new BufferedOutput())->exitCode);
@@ -69,9 +71,7 @@ final class CoverageCommandTest extends TestCase
         $misspelled = $console->run('i18n:coverage', new ArrayInput([], ['domain' => 'mesages', 'min' => $minimum]), $output);
 
         self::assertSame(ExitCode::Failure, $misspelled->exitCode);
-        $text = $output->fetch();
-        self::assertStringContainsString('The reference locale en has no keys in the domain "mesages".', $text);
-        self::assertStringNotContainsString('pass', $text);
+        self::assertSame('✗ The reference locale en has no keys in the domain "mesages".', trim($output->fetch()));
         self::assertSame(ExitCode::Success, $console->run('i18n:coverage', new ArrayInput([]), new BufferedOutput())->exitCode);
     }
 }

@@ -91,6 +91,10 @@ ext-intl.
   number rendering without locale symbols (`1.5`, not `1,5`); `selectordinal` requires ext-intl.
 - ext-intl refuses a pattern that uses one argument with two types, such as `{n, plural, …}` and
   a plain `{n}`; `CldrMessageFormatter` accepts it.
+- `CldrMessageFormatter` refuses a pattern with more than 20 `plural` or `select` arguments inside
+  one another (9120, since 6.3.0). It keeps no tree: it reads a branch once for each level above
+  it, so the time grew with the depth, and a message that nests hundreds of them took seconds. A
+  tree would need more code and memory for messages that nobody writes. ext-intl has no such limit.
 
 ## References
 

@@ -136,6 +136,17 @@ final class InvalidIcuPatternException extends ConfigurationBase implements Form
         return $error;
     }
 
+    /**
+     * Only the pure PHP renderer has this limit; ext-intl nests deeper.
+     */
+    public static function nestedTooDeep(int $max, int $offset): self
+    {
+        $error = new self("ICU MessageFormat pattern error: more than {$max} nested plural or select arguments at offset {$offset}");
+        $error->offset = $offset;
+
+        return $error;
+    }
+
     public static function characterExpected(string $character, int $offset): self
     {
         $error = new self("ICU MessageFormat pattern error: expected '{$character}' at offset {$offset}");

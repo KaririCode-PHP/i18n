@@ -74,6 +74,7 @@ final class ExceptionTest extends TestCase
         yield 'icuPluralOffsetExpected' => [static fn(): I18nException => InvalidIcuPatternException::pluralOffsetExpected(19), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected plural offset at offset 19'];
         yield 'icuSelectorExpected' => [static fn(): I18nException => InvalidIcuPatternException::selectorExpected(12), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected selector at offset 12'];
         yield 'icuCharacterExpected' => [static fn(): I18nException => InvalidIcuPatternException::characterExpected(',', 4), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected \',\' at offset 4'];
+        yield 'icuNestedTooDeep' => [static fn(): I18nException => InvalidIcuPatternException::nestedTooDeep(20, 312), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: more than 20 nested plural or select arguments at offset 312'];
         yield 'icuPatternRejected' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65799), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: ext-intl rejected the pattern (code: 65799)'];
         yield 'icuArgumentWithTwoTypes' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65804), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: ext-intl rejected the pattern (code: 65804): an argument has two types; inside a plural write # or {name, number}'];
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), I18nCode::from(9123), Configuration::class, 'No formatter supports the template; register one in ChainFormatter'];
@@ -226,6 +227,7 @@ final class ExceptionTest extends TestCase
         yield 'icuPluralOffsetExpected' => [static fn(): I18nException => InvalidIcuPatternException::pluralOffsetExpected(19), ['offset' => 19]];
         yield 'icuSelectorExpected' => [static fn(): I18nException => InvalidIcuPatternException::selectorExpected(12), ['offset' => 12]];
         yield 'icuCharacterExpected' => [static fn(): I18nException => InvalidIcuPatternException::characterExpected(',', 4), ['offset' => 4, 'expected' => ',']];
+        yield 'icuNestedTooDeep' => [static fn(): I18nException => InvalidIcuPatternException::nestedTooDeep(20, 312), ['offset' => 312]];
         yield 'icuPatternRejected' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65799), ['intlCode' => 65799]];
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), []];
         yield 'poLineNotQuoted' => [static fn(): I18nException => UnparseableCatalogException::poLineNotQuoted('pt.po', 12), ['path' => 'pt.po', 'lineNumber' => 12]];

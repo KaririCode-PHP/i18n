@@ -125,7 +125,17 @@ ext-gettext is **not** required — pure PHP parser.
 
 ---
 
-## 7. Error Codes
+## 7. Messages Are Patterns
+
+A loader does not parse the messages: each one is read as a pattern when it is
+formatted, and a malformed one raises `InvalidIcuPatternException` I18N_9120 then.
+Without ext-intl, so does a message with more than 20 `plural` or `select` arguments
+inside one another (6.3.0; ADR-I18N-004). A tool that publishes the catalogs of others
+formats their messages first.
+
+---
+
+## 8. Error Codes
 
 | Code | Exception (family) | Condition |
 |---|---|---|
@@ -142,7 +152,7 @@ the failures of a loader (ADR-I18N-010).
 
 ---
 
-## 8. ARFA 1.3 Compliance
+## 9. ARFA 1.3 Compliance
 
 | Principle | How |
 |---|---|

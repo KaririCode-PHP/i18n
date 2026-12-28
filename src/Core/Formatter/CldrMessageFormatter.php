@@ -35,7 +35,9 @@ use KaririCode\I18n\ValueObject\Locale;
  * formats of a locale need ICU data. selectordinal needs ordinal rules:
  * supports() declines it and format() rejects it.
  *
- * Preconditions: format() receives templates supports() accepts.
+ * Preconditions: format() receives templates supports() accepts, with at
+ * most 20 plural or select arguments inside one another; a deeper template
+ * raises FormatterException (9120). ext-intl has no such limit.
  *
  * Thread-safety: holds only its plural rule; each call parses with its own
  * IcuMessageRenderer.

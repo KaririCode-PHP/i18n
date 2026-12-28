@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Formatter;
 
 use KaririCode\I18n\Exception\FormatterException;
 use KaririCode\I18n\Exception\I18nCode;
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
 use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
@@ -136,6 +137,50 @@ final class IcuMessageRendererTest extends TestCase
         $pattern = '{n, plural, 1 {one} other {many}}';
 
         self::assertSame(['many', 'many'], [$this->format($pattern, ['n' => 1]), $this->format($pattern, ['n' => 2])]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function patternsNestedTooDeep(): iterable
+    {
+        yield 'plural' => [self::nested('{n, plural, other {', 21)];
+        yield 'select' => [self::nested('{n, select, other {', 21)];
+        yield 'a branch that is not chosen' => ['{n, plural, =5 {' . self::nested('{n, plural, other {', 20) . '} other {x}}'];
+    }
+
+    /**
+     * Each level is read again for the level above it, so the time of a
+     * message would grow with its depth.
+     */
+    #[DataProvider('patternsNestedTooDeep')]
+    #[Group('fail-closed')]
+    #[Test]
+    public function aPatternWithMoreThanTwentyNestedArgumentsIsRefused(string $pattern): void
+    {
+        $this->expectException(InvalidIcuPatternException::class);
+        $this->expectExceptionCode(I18nCode::IcuPatternError->value);
+        $this->expectExceptionMessage('more than 20 nested plural or select arguments');
+
+        $this->format($pattern, ['n' => 1]);
+    }
+
+    #[Test]
+    public function aPatternWithTwentyNestedArgumentsIsRendered(): void
+    {
+        self::assertSame('x', $this->format(self::nested('{n, plural, other {', 20), ['n' => 1]));
+        self::assertSame('x', $this->format(self::nested('{n, select, other {', 20), ['n' => 1]));
+    }
+
+    #[Test]
+    public function argumentsSideBySideAreNotNested(): void
+    {
+        self::assertSame(str_repeat('x', 21), $this->format(str_repeat('{n, plural, other {x}}', 21), ['n' => 1]));
+    }
+
+    private static function nested(string $argument, int $levels): string
+    {
+        return str_repeat($argument, $levels) . 'x' . str_repeat('}}', $levels);
     }
 
     /**

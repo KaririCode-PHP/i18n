@@ -22,8 +22,8 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Thread-safety: mutable (the cursor); never shared.
  *
- * Side effects: none; a malformed pattern raises FormatterException
- * (9120).
+ * Side effects: none; a malformed pattern, or one with more than 20 nested
+ * plural or select arguments, raises FormatterException (9120).
  *
  * Example:
  *
@@ -51,6 +51,13 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class IcuMessageRenderer
 {
+    /**
+     * How many plural and select arguments may stand inside one another. A
+     * branch is read once for each level above it, so the limit bounds the
+     * time of a message.
+     */
+    private const int MAX_NESTING = 20;
+
     private int $position = 0;
 
     private readonly int $length;
@@ -67,6 +74,9 @@ final class IcuMessageRenderer
         $this->length = strlen($pattern);
     }
 
+    /**
+     * @throws InvalidIcuPatternException I18N_9120 when the pattern is malformed or nests more than 20 plural or select arguments
+     */
     public function render(): string
     {
         return $this->message(pound: null, depth: 0, emit: true);
@@ -311,6 +321,10 @@ final class IcuMessageRenderer
      */
     private function branches(int $depth, bool $plural): array
     {
+        if ($depth >= self::MAX_NESTING) {
+            throw InvalidIcuPatternException::nestedTooDeep(max: self::MAX_NESTING, offset: $this->position);
+        }
+
         $branches = [];
 
         while (!$this->consume('}')) {

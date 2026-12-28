@@ -17,6 +17,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
   supported language has files under its plain tag. Update: there is nothing to
   configure. Until then, map the detected locale to a supported one with
   `LocaleNegotiator::negotiate()` before you pass it to `withLocale()`.
+- Without ext-intl, a message with more than 20 `plural` or `select` arguments
+  inside one another is refused with `InvalidIcuPatternException` (I18N_9120).
+  Before, a small message could keep a process busy for seconds. This matters when
+  others edit or upload your catalogs: format their messages before you publish
+  them. With ext-intl nothing changes.
 
 ### Changed
 

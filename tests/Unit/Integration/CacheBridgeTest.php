@@ -217,6 +217,40 @@ final class CacheBridgeTest extends TestCase
     }
 
     #[Test]
+    public function aDomainThatIsStoredLaterKeepsTheOthersOfTheLocale(): void
+    {
+        $this->bridge->set(new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']));
+        $this->bridge->set(new MessageCatalog($this->ptBr, 'admin', ['a' => 'B']));
+        $this->bridge->warm([new MessageCatalog($this->ptBr, 'mail', ['a' => 'C'])]);
+
+        self::assertSame('A', $this->bridge->get($this->ptBr, 'messages')?->get('a'));
+        self::assertSame('B', $this->bridge->get($this->ptBr, 'admin')?->get('a'));
+        self::assertSame('C', $this->bridge->get($this->ptBr, 'mail')?->get('a'));
+    }
+
+    /**
+     * The marker outlives the entries, so it has no TTL.
+     */
+    #[Test]
+    public function entriesHaveTheTtlOfTheCallOrTheDefaultAndTheMarkerHasNone(): void
+    {
+        $ttls = [];
+        $backend = self::createStub(CacheInterface::class);
+        $backend->method('set')->willReturnCallback(static function (string $key, mixed $value, int|\DateInterval|null $ttl = null) use (&$ttls): bool {
+            $ttls[] = [$key, $ttl];
+
+            return true;
+        });
+        $bridge = new CacheBridge($backend, defaultTtl: 60);
+        $catalog = new MessageCatalog(Locale::of('en'), 'messages', ['a' => 'A']);
+
+        $bridge->set($catalog);
+        $bridge->set($catalog, 5);
+
+        self::assertSame([['i18n.en', null], ['i18n.en.messages', 60], ['i18n.en', null], ['i18n.en.messages', 5]], $ttls);
+    }
+
+    #[Test]
     public function aBackendThatRefusesTheMarkerStoresNoEntry(): void
     {
         $refusing = $this->inMemoryPsr16('/\Ai18n\.pt_BR\..+\z/');

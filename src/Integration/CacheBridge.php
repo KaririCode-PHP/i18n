@@ -192,18 +192,27 @@ final class CacheBridge implements CatalogCache
      */
     private static function messagesOf(mixed $entry, string $generation, Locale $locale, string $domain): ?array
     {
-        if (!is_array($entry)
-            || ($entry['format'] ?? null) !== self::FORMAT
-            || ($entry['generation'] ?? null) !== $generation
-            || ($entry['locale'] ?? null) !== $locale->tag
-            || ($entry['domain'] ?? null) !== $domain
-            || !isset($entry['messages'])
-            || !is_array($entry['messages'])
-        ) {
+        if (!is_array($entry) || !isset($entry['messages']) || !is_array($entry['messages'])) {
             return null;
         }
 
+        foreach (self::header(generation: $generation, locale: $locale, domain: $domain) as $field => $expected) {
+            if (($entry[$field] ?? null) !== $expected) {
+                return null;
+            }
+        }
+
         return $entry['messages'];
+    }
+
+    /**
+     * The fields that tell which catalog an entry holds.
+     *
+     * @return array{format: int, generation: string, locale: string, domain: string}
+     */
+    private static function header(string $generation, Locale $locale, string $domain): array
+    {
+        return ['format' => self::FORMAT, 'generation' => $generation, 'locale' => $locale->tag, 'domain' => $domain];
     }
 
     /**
@@ -216,13 +225,7 @@ final class CacheBridge implements CatalogCache
             $messages[$key] = $catalog->get($key) ?? '';
         }
 
-        return [
-            'format' => self::FORMAT,
-            'generation' => $generation,
-            'locale' => $catalog->locale()->tag,
-            'domain' => $catalog->domain(),
-            'messages' => $messages,
-        ];
+        return [...self::header(generation: $generation, locale: $catalog->locale(), domain: $catalog->domain()), 'messages' => $messages];
     }
 
     /**

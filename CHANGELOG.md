@@ -43,6 +43,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `CacheBridge` stores catalogs in every PSR-16 cache: its keys no longer hold
   `:`, a reserved character that made `kariricode/cache` refuse them. Entries of
   earlier releases are not read and end with their TTL.
+- `CacheBridge` also stores catalogs in a cache that names the parameters of `set()`
+  in its own way, as PSR-16 allows. PHP refused the call, and the bridge took this
+  for a cache that does not answer.
 - `CacheBridge::invalidateLocale()` invalidates the catalogs of the locale in all
   domains, for every process that shares the cache, and with them the texts of the
   variants that read its files. It did nothing before. The price is one more read

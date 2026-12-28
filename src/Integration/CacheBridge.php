@@ -138,11 +138,12 @@ final class CacheBridge implements CatalogCache
     {
         try {
             $generation = $this->generation($catalog->locale()) ?? $this->newGeneration($catalog->locale());
-            $this->psr16->set(
-                key: self::cacheKey($catalog->locale(), $catalog->domain()),
-                value: self::entry($catalog, $generation),
-                ttl: $ttl ?? $this->defaultTtl,
-            );
+            // By position: PSR-16 fixes the order of the parameters, and a cache may name them in its own way.
+            $this->psr16->set(...[
+                self::cacheKey($catalog->locale(), $catalog->domain()),
+                self::entry($catalog, $generation),
+                $ttl ?? $this->defaultTtl,
+            ]);
         } catch (\Throwable) {
             // Cache write failures are silent — MessageResolver falls back to disk
         }

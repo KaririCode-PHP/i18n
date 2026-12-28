@@ -272,6 +272,20 @@ final class CacheBridgeTest extends TestCase
         self::assertSame([['i18n.en', null], ['i18n.en.messages', 60], ['i18n.en', null], ['i18n.en.messages', 5]], $ttls);
     }
 
+    /**
+     * PSR-16 fixes the order of the parameters; a class may name them in its
+     * own way.
+     */
+    #[Test]
+    public function aBackendWithParameterNamesOfItsOwnStoresTheEntry(): void
+    {
+        $bridge = new CacheBridge($this->psr16WithOtherParameterNames());
+
+        $bridge->set(new MessageCatalog($this->ptBr, 'messages', ['a' => 'A']), 60);
+
+        self::assertSame('A', $bridge->get($this->ptBr, 'messages')?->get('a'));
+    }
+
     #[Test]
     public function aBackendThatRefusesTheMarkerStoresNoEntry(): void
     {
@@ -352,6 +366,61 @@ final class CacheBridgeTest extends TestCase
         $bridge->invalidate($this->ptBr, 'messages');
         $bridge->invalidateLocale($this->ptBr);
         $this->addToAssertionCount(1);
+    }
+
+    private function psr16WithOtherParameterNames(): CacheInterface
+    {
+        return new class implements CacheInterface {
+            /** @var array<string, mixed> */
+            private array $items = [];
+
+            public function get(string $id, mixed $fallback = null): mixed
+            {
+                return $this->items[$id] ?? $fallback;
+            }
+
+            public function set(string $id, mixed $data, int|\DateInterval|null $lifetime = null): bool
+            {
+                $this->items[$id] = $data;
+
+                return true;
+            }
+
+            public function delete(string $id): bool
+            {
+                unset($this->items[$id]);
+
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                $this->items = [];
+
+                return true;
+            }
+
+            public function getMultiple(iterable $ids, mixed $fallback = null): iterable
+            {
+                return [];
+            }
+
+            /** @param iterable<mixed, mixed> $items */
+            public function setMultiple(iterable $items, int|\DateInterval|null $lifetime = null): bool
+            {
+                return false;
+            }
+
+            public function deleteMultiple(iterable $ids): bool
+            {
+                return false;
+            }
+
+            public function has(string $id): bool
+            {
+                return isset($this->items[$id]);
+            }
+        };
     }
 
     /**

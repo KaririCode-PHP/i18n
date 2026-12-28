@@ -29,14 +29,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
   request in `pt-BR` that has no files of its own. If your loader or the catalogs
   you store in the cache hold other texts for a variant, register a path for that
   variant too.
-- Adopt signed and attested DevKit 1.14.2 and its first-party cognitive
-  complexity rule (Specification E-099). Remove only the abandoned extension
-  from the engineering lock; retain runtime dependencies and quality ceilings.
 - The tests that check a refusal form the PHPUnit group `fail-closed`, and
   `composer security` runs it.
 - `composer.json` suggests ext-dom, which `XliffLoader` needs with ext-simplexml.
-- SECURITY.md supports 6.x only and names the property `$tag` of
-  `InvalidLocaleException`.
+- Security fixes go to 6.x only: SECURITY.md no longer lists 5.x as supported.
+- CI checks the code with KaririCode DevKit 1.14.2, whose own limit on cognitive
+  complexity (Specification E-099) replaces an abandoned package. Nothing changes
+  at run time.
 
 ### Fixed
 
@@ -97,7 +96,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
   only in part. When others upload your catalogs, refuse a file with a
   `<!DOCTYPE`.
 - The README opens with what the library is for, its use cases and its feature
-  families (Specification 4.11.0 §17.2, E-101).
+  families (Specification 4.11.0 §17.2, E-101), and its first example runs as it
+  is. So does the example in the docblock of every public type.
+- The README names more limits: one type for an argument with ext-intl, 20 nested
+  `plural` or `select` arguments without it, empty texts, which do not fall back,
+  and the plural rule of a message that comes from a fallback locale.
 
 ## [6.2.2] — 2026-12-21
 

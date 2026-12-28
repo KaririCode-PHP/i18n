@@ -118,6 +118,7 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
         yield 'missing simple arg' => ['en', 'Hi {name}, {n, plural, one {# msg} other {# msgs}}', ['n' => 1]];
         yield 'missing select arg' => ['en', '{g, select, a {A} other {O}}', []];
         yield 'positional args' => ['en', '{0} got {1, plural, one {# vote} other {# votes}}', ['Ann', 3]];
+        yield 'digits as a selector' => ['en', '{n, plural, 1 {one} other {many}}', ['n' => 1]];
         yield 'duplicate selector' => ['en', '{n, plural, one {x} one {y} other {z}}', ['n' => 1]];
         yield 'number arg' => ['en', '{n, plural, other {{n, number}}}', ['n' => 123]];
         yield 'ru few' => ['ru', $books, ['n' => 22]];

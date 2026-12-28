@@ -127,6 +127,18 @@ final class IcuMessageRendererTest extends TestCase
     }
 
     /**
+     * "1" is not "=1": like any keyword that the language does not use, it
+     * is never chosen.
+     */
+    #[Test]
+    public function aPluralSelectorOfDigitsIsAKeywordThatNeverMatches(): void
+    {
+        $pattern = '{n, plural, 1 {one} other {many}}';
+
+        self::assertSame(['many', 'many'], [$this->format($pattern, ['n' => 1]), $this->format($pattern, ['n' => 2])]);
+    }
+
+    /**
      * @param array<array-key, mixed> $parameters
      */
     private function format(string $pattern, array $parameters): string

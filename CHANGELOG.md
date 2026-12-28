@@ -57,6 +57,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - When ext-intl refuses a pattern that uses one argument with two types
   (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
   of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.
+- Without ext-intl, a plural with a selector of digits, `1 {…}` where `=1 {…}` was
+  meant, uses the `other` branch, as ext-intl does. It ended in a `TypeError`.
 - `i18n:coverage` exits 1 and says so when the reference locale has no key in the
   domain. A misspelled `--domain` passed with 100% before.
 

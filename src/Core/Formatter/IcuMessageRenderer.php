@@ -257,11 +257,13 @@ final class IcuMessageRenderer
     /**
      * The offset of the first "=N" branch that matches the value, if any.
      *
-     * @param array<string, int> $branches
+     * @param array<array-key, int> $branches
      */
     private static function explicitBranch(array $branches, int|float $value): ?int
     {
         foreach ($branches as $selector => $branchStart) {
+            $selector = (string) $selector;
+
             if (str_starts_with($selector, '=') && (float) substr($selector, 1) === (float) $value) {
                 return $branchStart;
             }
@@ -302,9 +304,10 @@ final class IcuMessageRenderer
     /**
      * Read "selector {branch}" pairs up to and including the argument's
      * closing '}'. Returns each selector's branch offset and, separately,
-     * the offset of the mandatory "other" branch.
+     * the offset of the mandatory "other" branch. A selector of digits, such
+     * as "1", is an integer key: PHP stores it so.
      *
-     * @return array{array<string, int>, int}
+     * @return array{array<array-key, int>, int}
      */
     private function branches(int $depth, bool $plural): array
     {

@@ -108,6 +108,8 @@ No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 - Keep PHP catalogs inside the deployment; use JSON, XLIFF or gettext for
   catalogs that others edit or upload.
 - Build `CookieDetector` with the supported locales.
+- Mark a page whose language came from a cookie `Cache-Control: private`, or add
+  `Cookie` to its `Vary`: `LocaleMiddleware` names only `Accept-Language`.
 - Escape translated text for the sink that receives it.
 - Never use request data as a translation key.
 - Point `CacheBridge` at a backend that untrusted parties cannot write.

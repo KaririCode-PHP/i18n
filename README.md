@@ -444,8 +444,8 @@ $locale = $chain->detect($context); // → Locale("pt-BR") — URL wins
 framework's Localization slot: it builds the context bag from the request
 (headers, path, query, cookies), puts the `Locale` on the `locale`
 attribute (pass it to `withLocale()`), and labels the response with `Content-Language` and
-`Vary: Accept-Language`, so a cache keeps one copy per language
-([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
+`Vary: Accept-Language`, so a cache keeps apart the languages that this header
+chose ([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
 
 ```php
 use KaririCode\I18n\Core\Detector\{DefaultDetector, DetectorChain, HeaderDetector};
@@ -482,7 +482,9 @@ echo $response->getHeaderLine('Vary'), "\n";              // Accept-Language
 
 A `Content-Language` the handler set is kept; 204 and 304 get none, and
 the 304 keeps the Vary. With a chain that reads no Accept-Language, pass
-`vary: false`.
+`vary: false`. `Vary` does not name the cookie: when the chain reads one, as the
+provider's does, mark the page `Cache-Control: private` or add `Cookie` to its
+`Vary`, or a shared cache gives the language of one visitor to another.
 
 ## Fallback chain
 

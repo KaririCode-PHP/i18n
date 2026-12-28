@@ -50,6 +50,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- `LocaleMiddleware` names `Accept-Language` in `Vary`, never the cookie. When
+  your chain reads a cookie, as the provider's does, and a shared cache serves
+  your pages, mark them `Cache-Control: private` or add `Cookie` to their `Vary`;
+  otherwise the cache can give the language of one visitor to another.
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
 

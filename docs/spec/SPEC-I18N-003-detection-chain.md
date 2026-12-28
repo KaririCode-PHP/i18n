@@ -121,7 +121,9 @@ Localization slot (ADR-I18N-011). Per request it MUST:
    (RFC 9110 §8.5, §15.4.5);
 5. add `Accept-Language` to `Vary`, unless `Vary` lists it or is `*`
    (RFC 9110 §12.5.5); an application whose chain reads no Accept-Language
-   turns this off with `vary: false`.
+   turns this off with `vary: false`. `Vary` never names the cookie: an
+   application whose chain reads one marks the response private or adds
+   `Cookie` itself.
 
 A failure thrown past the middleware reaches the error boundary
 unlabelled. The HTTP types stay in `Integration`: the core and the

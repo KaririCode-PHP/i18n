@@ -24,9 +24,11 @@ use Psr\Http\Server\RequestHandlerInterface;
  * default, on the `locale` attribute, and labels the response the handler
  * returns: `Content-Language` with the locale's tag, unless the handler
  * set one or the response has no content (204, 304), and `Accept-Language`
- * in `Vary`, so a cache keeps one copy per language instead of serving
- * the first one to every client (RFC 9110 §12.5.5). A failure thrown past
- * it reaches the error boundary unlabelled.
+ * in `Vary`, so a cache keeps apart the languages that this field chose
+ * instead of serving the first one to every client (RFC 9110 §12.5.5).
+ * `Vary` does not name the cookie: when the detector reads one, the
+ * application marks the response private or adds `Cookie`. A failure thrown
+ * past it reaches the error boundary unlabelled.
  *
  * Preconditions: the detector answers with supported locales (the
  * detectors negotiate against the supported set); `$vary` is false only

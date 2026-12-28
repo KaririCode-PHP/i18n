@@ -143,6 +143,29 @@ final class XliffLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
+    /**
+     * The next parser of the application must find libxml as it left it.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function aMalformedFileIsRefusedWithItsLineAndLeavesNoErrorBehind(): void
+    {
+        $file = $this->fixtureDir . '/bad.xlf';
+        file_put_contents($file, "<?xml version=\"1.0\"?>\n<xliff>\n<file></xliff>");
+        $previous = libxml_use_internal_errors(false);
+
+        try {
+            $this->loader->load($file, $this->locale, 'messages');
+            self::fail('The malformed file was read.');
+        } catch (UnparseableCatalogException $error) {
+            self::assertSame(['path' => $file, 'line' => 3], ['path' => $error->path, 'line' => $error->lineNumber]);
+            self::assertSame([], libxml_get_errors());
+            self::assertFalse(libxml_use_internal_errors());
+        } finally {
+            libxml_use_internal_errors($previous);
+        }
+    }
+
     #[Test]
     public function throwsOnMissingFile(): void
     {

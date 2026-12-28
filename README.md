@@ -134,10 +134,9 @@ A class that implements `Loader` adds a source of your own.
 
 - **PSR-15**: a middleware that puts the locale on the request and sets
   `Content-Language` and `Vary`. [In the HTTP pipeline](#in-the-http-pipeline)
-- **PSR-16**: share parsed catalogs between workers, through a cache that
-  accepts `:` in its keys, which `kariricode/cache` does not
-  ([Limits](#limits)). Without a shared cache, they stay in process memory.
-  [Ecosystem](#ecosystem)
+- **PSR-16**: share parsed catalogs between workers, through any PSR-16 cache,
+  such as `kariricode/cache`. Without a shared cache, they stay in process
+  memory. [Ecosystem](#ecosystem)
 - **PSR-14**: events for a loaded catalog, a fallback and a missing key.
   [Ecosystem](#ecosystem)
 - **Containers and the console**: a service provider for the containers of
@@ -562,25 +561,29 @@ Elsewhere, register `TranslationServiceProvider` with a configured
 - The translated text is not escaped, and a missing key comes back as it was given: escape the output, and never use request data as a key ([SECURITY.md](SECURITY.md#threat-model)).
 - Coverage compares keys, not texts. An XLIFF unit without a target counts as translated, because its source text is used. When the reference locale has no catalog for the domain, such as a misspelled `--domain`, there is nothing to compare and the report says 100% ([SPEC-I18N-001](docs/spec/SPEC-I18N-001-coverage-auditor.md)).
 - The default detection reads `Accept-Language` before the cookie, so a language saved in a cookie does not win over a browser that sends a supported one. Put the saved choice in the URL, or build a chain without `HeaderDetector` or with a detector of your own ([SPEC-I18N-003](docs/spec/SPEC-I18N-003-detection-chain.md)).
-- `CacheBridge` uses `:` in its keys, a character that PSR-16 reserves. A cache that applies the rule, such as the `SimpleCache` of `kariricode/cache`, refuses every key; the bridge ignores the refusal, so catalogs are read from their files again. Pass a `CatalogCache` of your own, or a PSR-16 cache that accepts `:` ([ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md)).
-- A long-running worker keeps the catalogs it has loaded; after a change to the files or to the shared cache, restart it ([ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md)).
+- A long-running worker keeps the catalogs it has loaded; after a change to the files, invalidate the shared cache and restart the worker ([ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md)).
 - Most methods take a `Locale`, built with `Locale::of()`; the optional `locale` argument of `trans()`, `transChoice()` and `has()` is a string tag, and it is not checked against the supported locales ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
 
 ## Ecosystem
 
 ### PSR-16 cache
 
-The keys look like `i18n:pt-BR:messages`, so the cache must accept `:`. One that
-refuses it, `kariricode/cache` included, stores nothing and reports no error
-([Limits](#limits)).
+Any PSR-16 cache serves: the keys, such as `i18n.pt_BR.messages`, have only the
+characters and the length that the standard guarantees. After a change to the
+files of a locale, `invalidateLocale()` makes its stored catalogs misses in every
+domain, for all the processes that share the cache. A failing cache is a miss and
+reports no error.
 
 ```php
 // illustrative — $psrCache comes from your application or an earlier example
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\Provider\I18nServiceProvider;
+use KaririCode\I18n\ValueObject\Locale;
 
 $cache = new CacheBridge($psrCache, defaultTtl: 3600);
 $provider = I18nServiceProvider::create($config, $cache);
+
+$cache->invalidateLocale(Locale::of('pt-BR'));
 
 // Catalogs are stored as plain arrays and validated again on read; nothing
 // is unserialized. Entries that do not match are misses (ADR-I18N-003).

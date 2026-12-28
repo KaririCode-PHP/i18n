@@ -20,22 +20,30 @@ use Psr\SimpleCache\CacheInterface;
 /**
  * Shares built catalogs between workers through a PSR-16 cache, so each
  * worker does not parse the same translation files again. A catalog is
- * stored as a plain array (format version, locale tag, domain, messages)
- * under "i18n:{tag}:{domain}" and rebuilt through MessageCatalog on
- * read, which validates every message again. Nothing is unserialized (Spec
- * V4.3.3 §23.4): an entry of another format, locale or domain, or that fails
- * validation, is a miss.
+ * stored as a plain array (format version, generation, locale tag, domain,
+ * messages) and rebuilt through MessageCatalog on read, which validates
+ * every message again. Nothing is unserialized (Spec V4.3.3 §23.4): an entry
+ * of another format, generation, locale or domain, or that fails validation,
+ * is a miss.
  *
- * Preconditions: the backend stores arrays (PSR-16 requires any
- * serializable value) and accepts ":" in a key, which PSR-16 reserves; a
- * backend that refuses it, such as the SimpleCache of kariricode/cache,
- * stores nothing.
+ * The key is "i18n.{posix tag}.{domain}", such as "i18n.pt_BR.messages", or
+ * "i18n." and 40 characters of a SHA-256 digest when the readable key has a
+ * character or a length that PSR-16 does not guarantee. The key without the
+ * domain holds the generation of the locale, a random text that each of its
+ * entries repeats: invalidateLocale() deletes it, and every entry of the
+ * locale becomes a miss for all the processes that share the backend.
+ *
+ * Preconditions: the backend stores arrays, as PSR-16 requires. A backend
+ * that expires values without a TTL ends the entries of a locale with its
+ * generation.
  *
  * Thread-safety: holds only the backend and the default TTL.
  *
  * Side effects: reads and writes the backend; a failing backend is a miss
- * or a skipped write, never an error. invalidateLocale() cannot enumerate
- * PSR-16 keys and leaves entries to expire.
+ * or a skipped write, never an error. The generation costs one more read for
+ * each get() and set(), one for each locale in warm(), and a write the first
+ * time. The entries that invalidateLocale() leaves behind take space until
+ * their TTL ends.
  *
  * Example:
  *
@@ -70,8 +78,11 @@ use Psr\SimpleCache\CacheInterface;
  * $cache = new CacheBridge($psr16, defaultTtl: 86400);
  * $cache->set(new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay']));
  *
- * assert(array_keys($psr16->items) === ['i18n:en:messages']);
+ * assert(array_keys($psr16->items) === ['i18n.en', 'i18n.en.messages']);
  * assert($cache->get(Locale::of('en'), 'messages')?->stats()->fromCache === true);
+ *
+ * $cache->invalidateLocale(Locale::of('en'));
+ * assert($cache->get(Locale::of('en'), 'messages') === null);
  * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §23.4. ARFA 1.3 P4: any PSR-16
@@ -83,10 +94,13 @@ use Psr\SimpleCache\CacheInterface;
  */
 final class CacheBridge implements CatalogCache
 {
-    private const string KEY_PREFIX = 'i18n:';
+    private const string KEY_PREFIX = 'i18n.';
+
+    /** The keys that PSR-16 makes every backend accept. */
+    private const string PORTABLE_KEY = '/\A[A-Za-z0-9_.]{1,64}\z/';
 
     /** Version of the stored array; entries of another version are misses. */
-    private const int FORMAT = 1;
+    private const int FORMAT = 2;
 
     public function __construct(
         private readonly CacheInterface $psr16,
@@ -97,7 +111,13 @@ final class CacheBridge implements CatalogCache
     public function get(Locale $locale, string $domain): ?MessageCatalogContract
     {
         try {
-            $messages = self::messagesOf(entry: $this->psr16->get($this->cacheKey($locale, $domain)), locale: $locale, domain: $domain);
+            $generation = $this->generation($locale);
+            $messages = $generation === null ? null : self::messagesOf(
+                entry: $this->psr16->get(self::cacheKey($locale, $domain)),
+                generation: $generation,
+                locale: $locale,
+                domain: $domain,
+            );
         } catch (\Throwable) {
             return null; // Never let cache failures break translation
         }
@@ -117,10 +137,10 @@ final class CacheBridge implements CatalogCache
     public function set(MessageCatalogContract $catalog, ?int $ttl = null): void
     {
         try {
-            // Positional: PSR-16 implementations may name their parameters differently.
+            $generation = $this->generation($catalog->locale()) ?? $this->newGeneration($catalog->locale());
             $this->psr16->set(
-                key: $this->cacheKey($catalog->locale(), $catalog->domain()),
-                value: $this->entry($catalog),
+                key: self::cacheKey($catalog->locale(), $catalog->domain()),
+                value: self::entry($catalog, $generation),
                 ttl: $ttl ?? $this->defaultTtl,
             );
         } catch (\Throwable) {
@@ -132,7 +152,7 @@ final class CacheBridge implements CatalogCache
     public function invalidate(Locale $locale, string $domain): void
     {
         try {
-            $this->psr16->delete($this->cacheKey($locale, $domain));
+            $this->psr16->delete(self::cacheKey($locale, $domain));
         } catch (\Throwable) {
         }
     }
@@ -140,19 +160,25 @@ final class CacheBridge implements CatalogCache
     #[\Override]
     public function invalidateLocale(Locale $locale): void
     {
-        // PSR-16 has no prefix-delete; best-effort via known domains
-        // Application should call invalidate() per domain explicitly for full cleanup
+        try {
+            $this->psr16->delete(self::generationKey($locale));
+        } catch (\Throwable) {
+        }
     }
 
     #[\Override]
     public function warm(array $catalogs, ?int $ttl = null): void
     {
         $values = [];
-        foreach ($catalogs as $catalog) {
-            $values[$this->cacheKey($catalog->locale(), $catalog->domain())] = $this->entry($catalog);
-        }
+        $generations = [];
 
         try {
+            foreach ($catalogs as $catalog) {
+                $locale = $catalog->locale();
+                $generations[$locale->tag] ??= $this->generation($locale) ?? $this->newGeneration($locale);
+                $values[self::cacheKey($locale, $catalog->domain())] = self::entry($catalog, $generations[$locale->tag]);
+            }
+
             $this->psr16->setMultiple($values, $ttl ?? $this->defaultTtl);
         } catch (\Throwable) {
         }
@@ -160,14 +186,15 @@ final class CacheBridge implements CatalogCache
 
     /**
      * The messages of a stored entry, or null when the entry is not a
-     * current-format array for this locale and domain.
+     * current-format array of this generation, locale and domain.
      *
      * @return array<array-key, mixed>|null
      */
-    private static function messagesOf(mixed $entry, Locale $locale, string $domain): ?array
+    private static function messagesOf(mixed $entry, string $generation, Locale $locale, string $domain): ?array
     {
         if (!is_array($entry)
             || ($entry['format'] ?? null) !== self::FORMAT
+            || ($entry['generation'] ?? null) !== $generation
             || ($entry['locale'] ?? null) !== $locale->tag
             || ($entry['domain'] ?? null) !== $domain
             || !isset($entry['messages'])
@@ -180,20 +207,66 @@ final class CacheBridge implements CatalogCache
     }
 
     /**
-     * @return array{format: int, locale: string, domain: string, messages: array<string, string>}
+     * @return array{format: int, generation: string, locale: string, domain: string, messages: array<string, string>}
      */
-    private function entry(MessageCatalogContract $catalog): array
+    private static function entry(MessageCatalogContract $catalog, string $generation): array
     {
         $messages = [];
         foreach ($catalog->keys() as $key) {
             $messages[$key] = $catalog->get($key) ?? '';
         }
 
-        return ['format' => self::FORMAT, 'locale' => $catalog->locale()->tag, 'domain' => $catalog->domain(), 'messages' => $messages];
+        return [
+            'format' => self::FORMAT,
+            'generation' => $generation,
+            'locale' => $catalog->locale()->tag,
+            'domain' => $catalog->domain(),
+            'messages' => $messages,
+        ];
     }
 
-    private function cacheKey(Locale $locale, string $domain): string
+    /**
+     * The generation that the valid entries of the locale repeat, or null
+     * when it has none: nothing was stored, or the locale was invalidated.
+     */
+    private function generation(Locale $locale): ?string
     {
-        return self::KEY_PREFIX . $locale->tag . ':' . $domain;
+        return self::textOrNull($this->psr16->get(self::generationKey($locale)));
+    }
+
+    private static function textOrNull(mixed $value): ?string
+    {
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * Stores a new generation for the locale. It is random, so the entries
+     * of an earlier generation never become valid again.
+     */
+    private function newGeneration(Locale $locale): string
+    {
+        $generation = bin2hex(random_bytes(16));
+        $this->psr16->set(self::generationKey($locale), $generation);
+
+        return $generation;
+    }
+
+    private static function generationKey(Locale $locale): string
+    {
+        return self::portableKey($locale->toPosix());
+    }
+
+    private static function cacheKey(Locale $locale, string $domain): string
+    {
+        return self::portableKey($locale->toPosix() . '.' . $domain);
+    }
+
+    private static function portableKey(string $name): string
+    {
+        $key = self::KEY_PREFIX . $name;
+
+        return preg_match(self::PORTABLE_KEY, $key) === 1
+            ? $key
+            : self::KEY_PREFIX . substr(string: hash(algo: 'sha256', data: $name), offset: 0, length: 40);
     }
 }

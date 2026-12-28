@@ -13,6 +13,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
   complexity rule (Specification E-099). Remove only the abandoned extension
   from the engineering lock; retain runtime dependencies and quality ceilings.
 
+### Fixed
+
+- `CacheBridge` stores catalogs in every PSR-16 cache: its keys no longer hold
+  `:`, a reserved character that made `kariricode/cache` refuse them. Entries of
+  earlier releases are not read and end with their TTL.
+- `CacheBridge::invalidateLocale()` invalidates the catalogs of the locale in all
+  domains, for every process that shares the cache. It did nothing before.
+
 ### Documentation
 
 - The README opens with what the library is for, its use cases and its feature

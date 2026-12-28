@@ -93,6 +93,41 @@ extension=intl
 
 ## Usage
 
+Save this as `demo.php` beside `composer.json` and run `php demo.php`. The example creates its own temporary JSON catalog and removes it afterward.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use KaririCode\I18n\Provider\I18nServiceProvider;
+
+$catalog = sys_get_temp_dir() . '/messages-' . bin2hex(random_bytes(8)) . '.json';
+try {
+    file_put_contents($catalog, json_encode([
+        'welcome' => 'Welcome, {name}!',
+        'items' => '{count, plural, one {# item} other {# items}}',
+    ], JSON_THROW_ON_ERROR));
+
+    $translator = I18nServiceProvider::create([
+        'default_locale' => 'en',
+        'supported_locales' => ['en'],
+        'translation_paths' => ['en' => ['messages' => $catalog]],
+    ])->translator();
+
+    $message = $translator->trans('welcome', ['name' => 'Alice']);
+    assert($message === 'Welcome, Alice!');
+    assert($translator->transChoice('items', 3) === '3 items');
+    echo $message, PHP_EOL;
+} finally {
+    unlink($catalog);
+}
+```
+
+### Using application files
+
 ```php
 // illustrative — reads files of your application
 use KaririCode\I18n\Provider\I18nServiceProvider;

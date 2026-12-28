@@ -31,7 +31,29 @@ use KaririCode\I18n\ValueObject\Locale;
  * Side effects: loads the catalogs; lines to Output.
  *
  * Example:
- *     php bin/console i18n:coverage --reference=en --domain=messages --min=95
+ *
+ * ```php
+ * use KaririCode\Console\Core\Input\ArrayInput;
+ * use KaririCode\Console\Core\Output\BufferedOutput;
+ * use KaririCode\Console\Enum\ExitCode;
+ * use KaririCode\I18n\Core\CoverageAnalyzer;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\Integration\Console\CoverageCommand;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $catalogs = [
+ *     'en' => new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay', 'back' => 'Back']),
+ *     'pt-BR' => new MessageCatalog(Locale::of('pt-BR'), 'messages', ['pay' => 'Pagar']),
+ * ];
+ * $command = new CoverageCommand(new CoverageAnalyzer(
+ *     [Locale::of('en'), Locale::of('pt-BR')],
+ *     static fn (Locale $locale) => $catalogs[$locale->tag] ?? null,
+ * ));
+ * $output = new BufferedOutput();
+ * $exit = $command->execute(new ArrayInput(options: ['min' => '95']), $output);
+ *
+ * assert($exit === ExitCode::Failure && str_contains($output->fetch(), 'missing  back'));
+ * ```
  *
  * References: ADR-I18N-012; Coverage auditor (README). ARFA 1.3 P4: the
  * console types stay in this edge.

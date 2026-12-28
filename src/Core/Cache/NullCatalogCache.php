@@ -23,7 +23,16 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $provider = I18nServiceProvider::create($config, new NullCatalogCache());
+ * ```php
+ * use KaririCode\I18n\Core\Cache\NullCatalogCache;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $cache = new NullCatalogCache();
+ * $cache->set(new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay']));
+ *
+ * assert($cache->get(Locale::of('en'), 'messages') === null);
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §5 (Null Object). ARFA 1.3 P1: no
  * state.

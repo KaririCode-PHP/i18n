@@ -35,7 +35,17 @@ use KaririCode\I18n\ValueObject\PluralOperands;
  *
  * Example:
  *
- *     $category = (new CldrPluralEngine())->categorize(1.5, Locale::of('fr'));
+ * ```php
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\Enum\PluralCategory;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $rules = new CldrPluralEngine();
+ *
+ * assert($rules->categorize(1.5, Locale::of('fr')) === PluralCategory::One);
+ * assert($rules->categorize(1.5, Locale::of('en')) === PluralCategory::Other);
+ * assert($rules->categorize(3, Locale::of('ar')) === PluralCategory::Few);
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no ext-intl
  * needed.

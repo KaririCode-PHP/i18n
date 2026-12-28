@@ -29,7 +29,17 @@ use KaririCode\I18n\Provider\I18nServiceProvider;
  *
  * Example:
  *
- *     $translator = ConfiguratorBridge::build($config->get('i18n'));
+ * ```php
+ * use KaririCode\I18n\Integration\ConfiguratorBridge;
+ *
+ * $translator = ConfiguratorBridge::build([
+ *     'default_locale' => 'pt-BR',
+ *     'supported_locales' => ['pt-BR'],
+ * ]);
+ *
+ * assert($translator->locale()->tag === 'pt-BR');
+ * assert($translator->trans('Olá, {name}', ['name' => 'Ana']) === 'Olá, Ana');
+ * ```
  *
  * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P4: a plain array, no
  * hard dependency.

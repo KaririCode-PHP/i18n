@@ -26,11 +26,19 @@ namespace KaririCode\I18n\Exception;
  *
  * Example:
  *
- *     try {
- *         $text = $formatter->format($pattern, ['n' => 3], $locale);
- *     } catch (FormatterException $e) {
- *         $logger->error($e->getMessage()); // the rule and the offset, never the pattern
- *     }
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\ChainFormatter;
+ * use KaririCode\I18n\Exception\FormatterException;
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     ChainFormatter::create()->format('{n, plural, one {#}}', ['n' => 3], Locale::of('en'));
+ * } catch (FormatterException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::IcuPatternError);
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; ICU MessageFormat; Spec V4.3.3
  * §8.4.

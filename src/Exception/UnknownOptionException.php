@@ -23,8 +23,19 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `I18nConfiguration::fromConfig(['locale' => 'en'])` throws
- * notAmong([...]).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Configuration\I18nConfiguration;
+ * use KaririCode\I18n\Exception\UnknownOptionException;
+ *
+ * try {
+ *     I18nConfiguration::fromConfig(['locale' => 'en']);
+ * } catch (UnknownOptionException $refused) {
+ * }
+ *
+ * assert(isset($refused) && in_array('default_locale', $refused->known, true));
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4
  * (Configuration family).

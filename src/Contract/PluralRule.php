@@ -22,7 +22,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $category = $rule->categorize(2, Locale::of('pt-BR'));
+ * ```php
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\Enum\PluralCategory;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $rule = new CldrPluralEngine();
+ *
+ * assert($rule->appliesTo(Locale::of('pt-BR')));
+ * assert($rule->categorize(1, Locale::of('en')) === PluralCategory::One);
+ * assert($rule->categorize(2, Locale::of('en')) === PluralCategory::Other);
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: numbers and
  * locales only.

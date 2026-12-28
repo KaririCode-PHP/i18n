@@ -38,7 +38,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = (new GetTextLoader())->load(__DIR__ . '/lang/pt_BR.po', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\GetTextLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-' . getmypid() . '.po';
+ * file_put_contents($path, "msgid \"Pay\"\nmsgstr \"Pagar\"\n");
+ *
+ * $catalog = new GetTextLoader()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('Pay') === 'Pagar');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: no extension
  * required.

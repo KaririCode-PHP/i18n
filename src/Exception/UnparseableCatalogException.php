@@ -24,8 +24,24 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `(new JsonLoader())->load('lang/pt.json', Locale::of('pt'),
- * 'messages')` on '{' throws invalidJson('lang/pt.json', $e).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Loader\GetTextLoader;
+ * use KaririCode\I18n\Exception\UnparseableCatalogException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-bad-' . getmypid() . '.po';
+ * file_put_contents($path, "msgid Pay\n");
+ *
+ * try {
+ *     new GetTextLoader()->load($path, Locale::of('pt'), 'messages');
+ * } catch (UnparseableCatalogException $refused) {
+ * }
+ * unlink($path);
+ *
+ * assert(isset($refused) && $refused->lineNumber === 1);
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-009, ADR-I18N-010; GNU gettext PO
  * format; RFC 8259.

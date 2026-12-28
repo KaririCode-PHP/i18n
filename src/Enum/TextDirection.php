@@ -18,7 +18,14 @@ namespace KaririCode\I18n\Enum;
  *
  * Example:
  *
- *     $dir = Locale::of('ar')->textDirection()->htmlAttribute();
+ * ```php
+ * use KaririCode\I18n\Enum\TextDirection;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $direction = Locale::of('ar')->textDirection();
+ *
+ * assert($direction === TextDirection::Rtl && $direction->htmlAttribute() === 'rtl');
+ * ```
  *
  * References: ADR-I18N-001; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
  * P4: no output format assumed.

@@ -37,12 +37,33 @@ use Psr\Http\Server\RequestHandlerInterface;
  *
  * Example:
  *
- *     $default = Locale::of('en');
- *     $chain = (new DetectorChain())
- *         ->add(new UrlDetector(['pt-BR', 'en']))
- *         ->add(new HeaderDetector(new LocaleNegotiator($default), [Locale::of('pt-BR'), $default]));
- *     $middleware = new LocaleMiddleware($chain, $default);
- *     // GET /orders, Accept-Language: pt-BR, en;q=0.5 → Content-Language: pt-BR, Vary: Accept-Language
+ * ```php
+ * use KaririCode\I18n\Core\Detector\DetectorChain;
+ * use KaririCode\I18n\Core\Detector\HeaderDetector;
+ * use KaririCode\I18n\Core\LocaleNegotiator;
+ * use KaririCode\I18n\Integration\LocaleMiddleware;
+ * use KaririCode\I18n\ValueObject\Locale;
+ * use Nyholm\Psr7\Response;
+ * use Nyholm\Psr7\ServerRequest;
+ * use Psr\Http\Message\ResponseInterface;
+ * use Psr\Http\Message\ServerRequestInterface;
+ * use Psr\Http\Server\RequestHandlerInterface;
+ *
+ * $default = Locale::of('en');
+ * $chain = new DetectorChain()
+ *     ->add(new HeaderDetector(new LocaleNegotiator($default), [Locale::of('pt-BR'), $default]));
+ * $handler = new class implements RequestHandlerInterface {
+ *     public function handle(ServerRequestInterface $request): ResponseInterface
+ *     {
+ *         return new Response();
+ *     }
+ * };
+ * $request = new ServerRequest('GET', '/orders', ['Accept-Language' => 'pt-BR, en;q=0.5']);
+ * $response = new LocaleMiddleware($chain, $default)->process($request, $handler);
+ *
+ * assert($response->getHeaderLine('Content-Language') === 'pt-BR');
+ * assert($response->getHeaderLine('Vary') === 'Accept-Language');
+ * ```
  *
  * References: RFC 9110 §8.5, §12.5.4, §12.5.5, §15.4.5; RFC 4647 §3.4;
  * SPEC-I18N-003; ADR-I18N-011. ARFA 1.3 P4: the HTTP types stay in this

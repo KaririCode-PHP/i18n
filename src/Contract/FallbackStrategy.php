@@ -20,9 +20,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     foreach ($strategy->fallbacksFor(Locale::of('pt-BR')) as $fallback) {
- *         $tried[] = $fallback->tag;
- *     }
+ * ```php
+ * use KaririCode\I18n\Core\FallbackChain;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $strategy = new FallbackChain(Locale::of('en'));
+ * $tried = [];
+ * foreach ($strategy->fallbacksFor(Locale::of('pt-BR')) as $fallback) {
+ *     $tried[] = $fallback->tag;
+ * }
+ *
+ * assert($tried === ['pt', 'en']);
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P4: locales only, no
  * transport.

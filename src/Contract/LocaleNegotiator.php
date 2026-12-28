@@ -21,8 +21,15 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $preferences = $negotiator->parseHeader('pt-BR,pt;q=0.9,en;q=0.8');
- *     $locale = $negotiator->negotiate($preferences, $supported);
+ * ```php
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $negotiator = new \KaririCode\I18n\Core\LocaleNegotiator(Locale::of('en'));
+ * $preferences = $negotiator->parseHeader('pt-BR,pt;q=0.9,en;q=0.8');
+ * $locale = $negotiator->negotiate($preferences, [Locale::of('en'), Locale::of('pt')]);
+ *
+ * assert($locale->tag === 'pt');
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: header values as
  * strings.

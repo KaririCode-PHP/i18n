@@ -22,8 +22,20 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `new MessageCatalog(Locale::of('en'), 'messages', ['a' => new
- * \stdClass()])` throws unsupportedType('a', 'stdClass').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\Exception\InvalidCatalogMessageException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     new MessageCatalog(Locale::of('en'), 'messages', ['total' => new stdClass()]);
+ * } catch (InvalidCatalogMessageException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->key === 'total' && $refused->type === 'stdClass');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4 (Configuration
  * family).

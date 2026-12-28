@@ -39,8 +39,24 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $resolver->addPath('pt-BR', 'messages', __DIR__ . '/lang/pt-BR.php');
- *     $template = $resolver->resolve('app.title', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
+ * use KaririCode\I18n\Core\FallbackChain;
+ * use KaririCode\I18n\Core\Loader\ChainLoader;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\Core\MessageResolver;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $resolver = new MessageResolver(
+ *     ChainLoader::withDefaults(),
+ *     new InMemoryCatalogCache(),
+ *     new FallbackChain(Locale::of('en')),
+ * );
+ * $resolver->addCatalog(new MessageCatalog(Locale::of('en'), 'messages', ['app.title' => 'Home']));
+ *
+ * assert($resolver->resolve('app.title', Locale::of('pt-BR'), 'messages') === 'Home');
+ * assert($resolver->resolve('app.missing', Locale::of('pt-BR'), 'messages') === 'app.missing');
+ * ```
  *
  * References: ADR-I18N-003, ADR-I18N-006, ADR-I18N-007 (the constructor's
  * parameters); Spec V4.3.3 §5. ARFA 1.3 P5: observability events.

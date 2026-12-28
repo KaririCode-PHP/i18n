@@ -24,8 +24,23 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `$formatter->format('{n, plural, one {#}}', ['n' => 1], $locale)`
- * throws otherBranchMissing().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\Exception\InvalidIcuPatternException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new CldrMessageFormatter(new CldrPluralEngine());
+ *
+ * try {
+ *     $formatter->format('{n, plural, one {#}}', ['n' => 1], Locale::of('en'));
+ * } catch (InvalidIcuPatternException $refused) {
+ * }
+ *
+ * assert(isset($refused) && str_contains($refused->getMessage(), '"other" branch'));
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; ICU MessageFormat
  * (unicode-org.github.io/icu/userguide/format_parse/messages).

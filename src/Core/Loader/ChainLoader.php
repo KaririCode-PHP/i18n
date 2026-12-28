@@ -26,7 +26,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = ChainLoader::withDefaults()->load(__DIR__ . '/lang/pt-BR.json', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\ChainLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-chain-' . getmypid() . '.json';
+ * file_put_contents($path, '{"cart": {"title": "Carrinho"}}');
+ *
+ * $catalog = ChainLoader::withDefaults()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('cart.title') === 'Carrinho');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5, §8.3 (fail closed). ARFA 1.3
  * P4: formats behind one contract.

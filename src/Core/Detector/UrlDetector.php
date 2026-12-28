@@ -24,8 +24,15 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $detector = new UrlDetector(['en', 'pt-BR']);
- *     $locale = $detector->detect(['path' => '/pt-BR/dashboard']);
+ * ```php
+ * use KaririCode\I18n\Core\Detector\UrlDetector;
+ *
+ * $detector = new UrlDetector(['en', 'pt-BR']);
+ *
+ * assert($detector->detect(['path' => '/pt-BR/dashboard'])?->tag === 'pt-BR');
+ * assert($detector->detect(['query' => ['lang' => 'en']])?->tag === 'en');
+ * assert($detector->detect(['path' => '/fr/dashboard']) === null);
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5, §24 (regexes end with \z).
  * ARFA 1.3 P4: a context bag.

@@ -22,7 +22,17 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `new IcuFormatter()` without ext-intl throws forIcuFormatter().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\IntlExtensionMissingException;
+ *
+ * // `new IcuFormatter()` throws it where ext-intl is not loaded
+ * $error = IntlExtensionMissingException::forIcuFormatter();
+ *
+ * assert($error->errorCode === I18nCode::IntlExtensionRequired);
+ * ```
  *
  * References: ADR-I18N-010; PHP manual, intl extension.
  *

@@ -23,8 +23,24 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `$chain->format('{n, plural, other {#}}', ['n' => 2], $locale)`
- * with only SimpleFormatter registered throws forTemplate().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\ChainFormatter;
+ * use KaririCode\I18n\Core\Formatter\SimpleFormatter;
+ * use KaririCode\I18n\Exception\FormatterNotFoundException;
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $chain = new ChainFormatter()->add(new SimpleFormatter());
+ *
+ * try {
+ *     $chain->format('{n, plural, other {#}}', ['n' => 2], Locale::of('en'));
+ * } catch (FormatterNotFoundException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::NoFormatterFound);
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4 (Configuration
  * family).

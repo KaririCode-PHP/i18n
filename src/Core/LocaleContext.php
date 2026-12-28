@@ -31,8 +31,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $context = LocaleContext::single(Locale::of('en'));
- *     $isSupported = $context->isSupported(Locale::of('en-GB'));
+ * ```php
+ * use KaririCode\I18n\Core\LocaleContext;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $supported = [Locale::of('en'), Locale::of('pt-BR')];
+ * $context = new LocaleContext(Locale::of('en'), $supported, Locale::of('en'));
+ * $portuguese = $context->withLocale(Locale::of('pt-BR'));
+ *
+ * assert($portuguese->current->tag === 'pt-BR' && $context->current->tag === 'en');
+ * assert($context->isSupported(Locale::of('en-GB')));
+ * ```
  *
  * References: ADR-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P1: withLocale()
  * returns a new context.

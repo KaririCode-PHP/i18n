@@ -19,9 +19,23 @@ namespace KaririCode\I18n\ValueObject;
  *
  * Example:
  *
- *     if (!$report->passes(95.0)) {
- *         fwrite(STDERR, $report->summary() . PHP_EOL);
- *     }
+ * ```php
+ * use KaririCode\I18n\ValueObject\CoverageReport;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $report = new CoverageReport(
+ *     Locale::of('pt-BR'),
+ *     Locale::of('en'),
+ *     'messages',
+ *     missingKeys: ['back'],
+ *     extraKeys: [],
+ *     emptyKeys: [],
+ *     totalReferenceKeys: 20,
+ *     generatedAtMs: 0.4,
+ * );
+ *
+ * assert($report->coveragePercent() === 95.0 && $report->passes(95.0) && $report->hasGaps());
+ * ```
  *
  * References: SPEC-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P5: coverage as
  * data.

@@ -42,8 +42,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $formatter = new CldrMessageFormatter(new CldrPluralEngine());
- *     $text = $formatter->format('{n, plural, one {# file} other {# files}}', ['n' => 2], Locale::of('en'));
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new CldrMessageFormatter(new CldrPluralEngine());
+ * $pattern = '{n, plural, =0 {no files} one {# file} other {# files}}';
+ *
+ * assert($formatter->format($pattern, ['n' => 0], Locale::of('en')) === 'no files');
+ * assert($formatter->format($pattern, ['n' => 2], Locale::of('en')) === '2 files');
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency on
  * ext-intl or transport.

@@ -25,7 +25,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $text = $catalog->has('app.welcome') ? $catalog->get('app.welcome') : null;
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $base = new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay']);
+ * $tenant = new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay now']);
+ * $merged = $base->merge($tenant);
+ *
+ * assert($merged->get('pay') === 'Pay now' && $base->get('pay') === 'Pay');
+ * assert($merged->stats()->keyCount === 1);
+ * ```
  *
  * References: ADR-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P1: an immutable
  * snapshot.

@@ -22,11 +22,27 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $listener = static function (object $event) use ($metrics): void {
- *         if ($event instanceof CatalogLoaded) {
- *             $metrics->histogram('i18n.catalog.load_ms', $event->stats->loadTimeMs);
- *         }
- *     };
+ * ```php
+ * use KaririCode\I18n\Event\CatalogLoaded;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-loaded-' . getmypid() . '.json';
+ * file_put_contents($path, '{"pay": "Pay", "back": "Back"}');
+ * $loaded = [];
+ * $listener = static function (object $event) use (&$loaded): void {
+ *     if ($event instanceof CatalogLoaded) {
+ *         $loaded[$event->locale->tag] = $event->stats->keyCount;
+ *     }
+ * };
+ * $provider = I18nServiceProvider::create([
+ *     'translation_paths' => ['en' => ['messages' => $path]],
+ *     'event_listeners' => [$listener],
+ * ]);
+ * $provider->translator()->trans('pay');
+ * unlink($path);
+ *
+ * assert($loaded === ['en' => 2]);
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §5 (events are final readonly).
  * ARFA 1.3 P5: observability events.

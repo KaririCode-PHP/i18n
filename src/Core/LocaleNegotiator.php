@@ -27,8 +27,19 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $negotiator = new LocaleNegotiator(Locale::of('en'));
- *     $locale = $negotiator->negotiate($negotiator->parseHeader('pt-BR,pt;q=0.9'), $supported);
+ * ```php
+ * use KaririCode\I18n\Core\LocaleNegotiator;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $negotiator = new LocaleNegotiator(Locale::of('en'));
+ * $supported = [Locale::of('en'), Locale::of('pt')];
+ *
+ * $pick = static fn (string $header): string
+ *     => $negotiator->negotiate($negotiator->parseHeader($header), $supported)->tag;
+ *
+ * assert($pick('pt-BR,en;q=0.5') === 'pt');
+ * assert($pick('ja') === 'en');
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: header values as
  * plain strings.

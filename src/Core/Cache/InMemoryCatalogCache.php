@@ -27,9 +27,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $cache = new InMemoryCatalogCache();
- *     $cache->set($catalog);
- *     $again = $cache->get($catalog->locale(), $catalog->domain());
+ * ```php
+ * use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $cache = new InMemoryCatalogCache();
+ * $cache->set(new MessageCatalog(Locale::of('pt-BR'), 'messages', ['pay' => 'Pagar']));
+ *
+ * assert($cache->get(Locale::of('pt-BR'), 'messages')?->get('pay') === 'Pagar');
+ * $cache->invalidateLocale(Locale::of('pt-BR'));
+ * assert($cache->count() === 0);
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P5: count() exposes
  * the cache size.

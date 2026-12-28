@@ -26,11 +26,18 @@ namespace KaririCode\I18n\Exception;
  *
  * Example:
  *
- *     try {
- *         $locale = Locale::of($request->getHeaderLine('Content-Language'));
- *     } catch (InvalidLocaleException $e) {
- *         $locale = Locale::of('en');
- *     }
+ * ```php
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\InvalidLocaleException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     Locale::of('en_US!');
+ * } catch (InvalidLocaleException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::MalformedLocaleTag);
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; RFC 5646; Spec V4.3.3 §8.4.
  *

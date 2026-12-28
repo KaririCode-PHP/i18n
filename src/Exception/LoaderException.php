@@ -28,11 +28,23 @@ namespace KaririCode\I18n\Exception;
  *
  * Example:
  *
- *     try {
- *         $catalog = $loader->load('lang/pt.json', Locale::of('pt'), 'messages');
- *     } catch (LoaderException $e) {
- *         $logger->error($e->getMessage()); // names the file, never its content
- *     }
+ * ```php
+ * use KaririCode\I18n\Core\Loader\JsonLoader;
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\LoaderException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-broken-' . getmypid() . '.json';
+ * file_put_contents($path, '{');
+ *
+ * try {
+ *     new JsonLoader()->load($path, Locale::of('pt'), 'messages');
+ * } catch (LoaderException $refused) {
+ * }
+ * unlink($path);
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::CatalogParseError);
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4.
  *

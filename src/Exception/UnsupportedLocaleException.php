@@ -22,8 +22,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `new LocaleContext(Locale::of('xx'), [Locale::of('en')],
- * Locale::of('en'))` throws notConfigured('xx').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\LocaleContext;
+ * use KaririCode\I18n\Exception\UnsupportedLocaleException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     new LocaleContext(Locale::of('en'), [Locale::of('en')], Locale::of('fr'));
+ * } catch (UnsupportedLocaleException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->tag === 'fr');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4 (Validation
  * family).

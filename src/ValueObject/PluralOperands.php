@@ -28,8 +28,13 @@ namespace KaririCode\I18n\ValueObject;
  *
  * Example:
  *
- *     $operands = PluralOperands::of(1.5);
- *     $fractionDigits = $operands->v;
+ * ```php
+ * use KaririCode\I18n\ValueObject\PluralOperands;
+ *
+ * $operands = PluralOperands::of(1.5);
+ *
+ * assert($operands->i === 1 && $operands->v === 1 && $operands->f === 5);
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
  * value.

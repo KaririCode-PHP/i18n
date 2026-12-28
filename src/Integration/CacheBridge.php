@@ -37,8 +37,40 @@ use Psr\SimpleCache\CacheInterface;
  *
  * Example:
  *
- *     $cache = new CacheBridge($psr16, defaultTtl: 86400);
- *     $provider = I18nServiceProvider::create($config, $cache);
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\Integration\CacheBridge;
+ * use KaririCode\I18n\ValueObject\Locale;
+ * use Psr\SimpleCache\CacheInterface;
+ *
+ * // Any PSR-16 cache serves; this one keeps the entries in an array
+ * $psr16 = new class implements CacheInterface {
+ *     public array $items = [];
+ *     public function get(string $key, mixed $default = null): mixed
+ *     {
+ *         return $this->items[$key] ?? $default;
+ *     }
+ *     public function set(string $key, mixed $value, null|int|DateInterval $ttl = null): bool
+ *     {
+ *         $this->items[$key] = $value;
+ *         return true;
+ *     }
+ *     public function delete(string $key): bool { unset($this->items[$key]); return true; }
+ *     public function clear(): bool { $this->items = []; return true; }
+ *     public function getMultiple(iterable $keys, mixed $default = null): iterable { return []; }
+ *     public function setMultiple(iterable $values, null|int|DateInterval $ttl = null): bool
+ *     {
+ *         return true;
+ *     }
+ *     public function deleteMultiple(iterable $keys): bool { return true; }
+ *     public function has(string $key): bool { return isset($this->items[$key]); }
+ * };
+ * $cache = new CacheBridge($psr16, defaultTtl: 86400);
+ * $cache->set(new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay']));
+ *
+ * assert(array_keys($psr16->items) === ['i18n:en:messages']);
+ * assert($cache->get(Locale::of('en'), 'messages')?->stats()->fromCache === true);
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §23.4. ARFA 1.3 P4: any PSR-16
  * backend.

@@ -29,8 +29,27 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $analyzer = new CoverageAnalyzer($supported, $resolver->findCatalog(...));
- *     $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\CoverageAnalyzer;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $catalogs = [
+ *     'en' => new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay', 'back' => 'Back']),
+ *     'pt-BR' => new MessageCatalog(
+ *         Locale::of('pt-BR'),
+ *         'messages',
+ *         ['pay' => 'Pagar', 'back' => ''],
+ *     ),
+ * ];
+ * $analyzer = new CoverageAnalyzer(
+ *     [Locale::of('en'), Locale::of('pt-BR')],
+ *     static fn (Locale $locale, string $domain) => $catalogs[$locale->tag] ?? null,
+ * );
+ * [$report] = $analyzer->analyzeAll(Locale::of('en'), 'messages');
+ *
+ * assert($report->emptyKeys === ['back'] && $report->coveragePercent() === 50.0);
+ * ```
  *
  * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: gaps as
  * structured data for CI gates and dashboards.

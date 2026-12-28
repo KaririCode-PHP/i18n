@@ -19,7 +19,14 @@ namespace KaririCode\I18n\Enum;
  *
  * Example:
  *
- *     $resolver = new MessageResolver($loader, $cache, $fallbacks, FallbackMode::ThrowException);
+ * ```php
+ * use KaririCode\I18n\Enum\FallbackMode;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $provider = I18nServiceProvider::create(['fallback_mode' => FallbackMode::ReturnEmpty]);
+ *
+ * assert($provider->translator()->trans('checkout.title') === '');
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
  * P5: the event-dispatching modes.

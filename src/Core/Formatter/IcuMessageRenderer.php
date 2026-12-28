@@ -27,7 +27,20 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $text = new IcuMessageRenderer('{n, plural, one {#} other {#}}', ['n' => 1], $locale, $rules)->render();
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\IcuMessageRenderer;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $renderer = new IcuMessageRenderer(
+ *     '{n, plural, one {# order} other {# orders}}',
+ *     ['n' => 1],
+ *     Locale::of('en'),
+ *     new CldrPluralEngine(),
+ * );
+ *
+ * assert($renderer->render() === '1 order');
+ * ```
  *
  * References: ADR-I18N-004, ADR-I18N-007 (why it exists); Spec V4.3.3 §13.
  * ARFA 1.3 P1: state confined to one rendering.

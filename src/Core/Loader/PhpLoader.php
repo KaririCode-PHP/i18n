@@ -30,7 +30,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = (new PhpLoader())->load(__DIR__ . '/lang/pt-BR.php', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\PhpLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-' . getmypid() . '.php';
+ * file_put_contents($path, "<?php return ['checkout' => ['pay' => 'Pagar']];");
+ *
+ * $catalog = new PhpLoader()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('checkout.pay') === 'Pagar');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5, §20.1. ARFA 1.3 P4: catalogs
  * as plain arrays.

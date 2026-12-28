@@ -23,11 +23,18 @@ use KaririCode\Exception\NotFoundException;
  *
  * Example:
  *
- *     try {
- *         $catalog = $loader->load($path, $locale, 'messages');
- *     } catch (CatalogNotFoundException) {
- *         $catalog = new MessageCatalog($locale, 'messages', []);
- *     }
+ * ```php
+ * use KaririCode\I18n\Core\Loader\JsonLoader;
+ * use KaririCode\I18n\Exception\CatalogNotFoundException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     new JsonLoader()->load('/no/such/pt-BR.json', Locale::of('pt-BR'), 'messages');
+ * } catch (CatalogNotFoundException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->path === '/no/such/pt-BR.json');
+ * ```
  *
  * References: ADR-I18N-008; Spec V4.3.3 §8.4 (NotFound family). ARFA 1.3
  * P5: coded failures.

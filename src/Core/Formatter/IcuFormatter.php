@@ -38,8 +38,15 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $formatter = new IcuFormatter();
- *     $text = $formatter->format('{price, number, currency}', ['price' => 9.9], Locale::of('pt-BR'));
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\IcuFormatter;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new IcuFormatter();   // needs ext-intl
+ * $text = $formatter->format('{price, number, currency}', ['price' => 9.9], Locale::of('pt-BR'));
+ *
+ * assert(str_starts_with($text, 'R$') && str_ends_with($text, '9,90'));
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
  * formatting.

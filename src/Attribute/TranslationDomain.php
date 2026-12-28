@@ -19,11 +19,16 @@ namespace KaririCode\I18n\Attribute;
  *
  * Example:
  *
- *     #[TranslationDomain('emails')]
- *     final readonly class WelcomeEmailBuilder
- *     {
- *         public function __construct(private Translator $translator) {}
- *     }
+ * ```php
+ * use KaririCode\I18n\Attribute\TranslationDomain;
+ *
+ * #[TranslationDomain('emails')]
+ * final class WelcomeEmail {}
+ *
+ * $attribute = new ReflectionClass(WelcomeEmail::class)->getAttributes(TranslationDomain::class)[0];
+ *
+ * assert($attribute->newInstance()->domain === 'emails');
+ * ```
  *
  * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P1: an immutable
  * value.

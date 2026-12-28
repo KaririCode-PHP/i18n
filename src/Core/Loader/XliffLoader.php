@@ -37,7 +37,19 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = (new XliffLoader())->load(__DIR__ . '/lang/pt-BR.xlf', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\XliffLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-' . getmypid() . '.xlf';
+ * file_put_contents($path, '<xliff version="1.2"><file><body><trans-unit id="pay">'
+ *     . '<source>Pay</source><target>Pagar</target></trans-unit></body></file></xliff>');
+ *
+ * $catalog = new XliffLoader()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('pay') === 'Pagar');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: a standard
  * exchange format.

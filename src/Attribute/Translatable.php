@@ -20,13 +20,22 @@ namespace KaririCode\I18n\Attribute;
  *
  * Example:
  *
- *     final readonly class UserNotification
- *     {
- *         public function __construct(
- *             #[Translatable(key: 'notifications.user.created')]
- *             public string $message,
- *         ) {}
- *     }
+ * ```php
+ * use KaririCode\I18n\Attribute\Translatable;
+ *
+ * final readonly class UserNotification
+ * {
+ *     public function __construct(
+ *         #[Translatable(key: 'notifications.user.created')]
+ *         public string $message,
+ *     ) {}
+ * }
+ *
+ * $parameter = new ReflectionParameter([UserNotification::class, '__construct'], 'message');
+ * $marker = $parameter->getAttributes(Translatable::class)[0]->newInstance();
+ *
+ * assert($marker->key === 'notifications.user.created' && $marker->domain === 'messages');
+ * ```
  *
  * References: ADR-I18N-005; Spec V4.3.3 §5 (attributes as metadata). ARFA
  * 1.3 P1: an immutable value.

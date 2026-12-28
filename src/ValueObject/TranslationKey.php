@@ -27,8 +27,14 @@ use KaririCode\I18n\Exception\InvalidTranslationKeyException;
  *
  * Example:
  *
- *     $key = TranslationKey::of('validators.email.invalid', 'validation');
- *     $depth = $key->depth();
+ * ```php
+ * use KaririCode\I18n\ValueObject\TranslationKey;
+ *
+ * $key = TranslationKey::of('validators.email.invalid', 'validation');
+ *
+ * assert($key->depth() === 3 && $key->segments[1] === 'email');
+ * assert($key->cacheKey() === 'validation:validators.email.invalid');
+ * ```
  *
  * References: ADR-I18N-002; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
  * value.

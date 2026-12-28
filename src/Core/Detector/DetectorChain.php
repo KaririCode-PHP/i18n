@@ -26,7 +26,20 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $locale = $chain->detect(['path' => '/pt-BR/home', 'headers' => $headers]);
+ * ```php
+ * use KaririCode\I18n\Core\Detector\CookieDetector;
+ * use KaririCode\I18n\Core\Detector\DetectorChain;
+ * use KaririCode\I18n\Core\Detector\UrlDetector;
+ *
+ * $chain = new DetectorChain()
+ *     ->add(new CookieDetector('locale'))
+ *     ->add(new UrlDetector(['en', 'pt-BR']));
+ *
+ * // The URL (priority 10) wins over the cookie (40), whatever the registration order
+ * $locale = $chain->detect(['path' => '/pt-BR/home', 'cookies' => ['locale' => 'en']]);
+ *
+ * assert($locale?->tag === 'pt-BR' && $chain->count() === 2);
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: the same chain for
  * HTTP, CLI and queues.

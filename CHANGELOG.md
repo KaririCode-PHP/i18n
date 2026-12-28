@@ -22,6 +22,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
   Before, a small message could keep a process busy for seconds. This matters when
   others edit or upload your catalogs: format their messages before you publish
   them. With ext-intl nothing changes.
+- `XliffLoader` refuses a file with a document type declaration (`<!DOCTYPE …>`)
+  with `UnparseableCatalogException` (I18N_9111). Before, a small file could take
+  gigabytes of memory while its texts were read, among others with the libxml of
+  Debian, which most official PHP images use. Releases up to 6.2.2 are affected
+  when others edit or upload your XLIFF files: update. A translation file needs no
+  such declaration; if a tool wrote one into yours, remove it.
 
 ### Changed
 
@@ -91,10 +97,6 @@ Versions follow [Semantic Versioning](https://semver.org/).
   your chain reads a cookie, as the provider's does, and a shared cache serves
   your pages, mark them `Cache-Control: private` or add `Cookie` to their `Vary`;
   otherwise the cache can give the language of one visitor to another.
-- SECURITY.md says that libxml sets the limit on the entities of an XLIFF file, and
-  that some builds, such as those of Debian and the official PHP images, limit them
-  only in part. When others upload your catalogs, refuse a file with a
-  `<!DOCTYPE`.
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101), and its first example runs as it
   is. So does the example in the docblock of every public type.

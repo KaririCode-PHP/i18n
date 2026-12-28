@@ -86,4 +86,12 @@ final class UnparseableCatalogException extends ConfigurationBase implements Loa
 
         return $failed;
     }
+
+    public static function documentTypeDeclared(string $path): self
+    {
+        $failed = new self('Failed to parse translation file ' . self::quote($path) . ': it declares a document type (<!DOCTYPE>); remove the declaration');
+        $failed->path = $path;
+
+        return $failed;
+    }
 }

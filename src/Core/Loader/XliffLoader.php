@@ -29,7 +29,8 @@ use KaririCode\I18n\ValueObject\Locale;
  *   </file></xliff>
  *
  * Preconditions: ext-simplexml and ext-dom (bundled); malformed XML raises
- * LoaderException (9111).
+ * LoaderException (9111), and so does a document type declaration, because its
+ * entities can make a small file fill the memory.
  *
  * Thread-safety: holds no state.
  *
@@ -82,6 +83,12 @@ final class XliffLoader implements Loader
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
+        }
+
+        // Entities grow when a text or an attribute is read, so this comes first. Not every build of libxml limits them.
+        $document = dom_import_simplexml($xml)->getRootNode();
+        if ($document instanceof \DOMDocument && $document->doctype !== null) {
+            throw UnparseableCatalogException::documentTypeDeclared($resource);
         }
 
         $messages = str_starts_with((string) $xml['version'], '2')

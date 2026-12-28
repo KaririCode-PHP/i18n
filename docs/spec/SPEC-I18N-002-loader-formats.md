@@ -91,6 +91,11 @@ JSON root must be an object. Arrays at root throw `InvalidCatalogStructureExcept
 </xliff>
 ```
 
+> **6.3.0:** a file with a document type declaration (`<!DOCTYPE …>`) is refused with
+> `UnparseableCatalogException` I18N_9111 before any of its texts is read, whatever the
+> declaration holds. XLIFF needs none, and its entities can make a small file fill the
+> memory.
+
 Compatible with CAT tools: SDL Trados, memoQ, Phrase, Lokalise, Crowdin.
 
 ---
@@ -140,7 +145,7 @@ formats their messages first.
 | Code | Exception (family) | Condition |
 |---|---|---|
 | `I18N_9110` | `CatalogNotFoundException` (NotFound) | File not found |
-| `I18N_9111` | `UnparseableCatalogException` (Configuration) | Parse error (JSON, XML, PO literal) |
+| `I18N_9111` | `UnparseableCatalogException` (Configuration) | Parse error (JSON, XML, PO literal), or an XLIFF file that declares a document type |
 | `I18N_9113` | `InvalidCatalogStructureException` (Configuration) | Invalid catalog structure (e.g. JSON root not an object, PHP file not returning an array) |
 | `I18N_9114` | `LoaderNotFoundException` (Configuration) | No loader supports the resource |
 | `I18N_9115` | `InvalidCatalogMessageException` (Configuration) | A message is not text |

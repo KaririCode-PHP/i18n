@@ -80,6 +80,7 @@ final class ExceptionTest extends TestCase
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), I18nCode::from(9123), Configuration::class, 'No formatter supports the template; register one in ChainFormatter'];
         yield 'poLineNotQuoted' => [static fn(): I18nException => UnparseableCatalogException::poLineNotQuoted('pt.po', 12), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.po": line 12 is not a quoted PO string'];
         yield 'xmlUnparseable' => [static fn(): I18nException => UnparseableCatalogException::malformedXml('pt.xlf', 3), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.xlf": the XML is not well formed at line 3'];
+        yield 'xmlDocumentType' => [static fn(): I18nException => UnparseableCatalogException::documentTypeDeclared('pt.xlf'), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.xlf": it declares a document type (<!DOCTYPE>); remove the declaration'];
         yield 'jsonRootNotAnObject' => [static fn(): I18nException => InvalidCatalogStructureException::jsonRootNotAnObject('pt.json', 'a list'), I18nCode::from(9113), Configuration::class, 'Invalid catalog structure in "pt.json": JSON root must be an object, got a list'];
         yield 'phpCatalogNotAnArray' => [static fn(): I18nException => InvalidCatalogStructureException::phpCatalogNotAnArray('pt.php', 'string'), I18nCode::from(9113), Configuration::class, 'Invalid catalog structure in "pt.php": PHP file must return an array, got string'];
         yield 'keyTooLong' => [static fn(): I18nException => TranslationKeyTooLongException::beyond(255), I18nCode::from(9134), Validation::class, 'Translation key exceeds the maximum length of 255 characters'];
@@ -232,6 +233,7 @@ final class ExceptionTest extends TestCase
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), []];
         yield 'poLineNotQuoted' => [static fn(): I18nException => UnparseableCatalogException::poLineNotQuoted('pt.po', 12), ['path' => 'pt.po', 'lineNumber' => 12]];
         yield 'xmlUnparseable' => [static fn(): I18nException => UnparseableCatalogException::malformedXml('pt.xlf', 3), ['path' => 'pt.xlf', 'lineNumber' => 3]];
+        yield 'xmlDocumentType' => [static fn(): I18nException => UnparseableCatalogException::documentTypeDeclared('pt.xlf'), ['path' => 'pt.xlf']];
         yield 'jsonRootNotAnObject' => [static fn(): I18nException => InvalidCatalogStructureException::jsonRootNotAnObject('pt.json', 'a list'), ['path' => 'pt.json', 'type' => 'a list']];
         yield 'phpCatalogNotAnArray' => [static fn(): I18nException => InvalidCatalogStructureException::phpCatalogNotAnArray('pt.php', 'string'), ['path' => 'pt.php', 'type' => 'string']];
         yield 'invalidMessage' => [static fn(): I18nException => InvalidCatalogMessageException::unsupportedType('app.title', 'stdClass'), ['key' => 'app.title', 'type' => 'stdClass']];

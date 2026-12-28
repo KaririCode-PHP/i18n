@@ -317,7 +317,8 @@ return [
 ### XLIFF 2.0
 
 The exchange format of translation tools. A unit that has no `<target>` yet
-answers with its source text.
+answers with its source text. A file with a document type declaration
+(`<!DOCTYPE …>`) throws `UnparseableCatalogException`: XLIFF needs none, so remove it.
 
 ```xml
 <xliff version="2.0" srcLang="en" trgLang="pt-BR">
@@ -643,7 +644,7 @@ block implement its interface, so one `catch` takes them all (ADR-I18N-010).
 | 9100 | `MalformedLocaleTagException` | `InvalidLocaleException` | Validation | Malformed BCP-47 tag (the tag is in `$tag`, not the message) |
 | 9101 | `UnsupportedLocaleException` | `InvalidLocaleException` | Validation | Locale not supported |
 | 9110 | `CatalogNotFoundException` | — | NotFound | Catalog file not found |
-| 9111 | `UnparseableCatalogException` | `LoaderException` | Configuration | Catalog does not parse |
+| 9111 | `UnparseableCatalogException` | `LoaderException` | Configuration | Catalog does not parse, or an XLIFF file declares a document type |
 | 9113 | `InvalidCatalogStructureException` | `LoaderException` | Configuration | Catalog is not a message map |
 | 9114 | `LoaderNotFoundException` | `LoaderException` | Configuration | No loader supports the resource |
 | 9115 | `InvalidCatalogMessageException` | `LoaderException` | Configuration | A message is not text |

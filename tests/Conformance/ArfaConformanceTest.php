@@ -343,12 +343,12 @@ final class ArfaConformanceTest extends TestCase
         $composer = self::composer();
 
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'I18N 9100–9199', 'recipe' => ['files' => ['recipe/i18n.php' => 'config/packages/i18n.php', 'recipe/lang/en/messages.php' => 'lang/en/messages.php', 'recipe/lang/pt-BR/messages.php' => 'lang/pt-BR/messages.php'], 'env' => ['APP_LOCALE' => 'en']]],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.11.0', 'error-code-range' => 'I18N 9100–9199', 'recipe' => ['files' => ['recipe/i18n.php' => 'config/packages/i18n.php', 'recipe/lang/en/messages.php' => 'lang/en/messages.php', 'recipe/lang/pt-BR/messages.php' => 'lang/pt-BR/messages.php'], 'env' => ['APP_LOCALE' => 'en']]],
             self::at($composer, 'extra', 'kariricode'),
             'Spec V4.3.3 E-044 and gate G4',
         );
         self::assertSame('^2.11', self::at($composer, 'require', 'kariricode/contract'));
-        self::assertSame('^2.0.2', self::at($composer, 'require', 'kariricode/exception'));
+        self::assertSame('^3.0', self::at($composer, 'require', 'kariricode/exception'));
         self::assertSame('^1.0', self::at($composer, 'require', 'psr/event-dispatcher'));
         self::assertSame('^3.0', self::at($composer, 'require', 'psr/simple-cache'));
 

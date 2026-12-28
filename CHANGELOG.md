@@ -7,6 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [6.3.0] — 2026-12-28
+
 ### Security
 
 - The variants of a language that have no files of their own, such as `en-GB`
@@ -31,6 +33,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
 - The loader and `CatalogLoaded` get the locale whose files are read: `pt` for a
   request in `pt-BR` that has no files of its own. If your loader or the catalogs
   you store in the cache hold other texts for a variant, register a path for that
@@ -39,9 +47,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `composer security` runs it.
 - `composer.json` suggests ext-dom, which `XliffLoader` needs with ext-simplexml.
 - Security fixes go to 6.x only: SECURITY.md no longer lists 5.x as supported.
-- CI checks the code with KaririCode DevKit 1.14.2, whose own limit on cognitive
+- CI checks the code with KaririCode DevKit 1.15.0, whose own limit on cognitive
   complexity (Specification E-099) replaces an abandoned package. Nothing changes
   at run time.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Fixed
 

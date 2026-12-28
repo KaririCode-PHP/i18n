@@ -59,7 +59,7 @@ src/
 | [ADR-I18N-006](adr/ADR-I18N-006-fallback-event-policy.md) | FallbackMode Event Dispatch Policy |
 | [ADR-I18N-007](adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality Gates through KaririCode Devkit, with the Root Configs |
 | [ADR-I18N-008](adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception Bases, Codes in I18nCode |
-| [ADR-I18N-009](adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: One Rule per Named Constructor, Typed Failure Data, a Translate Lane |
+| [ADR-I18N-009](adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.11.0: One Rule per Named Constructor, Typed Failure Data, a Translate Lane |
 | [ADR-I18N-010](adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One Class per Failure, an Interface per Block, Names of the Domain |
 | [ADR-I18N-011](adr/ADR-I18N-011-the-http-edge.md) | The HTTP Edge: a PSR-15 Middleware for the Localization Slot |
 | [ADR-I18N-012](adr/ADR-I18N-012-coverage-command-and-recipe.md) | `i18n:coverage` for kariricode/console and a Recipe for `kcli add` |
@@ -68,6 +68,7 @@ src/
 
 | Document | Description |
 |---|---|
+| [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 6.3.0 against Specification 4.11.0 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 5.1.0 against Specification 4.8.1 |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Measured record against Specification 4.6.0 |
 | [QD-V433](quality/QD-V433-COMPLIANCE.md) | Measured KaririCode Spec V4.3.3 / ARFA 1.3 conformance record |

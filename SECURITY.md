@@ -2,7 +2,7 @@
 
 Part of the KaririCode Framework. Security baseline: OWASP ASVS 5.0, target
 level 2 (`extra.kariricode.asvs` in `composer.json`), KaririCode
-Specification V4.3.3 §20–§24 and §32.
+Specification V4.11.0 §20–§24 and §32.
 
 ## Policy boundaries
 
@@ -22,6 +22,24 @@ applicable law. This policy is not permission to test any system.
 E-mail [security@kariricode.org](mailto:security@kariricode.org) with a description, the affected
 version and a minimal reproduction. Do not open a public issue for
 vulnerabilities.
+
+## Risk-based remediation targets
+
+For supported releases, a confirmed vulnerability in this package, in a runtime
+dependency or in the tools that build a release is corrected within these
+calendar days, counted from the day its severity is confirmed (ASVS 5.0 V15.1.1):
+
+| Priority | Remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+They are targets, not guarantees. Specification §24.6 applies as well: a report is
+acknowledged within 7 days and triaged within 14, in private, and disclosure is
+coordinated. A stricter deadline of another policy comes first. An exception
+records its reason, the mitigation, an owner and an expiry date.
 
 ## Supported Versions
 
@@ -50,7 +68,7 @@ key + parameters ──► MessageResolver ──► formatter ──► text (n
 |---|---|---|---|
 | Malformed or hostile locale tags from requests | `Locale::of()` accepts only `language[-subtag]*` (2–8 letters, then 1–8 alphanumerics), anchored with `\z`; detectors return a locale only when it is supported, else "no opinion"; a cookie may also name a variant of a supported language, such as `en-GB` for `en`, which reads the catalog of that language; a rejected tag is kept in `InvalidLocaleException::$tag` and never echoed into a message (E-047) | Any well-formed tag passes `CookieDetector` when it is built without a supported set | V2.2 Input Validation |
 | Memory filled by the variants of a language | A variant without files of its own, such as `en-GB` when only `en` has some, reads the catalog of its language, so a domain has one catalog in memory and in the cache for all the variants | With ext-intl, ICU keeps some hundred bytes of process memory, which `memory_limit` does not count, for each different tag that formats a plural, a number or a date. In a long-running worker, map the locale to a supported one with `LocaleNegotiator::negotiate()`, or restart the worker after a number of requests | V15.2 Security Architecture and Dependencies |
-| Poisoned catalog cache | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalog`, which validates every message; an entry of another format, generation, locale or domain is a miss; nothing is unserialized (Spec V4.3.3 §23.4) | Whoever writes the backend can still put wrong text into a catalog; the backend's own serialization is outside this package | V1.5 Safe Deserialization |
+| Poisoned catalog cache | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalog`, which validates every message; an entry of another format, generation, locale or domain is a miss; nothing is unserialized (Spec V4.11.0 §23.4) | Whoever writes the backend can still put wrong text into a catalog; the backend's own serialization is outside this package | V1.5 Safe Deserialization |
 | Code execution through catalog files | Only the configured paths are read; a path in a format no loader supports fails at bootstrap (I18N_9114) | `PhpLoader` includes, and so runs, the file: PHP catalogs must be files the deployment controls, never uploads | V5 File Handling, V15.3 Defensive Coding |
 | XML attacks on XLIFF catalogs | `simplexml_load_file()` without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities are not resolved; a file with a document type declaration is refused (I18N_9111) before any of its texts is read, so its entities cannot fill the memory; libxml errors are collected, not printed | libxml reads the declaration before the loader refuses it: keep libxml up to date | V1.5 Safe Deserialization |
 | Parameter injection into messages | `SimpleFormatter` substitutes whole tokens in one pass, so a value such as `{code}` is never expanded again; the ICU parser never evaluates code | The output is not escaped for HTML, SQL or shells: escape it where it is written | V1.2 Injection Prevention, V3 Web Frontend Security |
@@ -102,7 +120,7 @@ No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 - The toolchain is pinned in `devkit.php`; CI installs kcode with a verified
   checksum, pins every action by its full commit SHA and runs the
   dependency review on pull requests.
-- Release tags are created by the maintainer (Spec V4.3.3 §32).
+- Release tags are created by the maintainer (Spec V4.11.0 §32).
 
 ## Hardening checklist for applications
 

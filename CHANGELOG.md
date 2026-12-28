@@ -69,6 +69,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
   meant, uses the `other` branch, as ext-intl does. It ended in a `TypeError`.
 - `i18n:coverage` exits 1 and says so when the reference locale has no key in the
   domain. A misspelled `--domain` passed with 100% before.
+- `CoverageReport::passes()` compares the exact share, not the rounded percentage.
+  One missing key in a catalog of 20,001 passed as 100%. A `--min` with decimals
+  that you copied from a summary may lie above the exact share: take the next
+  lower value.
+- `i18n:coverage` lists the keys whose text is empty beside the missing ones, and
+  says when `supported_locales` has no other locale to compare. A missing key made
+  of digits, such as `404`, ended the command with a `TypeError`.
 
 ### Documentation
 

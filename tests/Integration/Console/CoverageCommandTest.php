@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Integration\Console;
 
+use KaririCode\Console\Core\Application;
 use KaririCode\Console\Core\Input\ArrayInput;
 use KaririCode\Console\Core\Output\BufferedOutput;
 use KaririCode\Console\Enum\ExitCode;
@@ -48,6 +49,55 @@ final class CoverageCommandTest extends TestCase
         unlink($dir . '/en.php');
         unlink($dir . '/pt-BR.php');
         rmdir($dir);
+    }
+
+    #[Test]
+    public function listsEveryKeyThatLowersTheCoverage(): void
+    {
+        $catalogs = [
+            'en' => ['pay' => 'Pay', 'back' => 'Back', '404' => 'Not found'],
+            'pt-BR' => ['pay' => 'Pagar', 'back' => ''],
+        ];
+        $output = new BufferedOutput();
+
+        $result = self::console($catalogs)->run('i18n:coverage', new ArrayInput([]), $output);
+
+        self::assertSame(ExitCode::Failure, $result->exitCode);
+        self::assertSame(
+            <<<'TEXT'
+                  fail  [pt-BR/en] messages: 33.33% coverage — 1 missing, 1 empty, 0 extra
+                          missing  404
+                          empty    back
+                TEXT,
+            rtrim($output->fetch()),
+        );
+    }
+
+    /**
+     * The other locales may be missing from the option `supported_locales`.
+     */
+    #[Test]
+    public function saysWhenThereIsNoOtherLocaleToCompare(): void
+    {
+        $output = new BufferedOutput();
+
+        $result = self::console(['en' => ['pay' => 'Pay']])->run('i18n:coverage', new ArrayInput([]), $output);
+
+        self::assertSame(ExitCode::Success, $result->exitCode);
+        self::assertSame('Nothing was compared: supported_locales has no locale besides en.', trim($output->fetch()));
+    }
+
+    /**
+     * @param array<string, array<array-key, string>> $catalogs the messages of each supported locale
+     */
+    private static function console(array $catalogs): Application
+    {
+        $analyzer = new CoverageAnalyzer(
+            array_map(Locale::of(...), array_keys($catalogs)),
+            static fn(Locale $locale, string $domain): MessageCatalog => new MessageCatalog($locale, $domain, $catalogs[$locale->tag]),
+        );
+
+        return ConsoleServiceProvider::buildApplication()->add(new CoverageCommand($analyzer));
     }
 
     /**

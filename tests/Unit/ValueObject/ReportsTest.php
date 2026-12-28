@@ -11,6 +11,7 @@ use KaririCode\I18n\ValueObject\CatalogStats;
 use KaririCode\I18n\ValueObject\CoverageReport;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class ReportsTest extends TestCase
@@ -44,6 +45,44 @@ final class ReportsTest extends TestCase
         self::assertFalse($report->passes(33.34));
         self::assertFalse($report->passes());
         self::assertSame('[pt-BR/en] messages: 33.33% coverage — 1 missing, 1 empty, 2 extra', $report->summary());
+    }
+
+    /**
+     * One key of 20,001 is missing: 99.995%, which prints as 100.00%.
+     */
+    #[Test]
+    public function aGapNeverPassesAsFullCoverage(): void
+    {
+        $report = $this->report(missing: ['a'], extra: [], empty: [], total: 20_001);
+
+        self::assertSame(100.0, $report->coveragePercent());
+        self::assertFalse($report->passes());
+        self::assertTrue($report->passes(99.99));
+    }
+
+    /**
+     * 29 / 100 * 100 is 28.999999999999996 in floating point.
+     */
+    #[Test]
+    #[TestWith([29, 100, 29.0])]
+    #[TestWith([57, 100, 57.0])]
+    #[TestWith([333, 1000, 33.3])]
+    #[TestWith([77, 70_000, 0.11])]
+    public function theExactShareReachesTheMinimumThatNamesIt(int $translated, int $total, float $minimum): void
+    {
+        $missing = array_map(static fn(int $number): string => 'key' . $number, range(1, $total - $translated));
+
+        self::assertTrue($this->report(missing: $missing, extra: [], empty: [], total: $total)->passes($minimum));
+    }
+
+    #[Test]
+    public function aShareRoundedUpDoesNotReachTheMinimum(): void
+    {
+        $report = $this->report(missing: ['a'], extra: [], empty: [], total: 3);
+
+        self::assertSame(66.67, $report->coveragePercent());
+        self::assertFalse($report->passes(66.67));
+        self::assertTrue($report->passes(66.66));
     }
 
     #[Test]

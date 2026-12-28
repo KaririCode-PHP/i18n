@@ -558,9 +558,10 @@ php bin/console i18n:coverage --reference=en --domain=messages --min=100
 #   pass  [pt-BR/en] messages: 100.00% coverage — 0 missing, 0 empty, 0 extra
 ```
 
-A locale under `--min` lists its missing keys and the command exits 1. It also
-exits 1 when the reference locale has no key in the domain, such as a misspelled
-`--domain`.
+A locale under `--min` lists its missing and empty keys, and the command exits 1. It
+also exits 1 when the reference locale has no key in the domain, such as a misspelled
+`--domain`. When `supported_locales` has no other locale, nothing is compared: the
+command says so and exits 0.
 Elsewhere, register `TranslationServiceProvider` with a configured
 `I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
 

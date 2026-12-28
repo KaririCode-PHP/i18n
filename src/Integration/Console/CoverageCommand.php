@@ -19,9 +19,10 @@ use KaririCode\I18n\ValueObject\Locale;
 
 /**
  * i18n:coverage: compares the catalog of every supported locale with the
- * reference locale's, for one domain, prints a line per locale and the
- * keys missing where the coverage falls under --min; exit 1 then, so a
- * build stops on an incomplete translation (ADR-I18N-012).
+ * reference locale's, for one domain, prints a line per locale and, where
+ * the coverage falls under --min, the keys that are missing or have an empty
+ * text; exit 1 then, so a build stops on an incomplete translation
+ * (ADR-I18N-012). Without another locale to compare it says so and exits 0.
  *
  * Preconditions: --reference is a supported locale with at least one key
  * in --domain, and --min a number from 0 to 100 (exit 1 otherwise).
@@ -62,12 +63,12 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * @api
  */
-#[AsCommand(name: 'i18n:coverage', description: 'Compare every locale with the reference locale and list the missing keys')]
+#[AsCommand(name: 'i18n:coverage', description: 'Compare every locale with the reference locale and list the missing and empty keys')]
 final class CoverageCommand implements Command
 {
     public private(set) string $name = 'i18n:coverage';
 
-    public private(set) string $description = 'Compare every locale with the reference locale and list the missing keys';
+    public private(set) string $description = 'Compare every locale with the reference locale and list the missing and empty keys';
 
     public function __construct(
         private readonly CoverageAnalyzer $analyzer,
@@ -109,11 +110,15 @@ final class CoverageCommand implements Command
             return ExitCode::Failure;
         }
 
+        if ($reports === []) {
+            $output->writeln('<comment>Nothing was compared: supported_locales has no locale besides ' . AnsiFormatter::escape($reference->tag) . '.</comment>');
+        }
+
         return self::report(reports: $reports, minimum: (float) $minimum, output: $output) ? ExitCode::Success : ExitCode::Failure;
     }
 
     /**
-     * Prints a line per locale and the missing keys of those under the minimum.
+     * Prints a line per locale and the gaps of those under the minimum.
      *
      * @param list<CoverageReport> $reports
      *
@@ -128,12 +133,23 @@ final class CoverageCommand implements Command
             $passes = $passes && $passed;
             $output->writeln(($passed ? '<info>  pass</info>  ' : '<e>  fail</e>  ') . AnsiFormatter::escape($report->summary()));
 
-            foreach ($passed ? [] : $report->missingKeys as $key) {
-                $output->writeln('          missing  ' . AnsiFormatter::escape($key));
+            if (!$passed) {
+                self::listKeys(label: 'missing', keys: $report->missingKeys, output: $output);
+                self::listKeys(label: 'empty', keys: $report->emptyKeys, output: $output);
             }
         }
 
         return $passes;
+    }
+
+    /**
+     * @param list<string> $keys
+     */
+    private static function listKeys(string $label, array $keys, Output $output): void
+    {
+        foreach ($keys as $key) {
+            $output->writeln(sprintf('          %-7s  %s', $label, AnsiFormatter::escape($key)));
+        }
     }
 
     private static function text(mixed $value): string

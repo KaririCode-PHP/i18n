@@ -91,8 +91,8 @@ final class CoverageAnalyzer implements CoverageAnalyzerContract
         $refKeys = $refCatalog !== null ? array_flip($refCatalog->keys()) : [];
         $tgtKeys = $tgtCatalog !== null ? array_flip($tgtCatalog->keys()) : [];
 
-        $missingKeys = array_keys(array_diff_key($refKeys, $tgtKeys));
-        $extraKeys   = array_keys(array_diff_key($tgtKeys, $refKeys));
+        $missingKeys = self::names(array_diff_key($refKeys, $tgtKeys));
+        $extraKeys   = self::names(array_diff_key($tgtKeys, $refKeys));
 
         $emptyKeys = [];
         if ($tgtCatalog !== null) {
@@ -130,5 +130,17 @@ final class CoverageAnalyzer implements CoverageAnalyzerContract
                 static fn(Locale $l): bool => !$l->equals($referenceLocale),
             ),
         ));
+    }
+
+    /**
+     * The keys as text: PHP holds a key such as "404" as an integer.
+     *
+     * @param array<array-key, int> $index
+     *
+     * @return list<string>
+     */
+    private static function names(array $index): array
+    {
+        return array_map(static fn(int|string $key): string => (string) $key, array_keys($index));
     }
 }

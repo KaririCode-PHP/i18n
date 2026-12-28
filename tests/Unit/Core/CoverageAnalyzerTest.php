@@ -120,6 +120,26 @@ final class CoverageAnalyzerTest extends TestCase
         self::assertFalse($report->passes(80.0));
     }
 
+    /**
+     * PHP keeps "404" as an integer key of an array; a report holds texts.
+     */
+    #[Test]
+    public function aNumericKeyIsReportedAsText(): void
+    {
+        $catalogs = [
+            'en' => new MessageCatalog($this->en, 'messages', ['404' => 'Not found', '500' => 'Error']),
+            'pt-BR' => new MessageCatalog($this->ptBr, 'messages', ['500' => '', '503' => 'Em manutenção']),
+        ];
+        $analyzer = new CoverageAnalyzer(
+            [$this->ptBr],
+            static fn(Locale $locale, string $domain): ?MessageCatalog => $catalogs[$locale->tag] ?? null,
+        );
+
+        $report = $analyzer->analyze($this->ptBr, $this->en, 'messages');
+
+        self::assertSame([['404'], ['500'], ['503']], [$report->missingKeys, $report->emptyKeys, $report->extraKeys]);
+    }
+
     #[Test]
     public function analyzeAllReportsEverySupportedLocaleButTheReference(): void
     {

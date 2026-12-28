@@ -22,7 +22,7 @@ a package declares.
 
 - `CoverageCommand`, `i18n:coverage`, runs `analyzeAll()` for a reference
   locale and a domain, prints the summary of each locale and the missing
-  keys of those under `--min`, and exits 1 when any is under it.
+  and empty keys of those under `--min`, and exits 1 when any is under it.
 - `TranslationServiceProvider` binds the translator, the locale context
   and the coverage analyzer of a configured `I18nServiceProvider` into a
   kariricode/contract container, and the command when kariricode/console

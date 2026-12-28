@@ -39,6 +39,7 @@
         "psr/simple-cache": "^3.0"
     },
     "suggest": {
+        "ext-dom": "Required by XliffLoader, with ext-simplexml (bundled with PHP).",
         "ext-intl": "Full ICU MessageFormat through IcuFormatter (selectordinal, number/date skeletons, locale digit grouping). Without it, plural/select still render through CldrMessageFormatter.",
         "ext-simplexml": "Required by XliffLoader (bundled with PHP).",
         "kariricode/cache": "PSR-16 backends (Redis, APCu, filesystem) for CacheBridge.",
@@ -79,7 +80,8 @@
             "@composer audit --locked",
             "@composer audit --locked --working-dir=.kcode",
             "kcode secret:scan",
-            "kcode secret:scan --self-test"
+            "kcode secret:scan --self-test",
+            "kcode test --group=fail-closed"
         ],
         "sbom": "kcode sbom sbom.cdx.json",
         "cs-check": "kcode cs:fix --check",

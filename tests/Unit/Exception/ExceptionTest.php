@@ -32,6 +32,7 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -102,6 +103,7 @@ final class ExceptionTest extends TestCase
     /**
      * E-047: a rejected locale tag stays out of the message.
      */
+    #[Group('fail-closed')]
     #[Test]
     public function theRejectedTagIsDataNotPartOfTheMessage(): void
     {

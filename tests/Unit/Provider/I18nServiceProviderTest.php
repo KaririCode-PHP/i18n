@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\Provider\I18nServiceProvider;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +30,7 @@ final class I18nServiceProviderTest extends TestCase
         rmdir($this->dir);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function aCatalogInAnUnsupportedFormatFailsAtBootstrap(): void
     {

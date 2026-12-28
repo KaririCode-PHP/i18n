@@ -28,8 +28,7 @@ vulnerabilities.
 | Version | Status |
 |---|---|
 | 6.x | Supported |
-| 5.x | Supported |
-| < 5.0 | Not supported |
+| < 6.0 | Not supported |
 
 ## Threat Model
 
@@ -49,7 +48,7 @@ key + parameters ──► MessageResolver ──► formatter ──► text (n
 
 | Threat | Control in this package | Residual risk | ASVS 5.0 |
 |---|---|---|---|
-| Malformed or hostile locale tags from requests | `Locale::of()` accepts only `language[-subtag]*` (2–8 letters, then 1–8 alphanumerics), anchored with `\z`; detectors return a locale only when it is supported, else "no opinion"; a rejected tag is kept in `InvalidLocaleException::$subject` and never echoed into a message (E-047) | Any well-formed tag passes `CookieDetector` when it is built without a supported set | V2.2 Input Validation |
+| Malformed or hostile locale tags from requests | `Locale::of()` accepts only `language[-subtag]*` (2–8 letters, then 1–8 alphanumerics), anchored with `\z`; detectors return a locale only when it is supported, else "no opinion"; a rejected tag is kept in `InvalidLocaleException::$tag` and never echoed into a message (E-047) | Any well-formed tag passes `CookieDetector` when it is built without a supported set | V2.2 Input Validation |
 | Poisoned catalog cache | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalog`, which validates every message; an entry of another format, generation, locale or domain is a miss; nothing is unserialized (Spec V4.3.3 §23.4) | Whoever writes the backend can still put wrong text into a catalog; the backend's own serialization is outside this package | V1.5 Safe Deserialization |
 | Code execution through catalog files | Only the configured paths are read; a path in a format no loader supports fails at bootstrap (I18N_9114) | `PhpLoader` includes, and so runs, the file: PHP catalogs must be files the deployment controls, never uploads | V5 File Handling, V15.3 Defensive Coding |
 | XML attacks on XLIFF catalogs | `simplexml_load_file()` without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities are not resolved; libxml errors are collected, not printed | libxml's own limits bound entity expansion | V1.5 Safe Deserialization |
@@ -68,14 +67,17 @@ application; the threat model above gives the reasoning. Requirement texts:
 | Requirement | Level | What the package does | Left to the application | Evidence |
 |---|---|---|---|---|
 | V1.1.2 output encoding at the sink | 2 | returns translated text unescaped, so it is encoded once, where it is written; a missing key comes back as the key (`FallbackMode::ReturnKey`) | escape the text for its sink (the template engine does so for HTML); never use request data as a key | [threat model](#threat-model) |
-| V1.3.10 format strings | 2 | `SimpleFormatter` substitutes whole tokens in one pass, so a value such as `{code}` is never expanded again; ICU patterns are parsed, never evaluated, and a malformed one fails with its reason | — | `SimpleFormatterTest::testReplacedValuesAreNeverExpandedAgain`, `IcuMessageRendererTest::testMalformedPatternsAreRejectedWithTheReason` |
-| V1.5.1 XML parsers | 1 | `XliffLoader` parses without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities stay unresolved; libxml errors are collected, not printed | — | `XliffLoaderTest::testThrowsOnMalformedXml`; an entity naming a local file stayed unexpanded when checked on 2026-12-07 |
-| V1.5.2 safe deserialization | 2 | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalog`, which validates every message; an entry of another format, generation, locale or domain is a miss; nothing is unserialized | point the cache at a backend untrusted parties cannot write | `CacheBridgeTest::testTheBackendHoldsAPlainArray`, `testAnEntryThatIsNotAValidCatalogIsAMiss` |
-| V2.2.1 input validation | 1 | `Locale::of()` accepts only `language[-subtag]*`, anchored with `\z`; detectors return a locale only when it is supported | build `CookieDetector` with the supported locales | `LocaleTest::testMalformedTagThrows`, `SignalDetectorsTest`, `DetectorChainTest::testCookieOutsideTheSupportedSetHasNoOpinion` |
+| V1.3.10 format strings | 2 | `SimpleFormatter` substitutes whole tokens in one pass, so a value such as `{code}` is never expanded again; ICU patterns are parsed, never evaluated, and a malformed one fails with its reason | — | `SimpleFormatterTest::replacedValuesAreNeverExpandedAgain`, `IcuMessageRendererTest::malformedPatternsAreRejectedWithTheReason` |
+| V1.5.1 XML parsers | 1 | `XliffLoader` parses without `LIBXML_NOENT` or `LIBXML_DTDLOAD`, so external entities stay unresolved; libxml errors are collected, not printed | — | `XliffLoaderTest::throwsOnMalformedXml`, `anExternalEntityIsNotRead` |
+| V1.5.2 safe deserialization | 2 | `CacheBridge` stores plain arrays and rebuilds them through `MessageCatalog`, which validates every message; an entry of another format, generation, locale or domain is a miss; nothing is unserialized | point the cache at a backend untrusted parties cannot write | `CacheBridgeTest::theBackendHoldsAPlainArray`, `anEntryThatIsNotAValidCatalogIsAMiss` |
+| V2.2.1 input validation | 1 | `Locale::of()` accepts only `language[-subtag]*`, anchored with `\z`; detectors return a locale only when it is supported | build `CookieDetector` with the supported locales | `LocaleTest::malformedTagThrows`, `SignalDetectorsTest` |
 | V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; `composer security` audits both locks (see Supply Chain) | keep the application's own inventory | CI, `composer sbom` |
-| V16.4.1 log injection | 2 | messages name options, paths, keys and patterns through `quote()`, which escapes control characters and cuts at 128 characters | — | `ExceptionTest::testLongIdentifiersAreTruncatedInTheMessage` |
-| V16.5.1 generic error messages | 2 | a rejected tag stays in `InvalidLocaleException::$subject`, never in the message; configuration values never reach a message | answer clients without exception messages | `ExceptionTest::testTheRejectedTagIsTheSubjectNotPartOfTheMessage` |
-| V16.5.3 fail securely | 2 | unknown options, malformed values and catalogs in a format no loader reads fail at bootstrap, not on a request | keep PHP catalogs, which are executed, inside the deployment | `I18nConfigurationTest::testUnknownOptionIsRejected`, `testMalformedOptionIsRejected`, `I18nServiceProviderTest::testACatalogInAnUnsupportedFormatFailsAtBootstrap` |
+| V16.4.1 log injection | 2 | messages name options, paths, keys and patterns through `quote()`, which escapes control characters and cuts at 128 characters | — | `ExceptionTest::longIdentifiersAreTruncatedInTheMessage` |
+| V16.5.1 generic error messages | 2 | a rejected tag stays in `InvalidLocaleException::$tag`, never in the message; configuration values never reach a message | answer clients without exception messages | `ExceptionTest::theRejectedTagIsDataNotPartOfTheMessage` |
+| V16.5.3 fail securely | 2 | unknown options, malformed values and catalogs in a format no loader reads fail at bootstrap, not on a request | keep PHP catalogs, which are executed, inside the deployment | `I18nConfigurationTest::unknownOptionIsRejected`, `malformedOptionIsRejected`, `I18nServiceProviderTest::aCatalogInAnUnsupportedFormatFailsAtBootstrap` |
+
+The refusals of these controls are the test group `fail-closed`:
+`kcode test --group=fail-closed`, which `composer security` runs last.
 
 No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 
@@ -84,8 +86,8 @@ No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 - Runtime dependencies are interfaces and exception bases only:
   `psr/event-dispatcher`, `psr/simple-cache`, `psr/http-message`,
   `psr/http-server-handler`, `psr/http-server-middleware`, `kariricode/contract` and
-  `kariricode/exception`, which builds on the contract alone. ext-intl and
-  ext-simplexml are suggestions, needed only by `IcuFormatter` and
+  `kariricode/exception`, which builds on the contract alone. ext-intl is a
+  suggestion for `IcuFormatter`; ext-simplexml and ext-dom are suggestions for
   `XliffLoader`.
 - `composer.lock` is committed, resolved from Packagist with a clean
   Composer home, with no path repository.

@@ -98,7 +98,7 @@ language prefix is the work of the router, such as
 |---|---|---|
 | PHP array | `.php` | compiled by OPcache; the file is executed, so never load an upload |
 | JSON | `.json` | flat or nested keys |
-| XLIFF 1.2 and 2.x | `.xlf`, `.xliff` | needs ext-simplexml; a unit without a target gives its source text |
+| XLIFF 1.2 and 2.x | `.xlf`, `.xliff` | needs ext-simplexml and ext-dom; a unit without a target gives its source text |
 | gettext | `.po` | no ext-gettext; `.mo` files are not read |
 | Array in memory | none | catalogs that come from a database or an API; also for tests |
 
@@ -171,7 +171,7 @@ composer require kariricode/i18n
 | `psr/event-dispatcher` ^1.0 | `EventDispatcherBridge` |
 | `psr/simple-cache` ^3.0 | `CacheBridge` |
 | ext-intl (optional) | `IcuFormatter`: selectordinal, number, date and spellout |
-| ext-simplexml (bundled) | `XliffLoader` |
+| ext-simplexml and ext-dom (bundled) | `XliffLoader` |
 
 For full ICU MessageFormat support:
 
@@ -687,7 +687,7 @@ SHA-256, then:
 composer install     # the runtime, from composer.lock
 kcode init           # the pinned toolchain, into .kcode/
 composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
-composer security    # validate, audit of both locks, secret scan
+composer security    # validate, audit of both locks, secret scan, the fail-closed tests
 composer perf-cachegrind  # the instructions of a translation, where Valgrind is installed (ADR-I18N-009)
 ```
 

@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 use KaririCode\I18n\Core\LocaleContext;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -83,6 +84,7 @@ final class LocaleContextTest extends TestCase
         self::assertTrue($this->en->equals($this->context->current));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function withLocaleThrowsForUnsupported(): void
     {
@@ -90,6 +92,7 @@ final class LocaleContextTest extends TestCase
         $this->context->withLocale(Locale::of('de'));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function withLocaleThrowsWhenNeitherRegionNorLanguageSupported(): void
     {
@@ -99,6 +102,7 @@ final class LocaleContextTest extends TestCase
         $this->context->withLocale(Locale::of('pt-PT'));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function constructorThrowsWhenDefaultNotInSupported(): void
     {
@@ -129,6 +133,7 @@ final class LocaleContextTest extends TestCase
         self::assertSame('pt-PT', $context->withLocale(Locale::of('pt-PT'))->current->tag);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function constructorRejectsAnUnsupportedCurrentLocale(): void
     {

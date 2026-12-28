@@ -28,7 +28,7 @@ use KaririCode\I18n\ValueObject\Locale;
  *     <unit id="app.welcome"><segment><source>Welcome!</source><target>Bem-vindo!</target></segment></unit>
  *   </file></xliff>
  *
- * Preconditions: ext-simplexml (bundled with PHP); malformed XML raises
+ * Preconditions: ext-simplexml and ext-dom (bundled); malformed XML raises
  * LoaderException (9111).
  *
  * Thread-safety: holds no state.

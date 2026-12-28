@@ -10,6 +10,7 @@ use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,7 @@ final class IcuMessageRendererTest extends TestCase
     }
 
     #[DataProvider('malformedPatterns')]
+    #[Group('fail-closed')]
     #[Test]
     public function malformedPatternsAreRejectedWithTheReason(string $pattern, string $reason): void
     {

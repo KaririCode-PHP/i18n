@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\GetTextLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -184,6 +185,7 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame(['File'], $catalog->keys());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function anUnquotedLiteralIsAParseError(): void
     {

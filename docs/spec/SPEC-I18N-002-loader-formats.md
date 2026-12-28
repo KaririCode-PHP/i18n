@@ -13,7 +13,7 @@
 |---|---|---|---|
 | PHP array | `PhpLoader` | `.php` | None (OPcache-friendly) |
 | JSON | `JsonLoader` | `.json` | None |
-| XLIFF 1.2 / 2.0 | `XliffLoader` | `.xlf`, `.xliff` | `ext-simplexml` (bundled) |
+| XLIFF 1.2 / 2.0 | `XliffLoader` | `.xlf`, `.xliff` | `ext-simplexml`, `ext-dom` (bundled) |
 | GNU Gettext | `GetTextLoader` | `.po` | None (pure PHP parser) |
 | In-memory array | `ArrayLoader` | any | None |
 

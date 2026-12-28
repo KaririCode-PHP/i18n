@@ -12,6 +12,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Adopt signed and attested DevKit 1.14.2 and its first-party cognitive
   complexity rule (Specification E-099). Remove only the abandoned extension
   from the engineering lock; retain runtime dependencies and quality ceilings.
+- The tests that check a refusal form the PHPUnit group `fail-closed`, and
+  `composer security` runs it.
+- `composer.json` suggests ext-dom, which `XliffLoader` needs with ext-simplexml.
+- SECURITY.md supports 6.x only and names the property `$tag` of
+  `InvalidLocaleException`.
 
 ### Fixed
 

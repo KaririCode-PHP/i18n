@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\ValueObject;
 use KaririCode\I18n\Enum\TextDirection;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -65,6 +66,7 @@ final class LocaleTest extends TestCase
         self::assertSame('pt-BR', $locale->tag);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function malformedTagThrows(): void
     {
@@ -73,6 +75,7 @@ final class LocaleTest extends TestCase
         Locale::of('not a locale!!!');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function emptyTagThrows(): void
     {

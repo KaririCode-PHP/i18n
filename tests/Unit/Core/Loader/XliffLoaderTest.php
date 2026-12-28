@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\XliffLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -128,6 +129,7 @@ final class XliffLoaderTest extends TestCase
         self::assertSame('Untranslated', $catalog->get('app.pending'));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function throwsOnMalformedXml(): void
     {
@@ -247,5 +249,27 @@ final class XliffLoaderTest extends TestCase
 
         self::assertSame('Olá negrito mundo', $catalog->get('greet'));
         self::assertSame('Only source', $catalog->get('untranslated'));
+    }
+
+    #[Group('fail-closed')]
+    #[Test]
+    public function anExternalEntityIsNotRead(): void
+    {
+        $secret = $this->fixtureDir . '/secret.txt';
+        file_put_contents($secret, 'the content of a local file');
+        $file = $this->fixtureDir . '/entity.xlf';
+        file_put_contents($file, <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE xliff [<!ENTITY secret SYSTEM "file://{$secret}">]>
+            <xliff version="1.2">
+              <file source-language="en" target-language="pt-BR">
+                <body>
+                  <trans-unit id="leak"><source>Leak</source><target>[&secret;]</target></trans-unit>
+                </body>
+              </file>
+            </xliff>
+            XML);
+
+        self::assertSame('[]', $this->loader->load($file, $this->locale, 'messages')->get('leak'));
     }
 }

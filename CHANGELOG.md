@@ -45,6 +45,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `zh-Hant-TW` reads the files of `zh-Hant`, and `sr-Latn-RS` those of `sr-Latn`,
   when these exist. Before, both read the files of the plain language, which may
   be in another script.
+- `GetTextLoader` skips the entries marked `fuzzy`, as `msgfmt` does. `msgmerge`
+  marks a translation that it took from a similar text, for a person to check; it
+  can say the opposite of the new text. After the update, such a message shows the
+  text of the fallback locale or, without one, the source text, and
+  `i18n:coverage` counts it as missing. To use a translation, check it and remove
+  the mark.
+- `GetTextLoader` keeps the first message of a file that starts with a UTF-8 byte
+  order mark, and skips an empty `msgstr[n]`, which gave an empty text instead of
+  the fallback. Files with thousands of entries load faster.
 - When ext-intl refuses a pattern that uses one argument with two types
   (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
   of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.

@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Status:** Approved  
 **Date:** 2026-03-07  
-**Revised:** 2026-11-28 (4.0.1)
+**Revised:** 2026-11-28 (4.0.1), 2026-12-28 (6.3.0)
 
 ---
 
@@ -115,7 +115,13 @@ ext-gettext is **not** required — pure PHP parser.
 > **4.0.1:** string literals are C-unescaped as gettext writes them (`\n`, `\t`,
 > `\"`, `\\`, octal, hex); a line that is not a quoted string raises I18N_9111 with
 > its line number; a blank line, a comment or a second `msgid` ends an entry;
-> `msgctxt` is read but is not part of the key; untranslated entries are skipped.
+> `msgctxt` is read but is not part of the key; untranslated entries, and entries
+> marked `fuzzy`, are skipped, as `msgfmt` does.
+
+> **6.3.0:** the mark is a flag of its own on a `#,` or `#=` line above the entry; other
+> comments and blank lines may stand between. Each empty `msgstr[n]` is skipped, and the
+> base key with it when `msgstr[0]` is empty or absent, so the fallback chain applies. A
+> UTF-8 BOM is tolerated.
 
 ---
 

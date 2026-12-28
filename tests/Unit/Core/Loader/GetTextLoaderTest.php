@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\GetTextLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -217,5 +218,134 @@ final class GetTextLoaderTest extends TestCase
 
         self::assertFalse($catalog->has('todo'));
         self::assertSame('feito', $catalog->get('done'));
+    }
+
+    /**
+     * What msgmerge writes above an entry whose source text has changed: the
+     * translation below is the one of a similar text, for a person to check.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function fuzzyMarks(): iterable
+    {
+        yield 'alone' => ["#, fuzzy\n"];
+        yield 'before another flag' => ["#, fuzzy, php-format\n"];
+        yield 'after another flag' => ["#, php-format, fuzzy\n"];
+        yield 'without a space' => ["#,fuzzy\n"];
+        yield 'on a line that starts with #=' => ["#= fuzzy\n"];
+        yield 'above other comments' => ["#, fuzzy\n#: src/account.php:12\n#| msgid \"Enable the account\"\n"];
+        yield 'above another line of flags' => ["#, fuzzy\n#= php-format\n"];
+        yield 'above a blank line' => ["#, fuzzy\n\n"];
+        yield 'on a line that ends as on Windows' => ["#, fuzzy\r\n"];
+    }
+
+    #[DataProvider('fuzzyMarks')]
+    #[Test]
+    public function anEntryMarkedFuzzyIsSkipped(string $mark): void
+    {
+        $catalog = $this->load($mark . <<<'PO'
+            msgid "Disable the account"
+            msgstr "Ativar a conta"
+            msgid "Good"
+            msgstr "Bom"
+            PO);
+
+        self::assertSame(['Good' => 'Bom'], $catalog);
+    }
+
+    #[Test]
+    public function thePluralFormsOfAFuzzyEntryAreSkipped(): void
+    {
+        self::assertSame([], $this->load(<<<'PO'
+            #, fuzzy
+            msgid "%d item"
+            msgid_plural "%d items"
+            msgstr[0] "%d elemento"
+            msgstr[1] "%d elementos"
+            PO));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function linesThatDoNotMarkTheNextEntry(): iterable
+    {
+        yield 'other flags' => ["#, php-format, no-wrap\n"];
+        yield 'a flag that holds the word' => ["#, non-fuzzy-format\n"];
+        yield 'a comment with the word' => ["# not fuzzy, checked\n"];
+        yield 'the mark of an entry that is not blank-separated' => ["#, fuzzy\nmsgid \"a\"\nmsgstr \"A\"\n"];
+        yield 'the mark of the header' => ["#, fuzzy\nmsgid \"\"\nmsgstr \"Language: pt_BR\\n\"\n\n"];
+        yield 'the mark of an obsolete entry' => ["#, fuzzy\n#~ msgid \"a\"\n#~ msgstr \"A\"\n"];
+    }
+
+    #[DataProvider('linesThatDoNotMarkTheNextEntry')]
+    #[Test]
+    public function onlyTheEntryBelowTheMarkIsSkipped(string $before): void
+    {
+        $catalog = $this->load($before . <<<'PO'
+            msgid "Good"
+            msgstr "Bom"
+            PO);
+
+        self::assertSame(['Good' => 'Bom'], $catalog);
+    }
+
+    /**
+     * An empty text would hide the fallback locale, which may have the text.
+     */
+    #[Test]
+    public function pluralFormsWithoutTranslationAreSkipped(): void
+    {
+        $catalog = $this->load(<<<'PO'
+            msgid "%d item"
+            msgid_plural "%d items"
+            msgstr[0] ""
+            msgstr[1] ""
+
+            msgid "%d file"
+            msgid_plural "%d files"
+            msgstr[0] "%d arquivo"
+            msgstr[1] ""
+
+            msgid "%d page"
+            msgid_plural "%d pages"
+            msgstr[1] "%d páginas"
+            PO);
+
+        self::assertSame(['%d file' => '%d arquivo', '%d file[0]' => '%d arquivo', '%d page[1]' => '%d páginas'], $catalog);
+    }
+
+    #[Test]
+    public function aNumericMsgidIsAKeyLikeAnyOther(): void
+    {
+        self::assertSame(['404' => 'Não encontrado', '500' => 'Erro'], $this->load(<<<'PO'
+            msgid "404"
+            msgstr "Não encontrado"
+            msgid "500"
+            msgstr "Erro"
+            PO));
+    }
+
+    #[Test]
+    public function aByteOrderMarkDoesNotHideTheFirstEntry(): void
+    {
+        self::assertSame(['hello' => 'Olá'], $this->load("\u{FEFF}msgid \"hello\"\nmsgstr \"Olá\"\n"));
+    }
+
+    /**
+     * @return array<string, string|null> the messages of the catalog that the loader reads from $po
+     */
+    private function load(string $po): array
+    {
+        $file = $this->fixtureDir . '/messages.po';
+        file_put_contents($file, $po);
+        $catalog = $this->loader->load($file, $this->locale, 'messages');
+        $messages = [];
+
+        foreach ($catalog->keys() as $key) {
+            $messages[$key] = $catalog->get($key);
+        }
+
+        return $messages;
     }
 }

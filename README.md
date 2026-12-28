@@ -347,6 +347,8 @@ msgstr[1] "%d itens"
 The key is the `msgid`. The plural forms are stored under `%d item[0]` and
 `%d item[1]`: `transChoice()` does not choose between them and does not replace
 `%d` (see [Limits](#limits)). For a plural, write an ICU message in `msgstr`.
+As with `msgfmt`, an entry marked `fuzzy` or without a translation is skipped, and
+the fallback chain gives the text.
 
 ### Custom loader
 

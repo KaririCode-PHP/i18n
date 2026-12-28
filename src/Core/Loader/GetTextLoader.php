@@ -20,17 +20,20 @@ use KaririCode\I18n\ValueObject\Locale;
 /**
  * Reads GNU gettext .po source files in pure PHP (no ext-gettext). String
  * literals are C-escaped as gettext writes them; plural forms are stored as
- * "msgid[0]", "msgid[1]"…, and the first one also under the msgid. Header
- * and untranslated entries are skipped; msgctxt is read but not part of the
- * key. Binary .mo files are not supported.
+ * "msgid[0]", "msgid[1]"…, and the first one also under the msgid. The
+ * header, texts without a translation and entries marked "fuzzy" are
+ * skipped, as in msgfmt: msgmerge marks a translation that a person has to
+ * check. msgctxt is read but not part of the key. Binary .mo files are not
+ * supported.
  *
  *   msgid "%d item"
  *   msgid_plural "%d items"
  *   msgstr[0] "%d item"
  *   msgstr[1] "%d itens"
  *
- * Preconditions: the file is UTF-8; a line that is not a quoted string
- * raises LoaderException (9111) with its number.
+ * Preconditions: the file is UTF-8, with or without a byte order mark; a
+ * line that is not a quoted string raises LoaderException (9111) with its
+ * number.
  *
  * Thread-safety: holds no state.
  *
@@ -60,8 +63,14 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class GetTextLoader implements Loader
 {
-    /** An entry: the text of each keyword (msgid, msgid_plural, msgstr, msgctxt) and of each msgstr[n]. */
-    private const array EMPTY_ENTRY = ['texts' => [], 'plurals' => []];
+    /**
+     * An entry: the text of each keyword (msgid, msgid_plural, msgstr, msgctxt)
+     * and of each msgstr[n], and whether a comment above it says "fuzzy".
+     */
+    private const array EMPTY_ENTRY = ['texts' => [], 'plurals' => [], 'fuzzy' => false];
+
+    /** A line of flags such as "#, php-format, fuzzy"; since 2025 the format lets "#=" start one too. */
+    private const string FUZZY = '/^#[,=](?:.*[\s,])?fuzzy(?:[\s,].*)?\z/';
 
     #[\Override]
     public function load(string $resource, Locale $locale, string $domain): MessageCatalogContract
@@ -77,7 +86,12 @@ final class GetTextLoader implements Loader
             throw CatalogNotFoundException::fileNotFound($resource);
         }
 
-        $messages = $this->parsePo($raw, $resource);
+        // A byte order mark would hide the keyword of the first line.
+        if (str_starts_with($raw, "\u{FEFF}")) {
+            $raw = substr($raw, 3);
+        }
+
+        $messages = self::parsePo($raw, $resource);
         $elapsed = (microtime(true) - $start) * 1000.0;
 
         return new MessageCatalog(locale: $locale, domain: $domain, messages: $messages, loadTimeMs: $elapsed);
@@ -92,14 +106,29 @@ final class GetTextLoader implements Loader
     // ── Internal ─────────────────────────────────────────────────────────
 
     /**
+     * @return array<string, string>
+     */
+    private static function parsePo(string $content, string $resource): array
+    {
+        $messages = [];
+
+        foreach (self::entries($content, $resource) as $entry) {
+            foreach (self::translations($entry) as $key => $text) {
+                $messages[$key] = $text;
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
      * Parse PO entries line by line. A blank line, a comment or a second
      * `msgid` ends an entry; string literals are C-escaped, as in gettext.
      *
-     * @return array<string, string>
+     * @return \Generator<int, array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool}>
      */
-    private function parsePo(string $content, string $resource): array
+    private static function entries(string $content, string $resource): \Generator
     {
-        $messages = [];
         $entry = self::EMPTY_ENTRY;
         $field = null;
 
@@ -107,15 +136,15 @@ final class GetTextLoader implements Loader
             $line = rtrim($line);
 
             if ($line === '' || str_starts_with($line, '#')) {
-                $messages = self::withEntry($messages, $entry);
-                $entry = self::EMPTY_ENTRY;
+                yield $entry;
+                $entry = self::entryBelow($line, $entry);
                 $field = null;
 
                 continue;
             }
 
             if (str_starts_with($line, 'msgid ') && isset($entry['texts']['msgid'])) {
-                $messages = self::withEntry($messages, $entry);
+                yield $entry;
                 $entry = self::EMPTY_ENTRY;
             }
 
@@ -126,7 +155,23 @@ final class GetTextLoader implements Loader
             }
         }
 
-        return self::withEntry($messages, $entry);
+        yield $entry;
+    }
+
+    /**
+     * The entry that starts below a blank line or a comment. It is fuzzy when
+     * the comment says so, or when one above it did and no entry came between;
+     * an obsolete entry ("#~") takes the marks above it.
+     *
+     * @param array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool} $above
+     *
+     * @return array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool}
+     */
+    private static function entryBelow(string $line, array $above): array
+    {
+        $stillMarked = $above['fuzzy'] && $above['texts'] === [] && !str_starts_with($line, '#~');
+
+        return ['fuzzy' => $stillMarked || preg_match(self::FUZZY, $line) === 1] + self::EMPTY_ENTRY;
     }
 
     /**
@@ -154,9 +199,9 @@ final class GetTextLoader implements Loader
     }
 
     /**
-     * @param array{texts: array<string, string>, plurals: array<int, string>} $entry
+     * @param array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool} $entry
      *
-     * @return array{texts: array<string, string>, plurals: array<int, string>}
+     * @return array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool}
      */
     private static function append(array $entry, string|int $field, string $text): array
     {
@@ -187,38 +232,32 @@ final class GetTextLoader implements Loader
     }
 
     /**
-     * Store a finished entry. The header (empty msgid) and untranslated
-     * entries are skipped; plural forms are stored as "msgid[n]", and the
-     * first one also under the msgid itself.
+     * The translations of a finished entry, by key: plural forms as
+     * "msgid[n]", and the first one also under the msgid itself. The header
+     * (empty msgid), a fuzzy entry and an empty text give none, so the
+     * fallback chain applies.
      *
-     * @param array<string, string> $messages
-     * @param array{texts: array<string, string>, plurals: array<int, string>} $entry
+     * @param array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool} $entry
      *
      * @return array<string, string>
      */
-    private static function withEntry(array $messages, array $entry): array
+    private static function translations(array $entry): array
     {
         $msgid = $entry['texts']['msgid'] ?? '';
 
-        if ($msgid === '') {
-            return $messages;
+        if ($msgid === '' || $entry['fuzzy']) {
+            return [];
         }
+
+        $texts = [$msgid => $entry['texts']['msgstr'] ?? ''];
 
         if ($entry['plurals'] !== [] && isset($entry['texts']['msgid_plural'])) {
             foreach ($entry['plurals'] as $index => $plural) {
-                $messages["{$msgid}[{$index}]"] = $plural;
+                $texts["{$msgid}[{$index}]"] = $plural;
             }
-            $messages[$msgid] = $entry['plurals'][0] ?? $msgid;
-
-            return $messages;
+            $texts[$msgid] = $entry['plurals'][0] ?? '';
         }
 
-        $msgstr = $entry['texts']['msgstr'] ?? '';
-
-        if ($msgstr !== '') {
-            $messages[$msgid] = $msgstr;
-        }
-
-        return $messages;
+        return array_filter($texts, static fn(string $text): bool => $text !== '');
     }
 }

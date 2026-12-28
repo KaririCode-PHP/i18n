@@ -548,7 +548,9 @@ php bin/console i18n:coverage --reference=en --domain=messages --min=100
 #   pass  [pt-BR/en] messages: 100.00% coverage — 0 missing, 0 empty, 0 extra
 ```
 
-A locale under `--min` lists its missing keys and the command exits 1.
+A locale under `--min` lists its missing keys and the command exits 1. It also
+exits 1 when the reference locale has no key in the domain, such as a misspelled
+`--domain`.
 Elsewhere, register `TranslationServiceProvider` with a configured
 `I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
 
@@ -559,7 +561,7 @@ Elsewhere, register `TranslationServiceProvider` with a configured
 - The plural forms of a gettext entry are not selected by `transChoice()`, `msgctxt` is not part of the key and `.mo` files are not read ([SPEC-I18N-002](docs/spec/SPEC-I18N-002-loader-formats.md)).
 - A message that comes from a fallback locale is formatted with the plural rules of the locale that was asked for, so an English text shown to a Russian reader can say "21 item" ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)).
 - The translated text is not escaped, and a missing key comes back as it was given: escape the output, and never use request data as a key ([SECURITY.md](SECURITY.md#threat-model)).
-- Coverage compares keys, not texts. An XLIFF unit without a target counts as translated, because its source text is used. When the reference locale has no catalog for the domain, such as a misspelled `--domain`, there is nothing to compare and the report says 100% ([SPEC-I18N-001](docs/spec/SPEC-I18N-001-coverage-auditor.md)).
+- Coverage compares keys, not texts. An XLIFF unit without a target counts as translated, because its source text is used. When the reference locale has no key in the domain there is nothing to compare: `CoverageReport` says 100%, so check `totalReferenceKeys`; `i18n:coverage` fails ([SPEC-I18N-001](docs/spec/SPEC-I18N-001-coverage-auditor.md)).
 - The default detection reads `Accept-Language` before the cookie, so a language saved in a cookie does not win over a browser that sends a supported one. Put the saved choice in the URL, or build a chain without `HeaderDetector` or with a detector of your own ([SPEC-I18N-003](docs/spec/SPEC-I18N-003-detection-chain.md)).
 - A long-running worker keeps the catalogs it has loaded; after a change to the files, invalidate the shared cache and restart the worker ([ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md)).
 - Most methods take a `Locale`, built with `Locale::of()`; the optional `locale` argument of `trans()`, `transChoice()` and `has()` is a string tag, and it is not checked against the supported locales ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).

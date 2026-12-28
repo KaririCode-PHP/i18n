@@ -8,10 +8,14 @@ use KaririCode\Console\Core\Input\ArrayInput;
 use KaririCode\Console\Core\Output\BufferedOutput;
 use KaririCode\Console\Enum\ExitCode;
 use KaririCode\Console\Provider\ConsoleServiceProvider;
+use KaririCode\I18n\Core\CoverageAnalyzer;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Integration\Console\CoverageCommand;
 use KaririCode\I18n\Provider\I18nServiceProvider;
+use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CoverageCommand::class)]
@@ -42,5 +46,32 @@ final class CoverageCommandTest extends TestCase
         unlink($dir . '/en.php');
         unlink($dir . '/pt-BR.php');
         rmdir($dir);
+    }
+
+    /**
+     * @param list<string> $supported
+     */
+    #[Test]
+    #[TestWith([['en', 'pt-BR'], '100'])]
+    #[TestWith([['en', 'pt-BR'], '0'])]
+    #[TestWith([['en'], '100'])]
+    public function failsWhenTheReferenceHasNoKeys(array $supported, string $minimum): void
+    {
+        $analyzer = new CoverageAnalyzer(
+            array_map(Locale::of(...), $supported),
+            static fn(Locale $locale, string $domain): ?MessageCatalog => $domain === 'messages'
+                ? new MessageCatalog($locale, $domain, ['pay' => 'Pay'])
+                : null,
+        );
+        $console = ConsoleServiceProvider::buildApplication()->add(new CoverageCommand($analyzer));
+        $output = new BufferedOutput();
+
+        $misspelled = $console->run('i18n:coverage', new ArrayInput([], ['domain' => 'mesages', 'min' => $minimum]), $output);
+
+        self::assertSame(ExitCode::Failure, $misspelled->exitCode);
+        $text = $output->fetch();
+        self::assertStringContainsString('The reference locale en has no keys in the domain "mesages".', $text);
+        self::assertStringNotContainsString('pass', $text);
+        self::assertSame(ExitCode::Success, $console->run('i18n:coverage', new ArrayInput([]), new BufferedOutput())->exitCode);
     }
 }

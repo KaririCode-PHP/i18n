@@ -23,8 +23,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * keys missing where the coverage falls under --min; exit 1 then, so a
  * build stops on an incomplete translation (ADR-I18N-012).
  *
- * Preconditions: --reference is a supported locale and --min a number
- * from 0 to 100 (exit 1 otherwise).
+ * Preconditions: --reference is a supported locale with at least one key
+ * in --domain, and --min a number from 0 to 100 (exit 1 otherwise).
  *
  * Thread-safety: stateless between dispatches.
  *
@@ -93,9 +93,18 @@ final class CoverageCommand implements Command
         }
 
         try {
-            $reports = $this->analyzer->analyzeAll(Locale::of(self::text($input->getOption('reference', 'en'))), self::text($input->getOption('domain', 'messages')));
+            $reference = Locale::of(self::text($input->getOption('reference', 'en')));
+            $domain = self::text($input->getOption('domain', 'messages'));
+            $referenceKeys = $this->analyzer->analyze(locale: $reference, referenceLocale: $reference, domain: $domain)->totalReferenceKeys;
+            $reports = $this->analyzer->analyzeAll($reference, $domain);
         } catch (ExceptionInterface $e) {
             $output->writeln('<e>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</e>');
+
+            return ExitCode::Failure;
+        }
+
+        if ($referenceKeys === 0) {
+            $output->writeln('<e>✗ ' . AnsiFormatter::escape(sprintf('The reference locale %s has no keys in the domain "%s".', $reference->tag, $domain)) . '</e>');
 
             return ExitCode::Failure;
         }

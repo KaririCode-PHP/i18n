@@ -46,6 +46,9 @@ translated = totalReferenceKeys - count(missingKeys) - count(emptyKeys)
 percent    = max(0, translated / totalReferenceKeys × 100)
 ```
 
+When `totalReferenceKeys` is 0 there is nothing to compare and `coveragePercent()`
+returns 100. `i18n:coverage` does not accept that result (section 5).
+
 Extra keys (orphans) do **not** reduce coverage — they are informational only.
 
 ---
@@ -60,6 +63,9 @@ Recommended `.github/workflows/i18n.yml` gate:
     php bin/console i18n:coverage --reference=en --domain=messages --min=95
     # Exit code 1 if any locale < 95% coverage
 ```
+
+The command also exits 1 when the reference locale has no keys in the domain,
+whatever `--min` says, and when an option is not valid.
 
 ---
 

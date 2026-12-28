@@ -20,6 +20,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
   earlier releases are not read and end with their TTL.
 - `CacheBridge::invalidateLocale()` invalidates the catalogs of the locale in all
   domains, for every process that shares the cache. It did nothing before.
+- `i18n:coverage` exits 1 and says so when the reference locale has no key in the
+  domain. A misspelled `--domain` passed with 100% before.
 
 ### Documentation
 

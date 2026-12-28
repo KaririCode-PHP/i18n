@@ -127,6 +127,21 @@ final class GetTextLoaderTest extends TestCase
      * dropped an escaped quote at the end of a literal.
      */
     #[Test]
+    public function aPluralFormMayContinueOnTheNextLine(): void
+    {
+        $catalog = $this->load(<<<'PO'
+            msgid "%d file"
+            msgid_plural "%d files"
+            msgstr[0] "%d "
+            "arquivo"
+            msgstr[1] "%d "
+            "arquivos"
+            PO);
+
+        self::assertSame(['%d file' => '%d arquivo', '%d file[0]' => '%d arquivo', '%d file[1]' => '%d arquivos'], $catalog);
+    }
+
+    #[Test]
     public function decodesTheCEscapesOfPoStrings(): void
     {
         $file = $this->fixtureDir . '/messages.po';

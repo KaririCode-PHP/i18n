@@ -119,6 +119,7 @@ final class LocaleNegotiatorTest extends TestCase
         yield 'zero: not acceptable' => ['fr;q=0, pt-BR;q=0.1', ['pt-BR']];
         yield 'zero with decimals' => ['fr;q=0.000', []];
         yield 'zero beside the wildcard' => ['fr;q=0, *', []];
+        yield 'a language behind the wildcard' => ['*;q=0.5, fr;q=0.3', ['fr']];
         yield 'an upper-case name' => ['fr;Q=0.1, pt-BR;q=0.9', ['pt-BR', 'fr']];
         yield 'a parameter that only ends in q' => ['fr;xq=0.1, pt-BR;q=0.9', ['fr', 'pt-BR']];
         yield 'after another parameter' => ['fr;level=1;q=0.1, pt-BR;q=0.9', ['pt-BR', 'fr']];

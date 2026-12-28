@@ -167,6 +167,7 @@ final class SignalDetectorsTest extends TestCase
         yield 'headers that are not a map' => [['headers' => 'Accept-Language: en']];
         yield 'blank header' => [['accept_language' => '   ']];
         yield 'only languages the application lacks' => [['accept_language' => 'fr,de;q=0.8']];
+        yield 'only a language with weight zero' => [['accept_language' => 'pt-BR;q=0']];
         yield 'only malformed tags' => [['accept_language' => "../../etc,<script>,en\0x"]];
     }
 

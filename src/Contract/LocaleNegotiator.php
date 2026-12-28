@@ -57,6 +57,8 @@ interface LocaleNegotiator
      * "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7" →
      * [Locale(pt_BR), Locale(pt), Locale(en_US), Locale(en)]
      *
+     * A language with q=0 is not in the list (RFC 9110 §12.4.2).
+     *
      * @return list<Locale>
      */
     public function parseHeader(string $headerValue): array;

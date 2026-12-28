@@ -62,6 +62,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `GetTextLoader` keeps the first message of a file that starts with a UTF-8 byte
   order mark, and skips an empty `msgstr[n]`, which gave an empty text instead of
   the fallback. Files with thousands of entries load faster.
+- `Accept-Language: fr;q=0` no longer selects French: weight 0 means that the
+  client does not accept the language (RFC 9110 §12.4.2). `Q=0.5` counts as a
+  weight, and a parameter whose name only ends in `q` does not.
 - When ext-intl refuses a pattern that uses one argument with two types
   (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
   of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.

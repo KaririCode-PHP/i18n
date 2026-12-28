@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Provider;
 
+use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\Provider\I18nServiceProvider;
@@ -50,6 +51,42 @@ final class I18nServiceProviderTest extends TestCase
 
         self::assertSame('Bem-vinda, Ana!', $translator->trans('welcome', ['name' => 'Ana']));
         self::assertSame('Bye', $translator->trans('bye'), 'falls back to the default locale');
+    }
+
+    /**
+     * "en" is supported, so its regions are too. A long-running worker keeps
+     * one catalog for all of them.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function theRegionsOfASupportedLanguageKeepOneCatalog(): void
+    {
+        $cache = new InMemoryCatalogCache();
+        $translator = $this->provider(cache: $cache)->translator();
+
+        foreach (['en-GB', 'en-US', 'en-AU', 'en-CA', 'en-IE', 'en-IN', 'en-NZ', 'en-ZA'] as $tag) {
+            self::assertSame('Bye', $translator->withLocale(Locale::of($tag))->trans('bye'));
+        }
+
+        self::assertSame(1, $cache->count());
+    }
+
+    /**
+     * Portugal says "0 itens" and Brazil "0 item" (CLDR 46), also when both
+     * read the same file.
+     */
+    #[Test]
+    public function aVariantWithoutFilesOfItsOwnKeepsItsPluralRule(): void
+    {
+        file_put_contents($this->dir . '/pt.php', "<?php return ['items' => '{n, plural, one {# item} other {# itens}}'];");
+        $translator = $this->provider([
+            'supported_locales' => ['en', 'pt'],
+            'translation_paths' => ['pt' => ['messages' => $this->dir . '/pt.php']],
+        ])->translator();
+
+        self::assertSame('0 itens', $translator->withLocale(Locale::of('pt-PT'))->trans('items', ['n' => 0]));
+        self::assertSame('0 item', $translator->withLocale(Locale::of('pt-BR'))->trans('items', ['n' => 0]));
+        self::assertSame('0 itens', $translator->withLocale(Locale::of('pt-PT'))->trans('items', ['n' => 0]));
     }
 
     #[Test]
@@ -102,7 +139,7 @@ final class I18nServiceProviderTest extends TestCase
     /**
      * @param array<string, mixed> $overrides
      */
-    private function provider(array $overrides = []): I18nServiceProvider
+    private function provider(array $overrides = [], ?InMemoryCatalogCache $cache = null): I18nServiceProvider
     {
         return I18nServiceProvider::create($overrides + [
             'default_locale' => 'en',
@@ -111,6 +148,6 @@ final class I18nServiceProviderTest extends TestCase
                 'en' => ['messages' => $this->dir . '/en.php'],
                 'pt_BR' => ['messages' => $this->dir . '/pt.php'],
             ],
-        ]);
+        ], $cache);
     }
 }

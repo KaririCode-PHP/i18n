@@ -28,6 +28,11 @@ use KaririCode\I18n\ValueObject\Locale;
  * the fallback chain, and finally the policy of the fallback mode. It does
  * not format parameters; the formatter does.
  *
+ * A locale without files of its own in a domain reads the catalog of the
+ * nearest locale that has them: its language with its script, then its
+ * language alone. All the variants of a language share that one catalog, in
+ * memory and in the cache.
+ *
  * Preconditions: catalog paths are registered at bootstrap (addPath()).
  *
  * Thread-safety: keeps a registry of loaded catalogs; one instance per
@@ -136,9 +141,11 @@ final class MessageResolver
      * Register a translation path for lazy loading.
      *
      * Path pattern: /translations/{locale}/messages.php
-     * The resolver loads the catalog on first access. A path no loader
-     * supports fails here, at bootstrap, instead of being skipped when
-     * the catalog is first needed.
+     * The resolver loads the catalog on first access. The path also serves
+     * the variants of the locale that have none in the domain: "pt" serves
+     * "pt-BR" and "pt-PT", "zh-Hant" serves "zh-Hant-TW". A path no loader
+     * supports fails here, at bootstrap, instead of being skipped when the
+     * catalog is first needed.
      *
      * @throws LoaderNotFoundException I18N_9114 when the loader does not support the path
      */
@@ -155,7 +162,7 @@ final class MessageResolver
      * Find a loaded catalog without triggering disk load or events.
      *
      * Returns null if the catalog has not been loaded yet; catalog()
-     * loads it.
+     * loads it. Both serve a variant from the same catalog.
      */
     public function findCatalog(Locale $locale, string $domain): ?MessageCatalogContract
     {
@@ -163,6 +170,11 @@ final class MessageResolver
 
         if (isset($this->loaded[$key])) {
             return $this->loaded[$key];
+        }
+
+        $source = $this->sourceTag($locale, $domain);
+        if ($source !== $locale->tag) {
+            return $this->findCatalog(Locale::of($source), $domain);
         }
 
         // Try persistent cache — populates L1 on hit
@@ -191,6 +203,10 @@ final class MessageResolver
      * The catalog of a locale and domain: the loaded one, else the cached
      * one, else the one read from its registered path (which dispatches
      * CatalogLoaded and fills the cache). Null when no path is registered.
+     *
+     * A variant without a path of its own gets the catalog of the locale
+     * whose path serves it (addPath()). The catalog, its entry in the cache
+     * and the event name that locale.
      */
     public function catalog(Locale $locale, string $domain): ?MessageCatalogContract
     {
@@ -198,6 +214,11 @@ final class MessageResolver
 
         if (isset($this->loaded[$key])) {
             return $this->loaded[$key];
+        }
+
+        $source = $this->sourceTag($locale, $domain);
+        if ($source !== $locale->tag) {
+            return $this->loaded[$source . ':' . $domain] ?? $this->catalog(Locale::of($source), $domain);
         }
 
         // Try persistent cache first
@@ -208,10 +229,8 @@ final class MessageResolver
             return $cached;
         }
 
-        // Try registered paths
-        $path = $this->translationPaths[$locale->tag][$domain]
-            ?? $this->translationPaths[$locale->language][$domain]
-            ?? null;
+        // Try the registered path
+        $path = $this->translationPaths[$locale->tag][$domain] ?? null;
 
         if ($path === null) {
             return null;
@@ -224,6 +243,24 @@ final class MessageResolver
         $this->dispatch(new CatalogLoaded(locale: $locale, domain: $domain, stats: $catalog->stats()));
 
         return $catalog;
+    }
+
+    /**
+     * The tag of the locale whose files serve $locale in the domain: itself,
+     * or the nearest of its language with its script and its language alone
+     * that has a path. $locale itself again when none of them has one.
+     */
+    private function sourceTag(Locale $locale, string $domain): string
+    {
+        $withScript = $locale->script === null ? $locale->language : $locale->language . '-' . $locale->script;
+
+        foreach ([$locale->tag, $withScript, $locale->language] as $tag) {
+            if (isset($this->translationPaths[$tag][$domain])) {
+                return $tag;
+            }
+        }
+
+        return $locale->tag;
     }
 
     private function applyFallbackMode(string $key, Locale $locale, string $domain): string

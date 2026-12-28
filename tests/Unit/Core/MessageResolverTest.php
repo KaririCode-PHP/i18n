@@ -15,6 +15,8 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -86,6 +88,71 @@ final class MessageResolverTest extends TestCase
 
         self::assertSame('cached', $resolver->resolve('a', $en, 'messages'));
         self::assertSame([], $this->events);
+    }
+
+    /**
+     * A request chooses the region of a language, so a region without files
+     * of its own must not cost a catalog.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function theRegionsOfALanguageShareTheCatalogOfItsFiles(): void
+    {
+        $loader = new ArrayLoader();
+        $loader->addMessages(Locale::of('en'), 'messages', ['a' => 'A']);
+        $cache = new InMemoryCatalogCache();
+        $resolver = $this->resolver($loader, $cache);
+        $resolver->addPath('en', 'messages', 'memory://en/messages');
+
+        foreach (['en-GB', 'en-US', 'en-AU', 'en-CA', 'en-IE', 'en-IN', 'en-NZ', 'en-ZA'] as $tag) {
+            self::assertSame('A', $resolver->resolve('a', Locale::of($tag), 'messages'));
+        }
+
+        self::assertSame(1, $cache->count());
+        self::assertCount(1, $this->events, 'one catalog was read through the loader');
+        self::assertInstanceOf(CatalogLoaded::class, $this->events[0]);
+        self::assertSame('en', $this->events[0]->locale->tag);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function localesAndTheFilesTheyRead(): iterable
+    {
+        yield 'files of its own' => ['zh-Hant-HK', 'zh-Hant-HK'];
+        yield 'files of its script' => ['zh-Hant-TW', 'zh-Hant'];
+        yield 'the script itself' => ['zh-Hant', 'zh-Hant'];
+        yield 'a script without files' => ['zh-Hans-SG', 'zh'];
+        yield 'no script' => ['zh-SG', 'zh'];
+    }
+
+    #[DataProvider('localesAndTheFilesTheyRead')]
+    #[Test]
+    public function aLocaleReadsTheNearestFilesOfItsLanguage(string $tag, string $source): void
+    {
+        $loader = new ArrayLoader();
+        $resolver = $this->resolver($loader, new InMemoryCatalogCache());
+
+        foreach (['zh', 'zh-Hant', 'zh-Hant-HK'] as $withFiles) {
+            $loader->addMessages(Locale::of($withFiles), 'messages', ['a' => $withFiles]);
+            $resolver->addPath($withFiles, 'messages', 'memory://' . $withFiles);
+        }
+
+        self::assertSame($source, $resolver->resolve('a', Locale::of($tag), 'messages'));
+        self::assertSame($source, $resolver->findCatalog(Locale::of($tag), 'messages')?->locale()->tag);
+    }
+
+    #[Test]
+    public function aCatalogAddedForAVariantComesBeforeTheFilesOfItsLanguage(): void
+    {
+        $loader = new ArrayLoader();
+        $loader->addMessages(Locale::of('en'), 'messages', ['a' => 'color']);
+        $resolver = $this->resolver($loader, new InMemoryCatalogCache());
+        $resolver->addPath('en', 'messages', 'memory://en/messages');
+        $resolver->addCatalog(new MessageCatalog(Locale::of('en-GB'), 'messages', ['a' => 'colour']));
+
+        self::assertSame('colour', $resolver->resolve('a', Locale::of('en-GB'), 'messages'));
+        self::assertSame('color', $resolver->resolve('a', Locale::of('en-US'), 'messages'));
     }
 
     /**

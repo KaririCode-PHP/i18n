@@ -7,8 +7,23 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- The variants of a language that have no files of their own, such as `en-GB`
+  and `en-US` when only `en` has some, share its catalog. Before, each of them
+  kept a copy in memory and in the shared cache, so requests could exhaust the
+  memory of a long-running worker (Swoole, FrankenPHP, RoadRunner) and fill the
+  shared cache, also under PHP-FPM. Releases up to 6.2.2 are affected when a
+  supported language has files under its plain tag. Update: there is nothing to
+  configure. Until then, map the detected locale to a supported one with
+  `LocaleNegotiator::negotiate()` before you pass it to `withLocale()`.
+
 ### Changed
 
+- The loader and `CatalogLoaded` get the locale whose files are read: `pt` for a
+  request in `pt-BR` that has no files of its own. If your loader or the catalogs
+  you store in the cache hold other texts for a variant, register a path for that
+  variant too.
 - Adopt signed and attested DevKit 1.14.2 and its first-party cognitive
   complexity rule (Specification E-099). Remove only the abandoned extension
   from the engineering lock; retain runtime dependencies and quality ceilings.
@@ -24,7 +39,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `:`, a reserved character that made `kariricode/cache` refuse them. Entries of
   earlier releases are not read and end with their TTL.
 - `CacheBridge::invalidateLocale()` invalidates the catalogs of the locale in all
-  domains, for every process that shares the cache. It did nothing before.
+  domains, for every process that shares the cache, and with them the texts of the
+  variants that read its files. It did nothing before. The price is one more read
+  of the cache for each catalog that is read or stored.
+- `zh-Hant-TW` reads the files of `zh-Hant`, and `sr-Latn-RS` those of `sr-Latn`,
+  when these exist. Before, both read the files of the plain language, which may
+  be in another script.
 - `i18n:coverage` exits 1 and says so when the reference locale has no key in the
   domain. A misspelled `--domain` passed with 100% before.
 

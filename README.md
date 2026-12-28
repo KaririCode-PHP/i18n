@@ -254,6 +254,11 @@ echo $validatorTranslator->trans('required', ['field' => 'email']);
 // → "email is required."
 ```
 
+A locale without files of its own in a domain reads those of the nearest locale
+that has them: `zh-Hant-TW` reads `zh-Hant`, else `zh`; `pt-PT` reads `pt`. All
+the variants of a language share that one catalog. The text is still formatted
+for the locale that was asked for, so `pt-PT` keeps its own plural rule.
+
 ### From kariricode/configurator
 
 The package declares no `ConfigProvider`: its defaults live in
@@ -573,7 +578,8 @@ Elsewhere, register `TranslationServiceProvider` with a configured
 Any PSR-16 cache serves: the keys, such as `i18n.pt_BR.messages`, have only the
 characters and the length that the standard guarantees. After a change to the
 files of a locale, `invalidateLocale()` makes its stored catalogs misses in every
-domain, for all the processes that share the cache. A failing cache is a miss and
+domain, for all the processes that share the cache; the variants that read those
+files, such as `pt-PT` for `pt`, are included. A failing cache is a miss and
 reports no error.
 
 ```php

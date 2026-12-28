@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Tests\Unit\Integration;
 
+use KaririCode\I18n\Core\FallbackChain;
+use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\Core\MessageCatalog;
+use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -216,6 +219,25 @@ final class CacheBridgeTest extends TestCase
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
+    /**
+     * pt-BR has no files of its own here: it reads those of pt, so the
+     * deploy that changes them invalidates pt.
+     */
+    #[Test]
+    public function invalidateLocaleReachesTheVariantsThatReadTheFilesOfTheLocale(): void
+    {
+        $pt = Locale::of('pt');
+        $files = new ArrayLoader();
+        $files->addMessages($pt, 'messages', ['price' => 'Preço: 10']);
+        self::assertSame('Preço: 10', $this->resolver($files)->resolve('price', $this->ptBr, 'messages'));
+
+        $files->addMessages($pt, 'messages', ['price' => 'Preço: 12']);
+        $this->bridge->invalidateLocale($pt);
+
+        self::assertSame('Preço: 12', $this->resolver($files)->resolve('price', $pt, 'messages'));
+        self::assertSame('Preço: 12', $this->resolver($files)->resolve('price', $this->ptBr, 'messages'));
+    }
+
     #[Test]
     public function aDomainThatIsStoredLaterKeepsTheOthersOfTheLocale(): void
     {
@@ -330,6 +352,17 @@ final class CacheBridgeTest extends TestCase
         $bridge->invalidate($this->ptBr, 'messages');
         $bridge->invalidateLocale($this->ptBr);
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * The resolver of a new process: the Portuguese files and the shared cache.
+     */
+    private function resolver(ArrayLoader $files): MessageResolver
+    {
+        $resolver = new MessageResolver($files, new CacheBridge($this->psr16), new FallbackChain(Locale::of('en')));
+        $resolver->addPath('pt', 'messages', 'memory://pt/messages');
+
+        return $resolver;
     }
 
     /**

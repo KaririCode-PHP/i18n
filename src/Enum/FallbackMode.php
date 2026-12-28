@@ -38,7 +38,7 @@ namespace KaririCode\I18n\Enum;
 enum FallbackMode
 {
     /**
-     * Return the key itself (default — safe, visible in UI).
+     * Return the key itself, visible in the interface, without an event.
      * Example: "app.greeting" → "app.greeting"
      */
     case ReturnKey;
@@ -66,7 +66,7 @@ enum FallbackMode
     case ThrowException;
 
     /**
-     * Return key, and also dispatch a TranslationMissing event.
+     * Return the key and dispatch a TranslationMissing event (the default).
      * Production-safe with observability.
      */
     case ReturnKeyAndDispatchEvent;

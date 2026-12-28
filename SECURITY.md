@@ -27,6 +27,7 @@ vulnerabilities.
 
 | Version | Status |
 |---|---|
+| 6.x | Supported |
 | 5.x | Supported |
 | < 5.0 | Not supported |
 
@@ -81,7 +82,8 @@ No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 ## Supply Chain
 
 - Runtime dependencies are interfaces and exception bases only:
-  `psr/event-dispatcher`, `psr/simple-cache`, `kariricode/contract` and
+  `psr/event-dispatcher`, `psr/simple-cache`, `psr/http-message`,
+  `psr/http-server-handler`, `psr/http-server-middleware`, `kariricode/contract` and
   `kariricode/exception`, which builds on the contract alone. ext-intl and
   ext-simplexml are suggestions, needed only by `IcuFormatter` and
   `XliffLoader`.

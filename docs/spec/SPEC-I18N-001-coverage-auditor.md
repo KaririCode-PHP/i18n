@@ -10,7 +10,7 @@
 ## 1. Purpose
 
 The coverage auditor surfaces translation gaps as structured data.
-It is used by the `kcode i18n:audit` CLI command and CI quality gates.
+It is used by the `i18n:coverage` command (kariricode/console) and CI quality gates.
 
 ---
 
@@ -57,7 +57,7 @@ Recommended `.github/workflows/i18n.yml` gate:
 ```yaml
 - name: I18n coverage audit
   run: |
-    vendor/bin/kcode i18n:audit --reference=en --threshold=95
+    php bin/console i18n:coverage --reference=en --domain=messages --min=95
     # Exit code 1 if any locale < 95% coverage
 ```
 

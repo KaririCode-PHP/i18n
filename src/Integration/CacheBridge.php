@@ -18,8 +18,8 @@ use Psr\SimpleCache\CacheInterface;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Adapts a PSR-16 cache (Redis or APCu through kariricode/cache, say) to
- * CatalogCache, so built catalogs are shared between workers. A catalog is
+ * Shares built catalogs between workers through a PSR-16 cache, so each
+ * worker does not parse the same translation files again. A catalog is
  * stored as a plain array (format version, locale tag, domain, messages)
  * under "i18n:{tag}:{domain}" and rebuilt through MessageCatalog on
  * read, which validates every message again. Nothing is unserialized (Spec
@@ -27,7 +27,9 @@ use Psr\SimpleCache\CacheInterface;
  * validation, is a miss.
  *
  * Preconditions: the backend stores arrays (PSR-16 requires any
- * serializable value).
+ * serializable value) and accepts ":" in a key, which PSR-16 reserves; a
+ * backend that refuses it, such as the SimpleCache of kariricode/cache,
+ * stores nothing.
  *
  * Thread-safety: holds only the backend and the default TTL.
  *

@@ -17,8 +17,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * PSR-15 middleware for the framework's Localization slot. It hands the
- * detector the parts of the request the detectors read (the header map,
+ * Chooses the language of each HTTP request and says in the response which
+ * language it is in: PSR-15 middleware for the framework's Localization slot.
+ * It hands the detector the parts of the request the detectors read (the header map,
  * the path, the query and the cookies), puts the locale it finds, or the
  * default, on the `locale` attribute, and labels the response the handler
  * returns: `Content-Language` with the locale's tag, unless the handler

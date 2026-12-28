@@ -13,8 +13,9 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Tries its detectors in priority order (lower first, registration order
- * on ties) and returns the first locale one of them finds. The detectors of
+ * Chooses the language of a request, a command or a job: tries its detectors
+ * in priority order (lower first, registration order on ties) and returns the
+ * first locale one of them finds. The detectors of
  * this package: UrlDetector 10 (path segment, then query parameter),
  * HeaderDetector 30, CookieDetector 40, DefaultDetector 90.
  *

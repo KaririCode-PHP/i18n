@@ -49,6 +49,9 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  */
 final class InvalidIcuPatternException extends ConfigurationBase implements FormatterException
 {
+    /** ICU's U_ARGUMENT_TYPE_MISMATCH: a pattern uses one argument with two types. */
+    private const int ARGUMENT_TYPE_MISMATCH = 65804;
+
     /** Where in the pattern the renderer stopped. */
     public private(set) ?int $offset = null;
 
@@ -144,7 +147,10 @@ final class InvalidIcuPatternException extends ConfigurationBase implements Form
 
     public static function rejectedByIntl(int $intlCode): self
     {
-        $error = new self("ICU MessageFormat pattern error: ext-intl rejected the pattern (code: {$intlCode})");
+        $rule = $intlCode === self::ARGUMENT_TYPE_MISMATCH
+            ? ': an argument has two types; inside a plural write # or {name, number}'
+            : '';
+        $error = new self("ICU MessageFormat pattern error: ext-intl rejected the pattern (code: {$intlCode}){$rule}");
         $error->intlCode = $intlCode;
 
         return $error;

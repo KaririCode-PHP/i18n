@@ -90,7 +90,7 @@ final class ChainFormatter implements Formatter
      * With ext-intl: IcuFormatter handles the full ICU grammar (plural, select,
      * selectordinal, number, date, time, spellout).
      * Without ext-intl: CldrMessageFormatter handles plural/select in pure PHP
-     * (via CldrPluralEngine), so transChoice() plurals work identically either way.
+     * (via CldrPluralEngine), so transChoice() plurals work either way.
      * SimpleFormatter is always the final fallback for plain {name} / :name.
      */
     public static function create(): self

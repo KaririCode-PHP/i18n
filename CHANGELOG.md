@@ -45,6 +45,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `zh-Hant-TW` reads the files of `zh-Hant`, and `sr-Latn-RS` those of `sr-Latn`,
   when these exist. Before, both read the files of the plain language, which may
   be in another script.
+- When ext-intl refuses a pattern that uses one argument with two types
+  (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
+  of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.
 - `i18n:coverage` exits 1 and says so when the reference locale has no key in the
   domain. A misspelled `--domain` passed with 100% before.
 

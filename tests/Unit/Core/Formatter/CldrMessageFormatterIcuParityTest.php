@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Tests\Unit\Core\Formatter;
 
 use KaririCode\I18n\Exception\FormatterException;
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
 use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+use KaririCode\I18n\Core\Formatter\IcuFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,6 +53,26 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
 
         self::assertSame('1,5 книги', \MessageFormatter::formatMessage('ru', $template, ['n' => 1.5]));
         self::assertSame('1.5 книги', $this->formatter()->format($template, ['n' => 1.5], Locale::of('ru')));
+    }
+
+    /**
+     * ext-intl gives an argument one type in the whole pattern: a number for
+     * a plural, a text for the plain "{n}".
+     */
+    #[Test]
+    public function thePlainCountInsideItsPluralIsRefusedByIntlWithTheRule(): void
+    {
+        $template = '{n, plural, one {You have {n} item} other {You have {n} items}}';
+
+        self::assertSame('You have 2 items', $this->formatter()->format($template, ['n' => 2], Locale::of('en')));
+
+        try {
+            (new IcuFormatter())->format($template, ['n' => 2], Locale::of('en'));
+            self::fail('Expected InvalidIcuPatternException');
+        } catch (InvalidIcuPatternException $e) {
+            self::assertSame(65804, $e->intlCode);
+            self::assertStringEndsWith('an argument has two types; inside a plural write # or {name, number}', $e->getMessage());
+        }
     }
 
     /**

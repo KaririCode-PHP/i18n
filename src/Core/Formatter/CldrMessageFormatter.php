@@ -15,8 +15,9 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Renders ICU MessageFormat plural and select patterns without ext-intl,
- * so the same catalog gives the same text with or without the extension:
+ * Renders ICU MessageFormat plural and select patterns without ext-intl. In
+ * the languages of CldrPluralEngine, a plural or select that IcuFormatter
+ * accepts gives the same text here, with plain digits:
  *
  *   {count, plural, one {# item} other {# items}}
  *   {count, plural, offset:1 =0 {nobody} one {# other} other {# others}}
@@ -30,8 +31,9 @@ use KaririCode\I18n\ValueObject\Locale;
  * missing argument renders as "{name}"; numeric strings count as numbers,
  * other plural values as 0; plural and select need an "other" branch.
  * Numbers render as plain digits ("1000", "1.5", at most three fraction
- * digits): locale grouping and decimal symbols need ICU data. selectordinal
- * needs ordinal rules: supports() declines it and format() rejects it.
+ * digits), and a typed argument such as {d, date} as its plain value: the
+ * formats of a locale need ICU data. selectordinal needs ordinal rules:
+ * supports() declines it and format() rejects it.
  *
  * Preconditions: format() receives templates supports() accepts.
  *

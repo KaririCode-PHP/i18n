@@ -29,7 +29,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * select) and SimpleFormatter instead.
  *
  * Preconditions: ext-intl is loaded, or construction raises
- * FormatterException (9122).
+ * FormatterException (9122). An argument has one type in a pattern: inside a
+ * plural of `n`, write `#` or `{n, number}`; a plain `{n}` is refused (9120).
  *
  * Thread-safety: holds no state.
  *

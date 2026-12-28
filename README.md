@@ -380,7 +380,8 @@ $translator->trans('greeting', ['name' => 'Alice', 'count' => 5]);
 
 The plural/select sub-grammar is handled in pure PHP by `CldrMessageFormatter`, so these
 work whether or not ext-intl is installed. With ext-intl, `IcuFormatter` additionally
-supports `selectordinal`, `number`, `date`, and `spellout` skeletons.
+supports `selectordinal`, `number`, `date`, and `spellout` skeletons. Inside a plural,
+write the count as `#` or `{count, number}`: ext-intl refuses a plain `{count}` there.
 
 ```php
 // illustrative — $translator comes from your application or an earlier example
@@ -565,6 +566,7 @@ Elsewhere, register `TranslationServiceProvider` with a configured
 
 - The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
 - Without ext-intl, `number`, `date`, `time`, `spellout` and `selectordinal` do not work: outside a plural or select the pattern comes back as written, and inside one a number gets no locale formatting. A language without a rule in the table uses the `other` form for every number ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
+- With ext-intl, an argument has one type in the whole message: `{count, plural, other {{count} items}}` works without the extension and throws `InvalidIcuPatternException` with it (`$intlCode` 65804). Inside a plural, write `#` or `{count, number}` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
 - The plural forms of a gettext entry are not selected by `transChoice()`, `msgctxt` is not part of the key and `.mo` files are not read ([SPEC-I18N-002](docs/spec/SPEC-I18N-002-loader-formats.md)).
 - A message that comes from a fallback locale is formatted with the plural rules of the locale that was asked for, so an English text shown to a Russian reader can say "21 item" ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)).
 - The translated text is not escaped, and a missing key comes back as it was given: escape the output, and never use request data as a key ([SECURITY.md](SECURITY.md#threat-model)).

@@ -389,17 +389,14 @@ final class IcuMessageRenderer
     private function readToken(): ?string
     {
         $this->skipWhitespace();
-        $start = $this->position;
+        $length = strcspn(string: $this->pattern, characters: " \t\r\n,{}'", offset: $this->position);
 
-        while ($this->position < $this->length && strpbrk($this->pattern[$this->position], " \t\r\n,{}'") === false) {
-            ++$this->position;
-        }
-
-        if ($this->position === $start) {
+        if ($length === 0) {
             return null;
         }
 
-        $token = substr(string: $this->pattern, offset: $start, length: $this->position - $start);
+        $token = substr(string: $this->pattern, offset: $this->position, length: $length);
+        $this->position += $length;
         $this->skipWhitespace();
 
         return $token;

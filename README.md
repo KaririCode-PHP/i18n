@@ -563,8 +563,8 @@ A locale under `--min` lists its missing and empty keys, and the command exits 1
 also exits 1 when the reference locale has no key in the domain, such as a misspelled
 `--domain`. When `supported_locales` has no other locale, nothing is compared: the
 command says so and exits 0.
-Elsewhere, register `TranslationServiceProvider` with a configured
-`I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
+Elsewhere, install `kariricode/console` ^7.1 and register `TranslationServiceProvider`
+with a configured `I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
 
 ## Limits
 
@@ -648,7 +648,7 @@ block implement its interface, so one `catch` takes them all (ADR-I18N-010).
 | 9113 | `InvalidCatalogStructureException` | `LoaderException` | Configuration | Catalog is not a message map |
 | 9114 | `LoaderNotFoundException` | `LoaderException` | Configuration | No loader supports the resource |
 | 9115 | `InvalidCatalogMessageException` | `LoaderException` | Configuration | A message is not text |
-| 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse |
+| 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse, or without ext-intl nests more than 20 `plural` or `select` arguments |
 | 9122 | `IntlExtensionMissingException` | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
 | 9123 | `FormatterNotFoundException` | `FormatterException` | Configuration | No formatter supports the template |
 | 9130 | `TranslationNotFoundException` | — | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
@@ -689,6 +689,8 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 The public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
 
+6.3.0 makes two exceptions, both for security: `XliffLoader` refuses a file with a document type declaration (`<!DOCTYPE …>`), and without ext-intl a message with more than 20 `plural` or `select` arguments inside one another is refused ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md)).
+
 ## Development
 
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
@@ -725,7 +727,7 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md) | When missing keys raise events |
 | [ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
 | [ADR-I18N-008](docs/adr/ADR-I18N-008-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception bases |
-| [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.11.0: one rule per named constructor, typed failure data, a translate lane |
+| [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a translate lane |
 | [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One class per failure, an interface per block, names of the domain |
 | [ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md) | The HTTP edge: a PSR-15 middleware for the Localization slot |
 | [ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md) | The `i18n:coverage` command and the recipe for `kcli add` |

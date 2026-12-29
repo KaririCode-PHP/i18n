@@ -30,6 +30,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   Debian, which most official PHP images use. Releases up to 6.2.2 are affected
   when others edit or upload your XLIFF files: update. A translation file needs no
   such declaration; if a tool wrote one into yours, remove it.
+- The last two entries refuse something that 6.2.2 accepted. They are exceptions to the
+  compatibility promise of 6.x, made for security: see *Compatibility* in the README and
+  [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md).
 
 ### Changed
 
@@ -39,6 +42,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
   built by a named constructor. See its
   [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
+  The packages that you use beside this one must accept 3.0 too: `kariricode/console`, which
+  `i18n:coverage` needs, and `kariricode/configurator` do so from 7.1, `kariricode/event-dispatcher`
+  from 5.2.1.
 - The loader and `CatalogLoaded` get the locale whose files are read: `pt` for a
   request in `pt-BR` that has no files of its own. If your loader or the catalogs
   you store in the cache hold other texts for a variant, register a path for that
@@ -47,12 +53,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
   `composer security` runs it.
 - `composer.json` suggests ext-dom, which `XliffLoader` needs with ext-simplexml.
 - Security fixes go to 6.x only: SECURITY.md no longer lists 5.x as supported.
-- CI checks the code with KaririCode DevKit 1.15.0, whose own limit on cognitive
-  complexity (Specification E-099) replaces an abandoned package. Nothing changes
-  at run time.
 - The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
   record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
-  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256; its own limit on cognitive complexity
+  (Specification E-099) replaces an abandoned package. Nothing changes at run time.
 
 ### Fixed
 
@@ -109,6 +113,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101), and its first example runs as it
   is. So does the example in the docblock of every public type.
+- SECURITY.md sets the time in which a confirmed vulnerability is corrected: 7, 30, 90 or 180
+  days, by its severity (ASVS 5.0 V15.1.1).
 - The README names more limits: one type for an argument with ext-intl, 20 nested
   `plural` or `select` arguments without it, empty texts, which do not fall back,
   and the plural rule of a message that comes from a fallback locale.

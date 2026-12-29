@@ -75,9 +75,6 @@ final class MessageResolver
     /** @var array<string, MessageCatalogContract> In-process catalog registry (locale:domain → catalog) */
     private array $loaded = [];
 
-    /** @var array<string, true> Domains that a locale with files lacks, also in the cache (locale:domain) */
-    private array $absent = [];
-
     /** @var array<string, array<string, string>> Two-level translation paths: locale → domain → path */
     private array $translationPaths = [];
 
@@ -209,8 +206,8 @@ final class MessageResolver
      *
      * A variant without a path of its own gets the catalog of the locale
      * whose path serves it (addPath()). The catalog, its entry in the cache
-     * and the event name that locale. The cache is asked once for a domain
-     * that a locale with paths lacks, not for each message.
+     * and the event name that locale. A miss of the cache is not kept: another
+     * process may store the catalog later, or the cache may fail for a moment.
      */
     public function catalog(Locale $locale, string $domain): ?MessageCatalogContract
     {
@@ -225,12 +222,6 @@ final class MessageResolver
             return $this->loaded[$source . ':' . $domain] ?? $this->catalog(Locale::of($source), $domain);
         }
 
-        $path = $this->translationPaths[$locale->tag][$domain] ?? null;
-
-        if ($path === null && isset($this->absent[$key])) {
-            return null;
-        }
-
         // Try persistent cache first
         $cached = $this->cache->get($locale, $domain);
         if ($cached !== null) {
@@ -239,12 +230,9 @@ final class MessageResolver
             return $cached;
         }
 
-        if ($path === null) {
-            // Kept only for a locale with files, so the variants in use leave nothing behind.
-            if (isset($this->translationPaths[$locale->tag])) {
-                $this->absent[$key] = true;
-            }
+        $path = $this->translationPaths[$locale->tag][$domain] ?? null;
 
+        if ($path === null) {
             return null;
         }
 

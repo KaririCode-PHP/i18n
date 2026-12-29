@@ -41,9 +41,9 @@ use Psr\SimpleCache\CacheInterface;
  *
  * Side effects: reads and writes the backend; a failing backend is a miss
  * or a skipped write, never an error. The generation costs one more read for
- * each get() and set(), one for each locale in warm(), and a write the first
- * time. The entries that invalidateLocale() leaves behind take space until
- * their TTL ends.
+ * each get() that finds an entry and for each set(), one for each locale in
+ * warm(), and a write the first time. The entries that invalidateLocale()
+ * leaves behind take space until their TTL ends.
  *
  * Example:
  *
@@ -111,13 +111,10 @@ final class CacheBridge implements CatalogCache
     public function get(Locale $locale, string $domain): ?MessageCatalogContract
     {
         try {
-            $generation = $this->generation($locale);
-            $messages = $generation === null ? null : self::messagesOf(
-                entry: $this->psr16->get(self::cacheKey($locale, $domain)),
-                generation: $generation,
-                locale: $locale,
-                domain: $domain,
-            );
+            $entry = self::arrayOrNull($this->psr16->get(self::cacheKey($locale, $domain)));
+            // Asked second, so a domain that the backend lacks costs one read for each message, not two.
+            $generation = $entry === null ? null : $this->generation($locale);
+            $messages = $generation === null ? null : self::messagesOf(entry: $entry, generation: $generation, locale: $locale, domain: $domain);
         } catch (\Throwable) {
             return null; // Never let cache failures break translation
         }
@@ -241,6 +238,14 @@ final class CacheBridge implements CatalogCache
     private static function textOrNull(mixed $value): ?string
     {
         return is_string($value) ? $value : null;
+    }
+
+    /**
+     * @return array<array-key, mixed>|null
+     */
+    private static function arrayOrNull(mixed $value): ?array
+    {
+        return is_array($value) ? $value : null;
     }
 
     /**

@@ -49,8 +49,8 @@ The keys are `i18n.{posix tag}.{domain}`, or `i18n.` and 40 characters of a SHA-
 when the readable key has a character or a length that PSR-16 does not guarantee. The key
 `i18n.{posix tag}`, without a TTL, holds the generation of the locale, a random text that each
 of its entries repeats. `invalidateLocale()` deletes it, and the catalogs of the locale become
-misses in every domain for every process. The price is one more read for each `get()` and
-`set()`.
+misses in every domain for every process. The price is one more read for each `get()` that
+finds an entry and for each `set()`.
 
 ### Revision: one catalog for the variants of a language
 

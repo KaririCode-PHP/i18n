@@ -157,22 +157,22 @@ final class MessageResolverTest extends TestCase
     }
 
     /**
-     * French has files, but none for "admin". A page with many messages of
-     * that domain must not ask a shared cache for each of them.
+     * No path names the domain, so only the cache can hold its catalog.
+     * Another process may store it after the first question, and a shared
+     * cache that fails for a moment answers like one without the catalog.
      */
     #[Test]
-    public function aDomainThatALocaleLacksIsAskedFromTheCacheOnce(): void
+    public function aCatalogThatOnlyTheCacheHoldsIsFoundAfterAMiss(): void
     {
-        $asked = [];
-        $loader = new ArrayLoader();
-        $loader->addMessages(Locale::of('en'), 'admin', ['a' => 'A', 'b' => 'B']);
-        $loader->addMessages(Locale::of('fr'), 'messages', ['a' => 'A français']);
-        $resolver = $this->resolver($loader, $this->emptyCache($asked));
-        $resolver->addPath('en', 'admin', 'memory://en/admin');
+        $fr = Locale::of('fr');
+        $cache = new InMemoryCatalogCache();
+        $resolver = $this->resolver(new ArrayLoader(), $cache);
         $resolver->addPath('fr', 'messages', 'memory://fr/messages');
+        self::assertSame('banner', $resolver->resolve('banner', $fr, 'campaign'));
 
-        self::assertSame(['A', 'B', 'A'], array_map(static fn(string $key): string => $resolver->resolve($key, Locale::of('fr'), 'admin'), ['a', 'b', 'a']));
-        self::assertSame(['fr:admin', 'en:admin'], $asked);
+        $cache->set(new MessageCatalog($fr, 'campaign', ['banner' => 'Soldes']));
+
+        self::assertSame('Soldes', $resolver->resolve('banner', $fr, 'campaign'));
     }
 
     /**

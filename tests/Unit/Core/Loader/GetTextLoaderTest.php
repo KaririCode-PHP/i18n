@@ -122,10 +122,6 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame('Hello, world!', $catalog->get('greeting'));
     }
 
-    /**
-     * Regression (4.0.1): stripslashes() turned "\n" into "n", and trim()
-     * dropped an escaped quote at the end of a literal.
-     */
     #[Test]
     public function aPluralFormMayContinueOnTheNextLine(): void
     {
@@ -141,6 +137,10 @@ final class GetTextLoaderTest extends TestCase
         self::assertSame(['%d file' => '%d arquivo', '%d file[0]' => '%d arquivo', '%d file[1]' => '%d arquivos'], $catalog);
     }
 
+    /**
+     * Regression (4.0.1): stripslashes() turned "\n" into "n", and trim()
+     * dropped an escaped quote at the end of a literal.
+     */
     #[Test]
     public function decodesTheCEscapesOfPoStrings(): void
     {

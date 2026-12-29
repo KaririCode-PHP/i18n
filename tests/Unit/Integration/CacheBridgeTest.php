@@ -35,6 +35,24 @@ final class CacheBridgeTest extends TestCase
         self::assertNull($this->bridge->get($this->ptBr, 'messages'));
     }
 
+    /**
+     * A page asks for each message of a domain that the locale lacks.
+     */
+    #[Test]
+    public function aMissingEntryCostsOneReadOfTheBackend(): void
+    {
+        $asked = [];
+        $backend = self::createStub(CacheInterface::class);
+        $backend->method('get')->willReturnCallback(static function (string $key) use (&$asked): null {
+            $asked[] = $key;
+
+            return null;
+        });
+
+        self::assertNull((new CacheBridge($backend))->get($this->ptBr, 'messages'));
+        self::assertSame(['i18n.pt_BR.messages'], $asked);
+    }
+
     #[Test]
     public function roundTripRebuildsTheCatalog(): void
     {

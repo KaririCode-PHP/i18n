@@ -22,9 +22,20 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $text = $formatter->supports($template)
- *         ? $formatter->format($template, ['name' => 'Ana'], $locale)
+ * ```php
+ * use KaririCode\I18n\Contract\Formatter;
+ * use KaririCode\I18n\Core\Formatter\SimpleFormatter;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * function render(Formatter $formatter, string $template): string
+ * {
+ *     return $formatter->supports($template)
+ *         ? $formatter->format($template, ['name' => 'Ana'], Locale::of('en'))
  *         : $template;
+ * }
+ *
+ * assert(render(new SimpleFormatter(), 'Hello, {name}!') === 'Hello, Ana!');
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no HTTP or CLI
  * context.

@@ -26,8 +26,33 @@ use KaririCode\I18n\Integration\Console\CoverageCommand;
  * Side effects: binds services in the container.
  *
  * Example:
- *     (new TranslationServiceProvider(I18nServiceProvider::create($config)))->register($container);
- *     $translator = $container->get(MessageTranslator::class);
+ *
+ * ```php
+ * use KaririCode\Contract\DI\BindableContainer;
+ * use KaririCode\I18n\Core\MessageTranslator;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ * use KaririCode\I18n\Provider\TranslationServiceProvider;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * // The application passes its own container; this one is the smallest that serves
+ * $container = new class implements BindableContainer {
+ *     private array $bindings = [];
+ *     public function get(string $id): mixed { return $this->bindings[$id](); }
+ *     public function has(string $id): bool { return isset($this->bindings[$id]); }
+ *     public function bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void
+ *     {
+ *         $this->bindings[$abstract] = $concrete;
+ *     }
+ *     public function instance(string $abstract, mixed $value): void
+ *     {
+ *         $this->bindings[$abstract] = fn () => $value;
+ *     }
+ * };
+ * $provider = new TranslationServiceProvider(I18nServiceProvider::forTesting(Locale::of('en')));
+ * $provider->register($container);
+ *
+ * assert($container->get(MessageTranslator::class)->locale()->tag === 'en');
+ * ```
  *
  * References: ADR-I18N-012; kariricode/contract ServiceProvider. ARFA 1.3
  * P4: the container types stay at this edge.

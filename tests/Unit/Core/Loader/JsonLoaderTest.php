@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Tests\Unit\Core\Loader;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\JsonLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,7 @@ final class JsonLoaderTest extends TestCase
         self::assertSame('{field} é obrigatório.', $catalog->get('errors.required'));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function throwsOnInvalidJson(): void
     {
@@ -63,6 +65,7 @@ final class JsonLoaderTest extends TestCase
         $this->loader->load($file, $this->locale, 'messages');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function throwsWhenJsonRootIsNotObject(): void
     {

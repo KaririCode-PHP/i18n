@@ -25,8 +25,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $chain = new FallbackChain(Locale::of('en'));
- *     $chain->addCustomChain('nb', [Locale::of('no')]);
+ * ```php
+ * use KaririCode\I18n\Core\FallbackChain;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $chain = new FallbackChain(Locale::of('en'));
+ * $chain->addCustomChain('nb', [Locale::of('no'), Locale::of('en')]);
+ * $tags = static fn (string $tag): array
+ *     => array_map(strval(...), $chain->fallbacksFor(Locale::of($tag)));
+ *
+ * assert($tags('nb') === ['no', 'en']);
+ * assert($tags('pt-BR') === ['pt', 'en']);
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P1: fallbacksFor()
  * returns new lists, never shared state.

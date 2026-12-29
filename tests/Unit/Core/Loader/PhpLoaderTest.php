@@ -8,6 +8,7 @@ use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Core\Loader\PhpLoader;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -61,6 +62,7 @@ final class PhpLoaderTest extends TestCase
         $this->loader->load('/non/existent.php', $this->locale, 'messages');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function throwsWhenFileDoesNotReturnArray(): void
     {

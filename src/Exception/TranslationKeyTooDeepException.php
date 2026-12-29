@@ -23,7 +23,19 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `TranslationKey::of('a.b.c.d.e.f.g.h.i.j.k')` throws beyond(10).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Exception\TranslationKeyTooDeepException;
+ * use KaririCode\I18n\ValueObject\TranslationKey;
+ *
+ * try {
+ *     TranslationKey::of('a.b.c.d.e.f.g.h.i.j.k');
+ * } catch (TranslationKeyTooDeepException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->max === 10);
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4 (Validation
  * family).

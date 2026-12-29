@@ -23,7 +23,19 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `Locale::of('en_US!')` throws notBcp47('en_US!').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Exception\MalformedLocaleTagException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     Locale::of('en_US!');
+ * } catch (MalformedLocaleTagException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->tag === 'en_US!');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; RFC 5646 §2.1; Spec V4.3.3 §8.4
  * (Validation family).

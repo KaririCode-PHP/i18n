@@ -23,7 +23,20 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $dispatcher->dispatch(new LocaleChanged($context->current, $requested));
+ * ```php
+ * use KaririCode\I18n\Core\LocaleContext;
+ * use KaririCode\I18n\Event\LocaleChanged;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $supported = [Locale::of('en'), Locale::of('pt-BR')];
+ * $context = new LocaleContext(Locale::of('en'), $supported, Locale::of('en'));
+ * $next = $context->withLocale(Locale::of('pt-BR'));
+ *
+ * // The application raises it, say from a locale middleware, through its own dispatcher
+ * $event = new LocaleChanged($context->current, $next->current);
+ *
+ * assert($event->previousLocale->tag === 'en' && $event->newLocale->tag === 'pt-BR');
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
  * events.

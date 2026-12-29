@@ -8,6 +8,7 @@ use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -170,6 +171,7 @@ final class MessageCatalogTest extends TestCase
         self::assertSame(1, $catalog->stats()->emptyValueCount);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function invalidLeafIsRejectedWithItsKey(): void
     {

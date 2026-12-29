@@ -22,8 +22,25 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = $cache->get($locale, 'messages') ?? $loader->load($path, $locale, 'messages');
- *     $cache->set($catalog);
+ * ```php
+ * use KaririCode\I18n\Contract\CatalogCache;
+ * use KaririCode\I18n\Contract\MessageCatalog;
+ * use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
+ * use KaririCode\I18n\Core\MessageCatalog as Catalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * function catalogFor(CatalogCache $cache, Locale $locale): ?MessageCatalog
+ * {
+ *     return $cache->get($locale, 'messages');
+ * }
+ *
+ * $cache = new InMemoryCatalogCache();
+ * $catalog = new Catalog(Locale::of('en'), 'messages', ['cart' => 'Cart']);
+ * $cache->set($catalog);
+ *
+ * assert(catalogFor($cache, Locale::of('en'))?->get('cart') === 'Cart');
+ * assert(catalogFor($cache, Locale::of('fr')) === null);
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §5 (contracts as interfaces). ARFA
  * 1.3 P4: no backend in the contract.

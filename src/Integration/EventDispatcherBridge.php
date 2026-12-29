@@ -32,8 +32,23 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  *
  * Example:
  *
- *     $bridge = new EventDispatcherBridge($dispatcher);
- *     $config['event_listeners'] = $bridge->listeners();
+ * ```php
+ * use KaririCode\I18n\Event\TranslationMissing;
+ * use KaririCode\I18n\Integration\EventDispatcherBridge;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ * use Psr\EventDispatcher\EventDispatcherInterface;
+ *
+ * $dispatcher = new class implements EventDispatcherInterface {
+ *     public array $events = [];
+ *     public function dispatch(object $event): object { return $this->events[] = $event; }
+ * };
+ * $bridge = new EventDispatcherBridge($dispatcher);
+ *
+ * $provider = I18nServiceProvider::create(['event_listeners' => $bridge->listeners()]);
+ * $provider->translator()->trans('cart.title');
+ *
+ * assert($dispatcher->events[0] instanceof TranslationMissing);
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
  * events reach the ecosystem dispatcher.

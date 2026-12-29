@@ -30,8 +30,15 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = new MessageCatalog(Locale::of('pt-BR'), 'messages', ['app' => ['title' => 'Início']]);
- *     $title = $catalog->get('app.title');
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $catalog = new MessageCatalog(Locale::of('pt-BR'), 'messages', ['app' => ['title' => 'Início']]);
+ *
+ * assert($catalog->get('app.title') === 'Início');
+ * assert($catalog->keys() === ['app.title'] && !$catalog->has('app'));
+ * ```
  *
  * References: ADR-I18N-002, ADR-I18N-007 (the constructor's parameters);
  * Spec V4.3.3 §5.2. ARFA 1.3 P1: immutable snapshot; P5: stats().

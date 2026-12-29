@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Tests\Unit\Core\Formatter;
 
 use KaririCode\I18n\Exception\FormatterException;
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
 use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+use KaririCode\I18n\Core\Formatter\IcuFormatter;
 use KaririCode\I18n\Core\Plural\CldrPluralEngine;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,6 +56,26 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
     }
 
     /**
+     * ext-intl gives an argument one type in the whole pattern: a number for
+     * a plural, a text for the plain "{n}".
+     */
+    #[Test]
+    public function thePlainCountInsideItsPluralIsRefusedByIntlWithTheRule(): void
+    {
+        $template = '{n, plural, one {You have {n} item} other {You have {n} items}}';
+
+        self::assertSame('You have 2 items', $this->formatter()->format($template, ['n' => 2], Locale::of('en')));
+
+        try {
+            (new IcuFormatter())->format($template, ['n' => 2], Locale::of('en'));
+            self::fail('Expected InvalidIcuPatternException');
+        } catch (InvalidIcuPatternException $e) {
+            self::assertSame(65804, $e->intlCode);
+            self::assertStringEndsWith('an argument has two types; inside a plural write # or {name, number}', $e->getMessage());
+        }
+    }
+
+    /**
      * @return iterable<string, array{string, string, array<array-key, mixed>}>
      */
     public static function icuCases(): iterable
@@ -96,6 +118,7 @@ final class CldrMessageFormatterIcuParityTest extends TestCase
         yield 'missing simple arg' => ['en', 'Hi {name}, {n, plural, one {# msg} other {# msgs}}', ['n' => 1]];
         yield 'missing select arg' => ['en', '{g, select, a {A} other {O}}', []];
         yield 'positional args' => ['en', '{0} got {1, plural, one {# vote} other {# votes}}', ['Ann', 3]];
+        yield 'digits as a selector' => ['en', '{n, plural, 1 {one} other {many}}', ['n' => 1]];
         yield 'duplicate selector' => ['en', '{n, plural, one {x} one {y} other {z}}', ['n' => 1]];
         yield 'number arg' => ['en', '{n, plural, other {{n, number}}}', ['n' => 123]];
         yield 'ru few' => ['ru', $books, ['n' => 22]];

@@ -24,8 +24,23 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `$formatter->format('{n, plural, one {#}}', ['n' => 1], $locale)`
- * throws otherBranchMissing().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\Exception\InvalidIcuPatternException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new CldrMessageFormatter(new CldrPluralEngine());
+ *
+ * try {
+ *     $formatter->format('{n, plural, one {#}}', ['n' => 1], Locale::of('en'));
+ * } catch (InvalidIcuPatternException $refused) {
+ * }
+ *
+ * assert(isset($refused) && str_contains($refused->getMessage(), '"other" branch'));
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; ICU MessageFormat
  * (unicode-org.github.io/icu/userguide/format_parse/messages).
@@ -34,6 +49,9 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  */
 final class InvalidIcuPatternException extends ConfigurationBase implements FormatterException
 {
+    /** ICU's U_ARGUMENT_TYPE_MISMATCH: a pattern uses one argument with two types. */
+    private const int ARGUMENT_TYPE_MISMATCH = 65804;
+
     /** Where in the pattern the renderer stopped. */
     public private(set) ?int $offset = null;
 
@@ -118,6 +136,17 @@ final class InvalidIcuPatternException extends ConfigurationBase implements Form
         return $error;
     }
 
+    /**
+     * Only the pure PHP renderer has this limit; ext-intl nests deeper.
+     */
+    public static function nestedTooDeep(int $max, int $offset): self
+    {
+        $error = new self("ICU MessageFormat pattern error: more than {$max} nested plural or select arguments at offset {$offset}");
+        $error->offset = $offset;
+
+        return $error;
+    }
+
     public static function characterExpected(string $character, int $offset): self
     {
         $error = new self("ICU MessageFormat pattern error: expected '{$character}' at offset {$offset}");
@@ -129,7 +158,10 @@ final class InvalidIcuPatternException extends ConfigurationBase implements Form
 
     public static function rejectedByIntl(int $intlCode): self
     {
-        $error = new self("ICU MessageFormat pattern error: ext-intl rejected the pattern (code: {$intlCode})");
+        $rule = $intlCode === self::ARGUMENT_TYPE_MISMATCH
+            ? ': an argument has two types; inside a plural write # or {name, number}'
+            : '';
+        $error = new self("ICU MessageFormat pattern error: ext-intl rejected the pattern (code: {$intlCode}){$rule}");
         $error->intlCode = $intlCode;
 
         return $error;

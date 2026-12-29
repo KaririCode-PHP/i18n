@@ -28,8 +28,9 @@ use KaririCode\I18n\ValueObject\Locale;
  *     <unit id="app.welcome"><segment><source>Welcome!</source><target>Bem-vindo!</target></segment></unit>
  *   </file></xliff>
  *
- * Preconditions: ext-simplexml (bundled with PHP); malformed XML raises
- * LoaderException (9111).
+ * Preconditions: ext-simplexml and ext-dom (bundled); malformed XML raises
+ * LoaderException (9111), and so does a document type declaration, because its
+ * entities can make a small file fill the memory.
  *
  * Thread-safety: holds no state.
  *
@@ -37,7 +38,19 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = (new XliffLoader())->load(__DIR__ . '/lang/pt-BR.xlf', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\XliffLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-' . getmypid() . '.xlf';
+ * file_put_contents($path, '<xliff version="1.2"><file><body><trans-unit id="pay">'
+ *     . '<source>Pay</source><target>Pagar</target></trans-unit></body></file></xliff>');
+ *
+ * $catalog = new XliffLoader()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('pay') === 'Pagar');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: a standard
  * exchange format.
@@ -70,6 +83,12 @@ final class XliffLoader implements Loader
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
+        }
+
+        // Entities grow when a text or an attribute is read, so this comes first. Not every build of libxml limits them.
+        $document = dom_import_simplexml($xml)->getRootNode();
+        if ($document instanceof \DOMDocument && $document->doctype !== null) {
+            throw UnparseableCatalogException::documentTypeDeclared($resource);
         }
 
         $messages = str_starts_with((string) $xml['version'], '2')

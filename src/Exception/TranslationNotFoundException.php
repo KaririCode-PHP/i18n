@@ -24,11 +24,21 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     try {
- *         $text = $strictTranslator->trans('checkout.title');
- *     } catch (TranslationNotFoundException $e) {
- *         $missing[] = $e->getMessage();
- *     }
+ * ```php
+ * use KaririCode\I18n\Enum\FallbackMode;
+ * use KaririCode\I18n\Exception\TranslationNotFoundException;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $config = ['fallback_mode' => FallbackMode::ThrowException];
+ * $translator = I18nServiceProvider::create($config)->translator();
+ *
+ * try {
+ *     $translator->trans('checkout.title');
+ * } catch (TranslationNotFoundException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->key === 'checkout.title' && $refused->locale === 'en');
+ * ```
  *
  * References: ADR-I18N-006, ADR-I18N-008; Spec V4.3.3 §8.4 (NotFound
  * family). ARFA 1.3 P5: coded failures.

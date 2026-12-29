@@ -22,12 +22,25 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Thread-safety: mutable (the cursor); never shared.
  *
- * Side effects: none; a malformed pattern raises FormatterException
- * (9120).
+ * Side effects: none; a malformed pattern, or one with more than 20 nested
+ * plural or select arguments, raises FormatterException (9120).
  *
  * Example:
  *
- *     $text = new IcuMessageRenderer('{n, plural, one {#} other {#}}', ['n' => 1], $locale, $rules)->render();
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\IcuMessageRenderer;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $renderer = new IcuMessageRenderer(
+ *     '{n, plural, one {# order} other {# orders}}',
+ *     ['n' => 1],
+ *     Locale::of('en'),
+ *     new CldrPluralEngine(),
+ * );
+ *
+ * assert($renderer->render() === '1 order');
+ * ```
  *
  * References: ADR-I18N-004, ADR-I18N-007 (why it exists); Spec V4.3.3 §13.
  * ARFA 1.3 P1: state confined to one rendering.
@@ -38,6 +51,13 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class IcuMessageRenderer
 {
+    /**
+     * How many plural and select arguments may stand inside one another. A
+     * branch is read once for each level above it, so the limit bounds the
+     * time of a message.
+     */
+    private const int MAX_NESTING = 20;
+
     private int $position = 0;
 
     private readonly int $length;
@@ -54,6 +74,9 @@ final class IcuMessageRenderer
         $this->length = strlen($pattern);
     }
 
+    /**
+     * @throws InvalidIcuPatternException I18N_9120 when the pattern is malformed or nests more than 20 plural or select arguments
+     */
     public function render(): string
     {
         return $this->message(pound: null, depth: 0, emit: true);
@@ -244,11 +267,13 @@ final class IcuMessageRenderer
     /**
      * The offset of the first "=N" branch that matches the value, if any.
      *
-     * @param array<string, int> $branches
+     * @param array<array-key, int> $branches
      */
     private static function explicitBranch(array $branches, int|float $value): ?int
     {
         foreach ($branches as $selector => $branchStart) {
+            $selector = (string) $selector;
+
             if (str_starts_with($selector, '=') && (float) substr($selector, 1) === (float) $value) {
                 return $branchStart;
             }
@@ -289,12 +314,17 @@ final class IcuMessageRenderer
     /**
      * Read "selector {branch}" pairs up to and including the argument's
      * closing '}'. Returns each selector's branch offset and, separately,
-     * the offset of the mandatory "other" branch.
+     * the offset of the mandatory "other" branch. A selector of digits, such
+     * as "1", is an integer key: PHP stores it so.
      *
-     * @return array{array<string, int>, int}
+     * @return array{array<array-key, int>, int}
      */
     private function branches(int $depth, bool $plural): array
     {
+        if ($depth >= self::MAX_NESTING) {
+            throw InvalidIcuPatternException::nestedTooDeep(max: self::MAX_NESTING, offset: $this->position);
+        }
+
         $branches = [];
 
         while (!$this->consume('}')) {
@@ -359,17 +389,14 @@ final class IcuMessageRenderer
     private function readToken(): ?string
     {
         $this->skipWhitespace();
-        $start = $this->position;
+        $length = strcspn(string: $this->pattern, characters: " \t\r\n,{}'", offset: $this->position);
 
-        while ($this->position < $this->length && strpbrk($this->pattern[$this->position], " \t\r\n,{}'") === false) {
-            ++$this->position;
-        }
-
-        if ($this->position === $start) {
+        if ($length === 0) {
             return null;
         }
 
-        $token = substr(string: $this->pattern, offset: $start, length: $this->position - $start);
+        $token = substr(string: $this->pattern, offset: $this->position, length: $length);
+        $this->position += $length;
         $this->skipWhitespace();
 
         return $token;

@@ -20,11 +20,31 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $listener = static function (object $event) use (&$gaps): void {
+ * ```php
+ * use KaririCode\I18n\Core\Cache\NullCatalogCache;
+ * use KaririCode\I18n\Core\FallbackChain;
+ * use KaririCode\I18n\Core\Loader\ArrayLoader;
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\Core\MessageResolver;
+ * use KaririCode\I18n\Event\FallbackTriggered;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $gaps = [];
+ * $resolver = new MessageResolver(
+ *     new ArrayLoader(),
+ *     new NullCatalogCache(),
+ *     new FallbackChain(Locale::of('en')),
+ *     eventListeners: [static function (object $event) use (&$gaps): void {
  *         if ($event instanceof FallbackTriggered) {
  *             $gaps[] = "{$event->primaryLocale}:{$event->key}";
  *         }
- *     };
+ *     }],
+ * );
+ * $resolver->addCatalog(new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay']));
+ * $resolver->resolve('pay', Locale::of('pt-BR'), 'messages');
+ *
+ * assert($gaps === ['pt-BR:pay']);
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
  * events.

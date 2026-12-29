@@ -26,7 +26,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $text = $translator->transChoice('cart.items', 3, ['count' => 3]);
+ * ```php
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $provider = I18nServiceProvider::forTesting(Locale::of('en'));
+ * $translator = $provider->translator();
+ * $text = $translator->transChoice('{count, plural, one {# item} other {# items}}', 3);
+ *
+ * assert($translator->locale()->tag === 'en' && $text === '3 items');
+ * assert(!$translator->has('cart.items'));
+ * ```
  *
  * References: ADR-I18N-006, ADR-I18N-007 (the transChoice() signature);
  * Spec V4.3.3 §5. ARFA 1.3 P4: the same contract over HTTP, CLI and

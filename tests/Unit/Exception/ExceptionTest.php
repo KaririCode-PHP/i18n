@@ -32,6 +32,7 @@ use KaririCode\I18n\Exception\LoaderException;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -73,10 +74,14 @@ final class ExceptionTest extends TestCase
         yield 'icuPluralOffsetExpected' => [static fn(): I18nException => InvalidIcuPatternException::pluralOffsetExpected(19), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected plural offset at offset 19'];
         yield 'icuSelectorExpected' => [static fn(): I18nException => InvalidIcuPatternException::selectorExpected(12), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected selector at offset 12'];
         yield 'icuCharacterExpected' => [static fn(): I18nException => InvalidIcuPatternException::characterExpected(',', 4), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: expected \',\' at offset 4'];
+        yield 'icuNestedTooDeep' => [static fn(): I18nException => InvalidIcuPatternException::nestedTooDeep(20, 312), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: more than 20 nested plural or select arguments at offset 312'];
         yield 'icuPatternRejected' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65799), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: ext-intl rejected the pattern (code: 65799)'];
+        yield 'icuArgumentWithTwoTypes' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65804), I18nCode::from(9120), Configuration::class, 'ICU MessageFormat pattern error: ext-intl rejected the pattern (code: 65804): an argument has two types; inside a plural write # or {name, number}'];
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), I18nCode::from(9123), Configuration::class, 'No formatter supports the template; register one in ChainFormatter'];
         yield 'poLineNotQuoted' => [static fn(): I18nException => UnparseableCatalogException::poLineNotQuoted('pt.po', 12), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.po": line 12 is not a quoted PO string'];
         yield 'xmlUnparseable' => [static fn(): I18nException => UnparseableCatalogException::malformedXml('pt.xlf', 3), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.xlf": the XML is not well formed at line 3'];
+        yield 'jsonInvalid' => [static fn(): I18nException => UnparseableCatalogException::invalidJson('pt.json', new \JsonException('Syntax error')), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.json": invalid JSON; the parser\'s message is in the previous exception'];
+        yield 'xmlDocumentType' => [static fn(): I18nException => UnparseableCatalogException::documentTypeDeclared('pt.xlf'), I18nCode::from(9111), Configuration::class, 'Failed to parse translation file "pt.xlf": it declares a document type (<!DOCTYPE>); remove the declaration'];
         yield 'jsonRootNotAnObject' => [static fn(): I18nException => InvalidCatalogStructureException::jsonRootNotAnObject('pt.json', 'a list'), I18nCode::from(9113), Configuration::class, 'Invalid catalog structure in "pt.json": JSON root must be an object, got a list'];
         yield 'phpCatalogNotAnArray' => [static fn(): I18nException => InvalidCatalogStructureException::phpCatalogNotAnArray('pt.php', 'string'), I18nCode::from(9113), Configuration::class, 'Invalid catalog structure in "pt.php": PHP file must return an array, got string'];
         yield 'keyTooLong' => [static fn(): I18nException => TranslationKeyTooLongException::beyond(255), I18nCode::from(9134), Validation::class, 'Translation key exceeds the maximum length of 255 characters'];
@@ -102,6 +107,7 @@ final class ExceptionTest extends TestCase
     /**
      * E-047: a rejected locale tag stays out of the message.
      */
+    #[Group('fail-closed')]
     #[Test]
     public function theRejectedTagIsDataNotPartOfTheMessage(): void
     {
@@ -223,10 +229,12 @@ final class ExceptionTest extends TestCase
         yield 'icuPluralOffsetExpected' => [static fn(): I18nException => InvalidIcuPatternException::pluralOffsetExpected(19), ['offset' => 19]];
         yield 'icuSelectorExpected' => [static fn(): I18nException => InvalidIcuPatternException::selectorExpected(12), ['offset' => 12]];
         yield 'icuCharacterExpected' => [static fn(): I18nException => InvalidIcuPatternException::characterExpected(',', 4), ['offset' => 4, 'expected' => ',']];
+        yield 'icuNestedTooDeep' => [static fn(): I18nException => InvalidIcuPatternException::nestedTooDeep(20, 312), ['offset' => 312]];
         yield 'icuPatternRejected' => [static fn(): I18nException => InvalidIcuPatternException::rejectedByIntl(65799), ['intlCode' => 65799]];
         yield 'templateUnsupported' => [static fn(): I18nException => FormatterNotFoundException::forTemplate(), []];
         yield 'poLineNotQuoted' => [static fn(): I18nException => UnparseableCatalogException::poLineNotQuoted('pt.po', 12), ['path' => 'pt.po', 'lineNumber' => 12]];
         yield 'xmlUnparseable' => [static fn(): I18nException => UnparseableCatalogException::malformedXml('pt.xlf', 3), ['path' => 'pt.xlf', 'lineNumber' => 3]];
+        yield 'xmlDocumentType' => [static fn(): I18nException => UnparseableCatalogException::documentTypeDeclared('pt.xlf'), ['path' => 'pt.xlf']];
         yield 'jsonRootNotAnObject' => [static fn(): I18nException => InvalidCatalogStructureException::jsonRootNotAnObject('pt.json', 'a list'), ['path' => 'pt.json', 'type' => 'a list']];
         yield 'phpCatalogNotAnArray' => [static fn(): I18nException => InvalidCatalogStructureException::phpCatalogNotAnArray('pt.php', 'string'), ['path' => 'pt.php', 'type' => 'string']];
         yield 'invalidMessage' => [static fn(): I18nException => InvalidCatalogMessageException::unsupportedType('app.title', 'stdClass'), ['key' => 'app.title', 'type' => 'stdClass']];

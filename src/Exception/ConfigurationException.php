@@ -26,11 +26,17 @@ namespace KaririCode\I18n\Exception;
  *
  * Example:
  *
- *     try {
- *         $configuration = I18nConfiguration::fromConfig($config['i18n']);
- *     } catch (ConfigurationException $e) {
- *         $unknown = $e->errorCode === I18nCode::UnknownOption;
- *     }
+ * ```php
+ * use KaririCode\I18n\Configuration\I18nConfiguration;
+ * use KaririCode\I18n\Exception\I18nCode;
+ *
+ * try {
+ *     I18nConfiguration::fromConfig(['locale' => 'en']);
+ * } catch (\KaririCode\I18n\Exception\ConfigurationException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::UnknownOption);
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4 (Configuration
  * family).

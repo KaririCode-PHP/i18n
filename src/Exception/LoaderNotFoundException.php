@@ -23,8 +23,20 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `$chain->load('lang/pt.yaml', Locale::of('pt'), 'messages')`
- * without a YAML loader throws forResource('lang/pt.yaml').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Loader\ChainLoader;
+ * use KaririCode\I18n\Exception\LoaderNotFoundException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     ChainLoader::withDefaults()->load('lang/pt.yaml', Locale::of('pt'), 'messages');
+ * } catch (LoaderNotFoundException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->resource === 'lang/pt.yaml');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4 (Configuration
  * family).

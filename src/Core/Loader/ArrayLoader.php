@@ -27,8 +27,16 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $loader = new ArrayLoader();
- *     $loader->addMessages(Locale::of('pt-BR'), 'messages', ['app.title' => 'Início']);
+ * ```php
+ * use KaririCode\I18n\Core\Loader\ArrayLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $loader = new ArrayLoader();
+ * $loader->addMessages(Locale::of('pt'), 'messages', ['app' => ['title' => 'Início']]);
+ * $catalog = $loader->load('ignored', Locale::of('pt-BR'), 'messages');
+ *
+ * assert($catalog->get('app.title') === 'Início');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: no storage
  * assumed.

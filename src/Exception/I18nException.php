@@ -26,11 +26,20 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     try {
- *         $translator->trans('checkout.total', ['amount' => $amount]);
- *     } catch (I18nException $e) {
- *         $missing = $e->errorCode === I18nCode::TranslationMissing;
- *     }
+ * ```php
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\I18nException;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $translator = I18nServiceProvider::create(['fallback_mode' => 'ThrowException'])->translator();
+ *
+ * try {
+ *     $translator->trans('checkout.total');
+ * } catch (I18nException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::TranslationMissing);
+ * ```
  *
  * References: ADR-I18N-008; Spec V4.3.3 §8.4. ARFA 1.3 P5: one catch
  * point, coded failures.

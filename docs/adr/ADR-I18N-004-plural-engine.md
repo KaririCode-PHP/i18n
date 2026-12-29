@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted — V4.0.0 · Revised V4.0.1
+Accepted — V4.0.0 · Revised V4.0.1, V6.3.0
 
 ## Date
 
-2026-03-07 · revised 2026-09-30
+2026-03-07 · revised 2026-09-30, 2026-12-28
 
 ## Context
 
@@ -31,8 +31,8 @@ digits, a float equal to its floor (`2.0`) is treated as the integer `2`.
 translation path. It parses the ICU MessageFormat plural/select sub-grammar
 (`{count, plural, …}`, `{count, select, …}`, explicit `=N` selectors, the `#` token, and
 nested `{name}` placeholders) using a brace-aware recursive parser, selecting the plural
-branch via `CldrPluralEngine`. This is what makes `transChoice()` behave identically with
-or without ext-intl.
+branch via `CldrPluralEngine`. This is what makes `transChoice()` work with or without
+ext-intl.
 
 **`IcuFormatter`** (ext-intl) is an optional enhancement for the *full* ICU grammar:
 
@@ -61,7 +61,9 @@ or without ext-intl.
 
 **Positive:**
 - Zero ext-intl requirement for cardinal plurals and select.
-- `transChoice()` works identically with or without ext-intl (via `CldrMessageFormatter`).
+- `transChoice()` works with or without ext-intl (via `CldrMessageFormatter`). In the languages
+  above, a plural or select that ext-intl accepts gives the same text in both, apart from the
+  symbols of numbers.
 - Adding a new language rule is one function in the dispatch table.
 - Fractional counts are categorised per CLDR, matching ICU for the cardinal categories.
 
@@ -87,6 +89,12 @@ or without ext-intl.
   `''`, quoted `'{'`, `offset:`, `#` scoped to its own plural branch, missing arguments rendered
   as `{name}`, numeric strings as numbers, mandatory `other`. The one deliberate difference is
   number rendering without locale symbols (`1.5`, not `1,5`); `selectordinal` requires ext-intl.
+- ext-intl refuses a pattern that uses one argument with two types, such as `{n, plural, …}` and
+  a plain `{n}`; `CldrMessageFormatter` accepts it.
+- `CldrMessageFormatter` refuses a pattern with more than 20 `plural` or `select` arguments inside
+  one another (9120, since 6.3.0). It keeps no tree: it reads a branch once for each level above
+  it, so the time grew with the depth, and a message that nests hundreds of them took seconds. A
+  tree would need more code and memory for messages that nobody writes. ext-intl has no such limit.
 
 ## References
 

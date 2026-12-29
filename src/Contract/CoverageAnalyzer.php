@@ -22,8 +22,22 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
- *     $ok = $report->passes(95.0);
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $catalogs = [
+ *     'en' => new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay', 'back' => 'Back']),
+ *     'pt-BR' => new MessageCatalog(Locale::of('pt-BR'), 'messages', ['pay' => 'Pagar']),
+ * ];
+ * $analyzer = new \KaririCode\I18n\Core\CoverageAnalyzer(
+ *     [Locale::of('en'), Locale::of('pt-BR')],
+ *     static fn (Locale $locale, string $domain) => $catalogs[$locale->tag] ?? null,
+ * );
+ * $report = $analyzer->analyze(Locale::of('pt-BR'), Locale::of('en'), 'messages');
+ *
+ * assert($report->missingKeys === ['back'] && !$report->passes(95.0));
+ * ```
  *
  * References: SPEC-I18N-001; Spec V4.3.3 §5. ARFA 1.3 P5: coverage as data.
  *

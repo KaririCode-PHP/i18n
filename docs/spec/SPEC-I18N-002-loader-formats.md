@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Status:** Approved  
 **Date:** 2026-03-07  
-**Revised:** 2026-11-28 (4.0.1)
+**Revised:** 2026-11-28 (4.0.1), 2026-12-28 (6.3.0)
 
 ---
 
@@ -13,7 +13,7 @@
 |---|---|---|---|
 | PHP array | `PhpLoader` | `.php` | None (OPcache-friendly) |
 | JSON | `JsonLoader` | `.json` | None |
-| XLIFF 1.2 / 2.0 | `XliffLoader` | `.xlf`, `.xliff` | `ext-simplexml` (bundled) |
+| XLIFF 1.2 / 2.0 | `XliffLoader` | `.xlf`, `.xliff` | `ext-simplexml`, `ext-dom` (bundled) |
 | GNU Gettext | `GetTextLoader` | `.po` | None (pure PHP parser) |
 | In-memory array | `ArrayLoader` | any | None |
 
@@ -91,6 +91,11 @@ JSON root must be an object. Arrays at root throw `InvalidCatalogStructureExcept
 </xliff>
 ```
 
+> **6.3.0:** a file with a document type declaration (`<!DOCTYPE …>`) is refused with
+> `UnparseableCatalogException` I18N_9111 before any of its texts is read, whatever the
+> declaration holds. XLIFF needs none, and its entities can make a small file fill the
+> memory.
+
 Compatible with CAT tools: SDL Trados, memoQ, Phrase, Lokalise, Crowdin.
 
 ---
@@ -115,16 +120,32 @@ ext-gettext is **not** required — pure PHP parser.
 > **4.0.1:** string literals are C-unescaped as gettext writes them (`\n`, `\t`,
 > `\"`, `\\`, octal, hex); a line that is not a quoted string raises I18N_9111 with
 > its line number; a blank line, a comment or a second `msgid` ends an entry;
-> `msgctxt` is read but is not part of the key; untranslated entries are skipped.
+> `msgctxt` is read but is not part of the key; untranslated entries, and entries
+> marked `fuzzy`, are skipped, as `msgfmt` does.
+
+> **6.3.0:** the mark is a flag of its own on a `#,` or `#=` line above the entry; other
+> comments and blank lines may stand between. Each empty `msgstr[n]` is skipped, and the
+> base key with it when `msgstr[0]` is empty or absent, so the fallback chain applies. A
+> UTF-8 BOM is tolerated.
 
 ---
 
-## 7. Error Codes
+## 7. Messages Are Patterns
+
+A loader does not parse the messages: each one is read as a pattern when it is
+formatted, and a malformed one raises `InvalidIcuPatternException` I18N_9120 then.
+Without ext-intl, so does a message with more than 20 `plural` or `select` arguments
+inside one another (6.3.0; ADR-I18N-004). A tool that publishes the catalogs of others
+formats their messages first.
+
+---
+
+## 8. Error Codes
 
 | Code | Exception (family) | Condition |
 |---|---|---|
 | `I18N_9110` | `CatalogNotFoundException` (NotFound) | File not found |
-| `I18N_9111` | `UnparseableCatalogException` (Configuration) | Parse error (JSON, XML, PO literal) |
+| `I18N_9111` | `UnparseableCatalogException` (Configuration) | Parse error (JSON, XML, PO literal), or an XLIFF file that declares a document type |
 | `I18N_9113` | `InvalidCatalogStructureException` (Configuration) | Invalid catalog structure (e.g. JSON root not an object, PHP file not returning an array) |
 | `I18N_9114` | `LoaderNotFoundException` (Configuration) | No loader supports the resource |
 | `I18N_9115` | `InvalidCatalogMessageException` (Configuration) | A message is not text |
@@ -136,7 +157,7 @@ the failures of a loader (ADR-I18N-010).
 
 ---
 
-## 8. ARFA 1.3 Compliance
+## 9. ARFA 1.3 Compliance
 
 | Principle | How |
 |---|---|

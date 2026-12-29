@@ -7,6 +7,118 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [6.3.0] — 2026-12-28
+
+### Security
+
+- The variants of a language that have no files of their own, such as `en-GB`
+  and `en-US` when only `en` has some, share its catalog. Before, each of them
+  kept a copy in memory and in the shared cache, so requests could exhaust the
+  memory of a long-running worker (Swoole, FrankenPHP, RoadRunner) and fill the
+  shared cache, also under PHP-FPM. Releases up to 6.2.2 are affected when a
+  supported language has files under its plain tag. Update: there is nothing to
+  configure. Until then, map the detected locale to a supported one with
+  `LocaleNegotiator::negotiate()` before you pass it to `withLocale()`.
+- Without ext-intl, a message with more than 20 `plural` or `select` arguments
+  inside one another is refused with `InvalidIcuPatternException` (I18N_9120).
+  Before, a small message could keep a process busy for seconds. This matters when
+  others edit or upload your catalogs: format their messages before you publish
+  them. With ext-intl nothing changes.
+- `XliffLoader` refuses a file with a document type declaration (`<!DOCTYPE …>`)
+  with `UnparseableCatalogException` (I18N_9111). Before, a small file could take
+  gigabytes of memory while its texts were read, among others with the libxml of
+  Debian, which most official PHP images use. Releases up to 6.2.2 are affected
+  when others edit or upload your XLIFF files: update. A translation file needs no
+  such declaration; if a tool wrote one into yours, remove it.
+- The last two entries refuse something that 6.2.2 accepted. They are exceptions to the
+  compatibility promise of 6.x, made for security: see *Compatibility* in the README and
+  [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md).
+
+### Changed
+
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
+  The packages that you use beside this one must accept 3.0 too: `kariricode/console`, which
+  `i18n:coverage` needs, and `kariricode/configurator` do so from 7.1, `kariricode/event-dispatcher`
+  from 5.2.1.
+- The loader and `CatalogLoaded` get the locale whose files are read: `pt` for a
+  request in `pt-BR` that has no files of its own. If your loader or the catalogs
+  you store in the cache hold other texts for a variant, register a path for that
+  variant too.
+- The tests that check a refusal form the PHPUnit group `fail-closed`, and
+  `composer security` runs it.
+- `composer.json` suggests ext-dom, which `XliffLoader` needs with ext-simplexml.
+- Security fixes go to 6.x only: SECURITY.md no longer lists 5.x as supported.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256; its own limit on cognitive complexity
+  (Specification E-099) replaces an abandoned package. Nothing changes at run time.
+
+### Fixed
+
+- `CacheBridge` stores catalogs in every PSR-16 cache: its keys no longer hold
+  `:`, a reserved character that made `kariricode/cache` refuse them. Entries of
+  earlier releases are not read and end with their TTL.
+- `CacheBridge` also stores catalogs in a cache that names the parameters of `set()`
+  in its own way, as PSR-16 allows. PHP refused the call, and the bridge took this
+  for a cache that does not answer.
+- `CacheBridge::invalidateLocale()` invalidates the catalogs of the locale in all
+  domains, for every process that shares the cache, and with them the texts of the
+  variants that read its files. It did nothing before. The price is one more read
+  of the cache for each catalog that is read or stored.
+- `zh-Hant-TW` reads the files of `zh-Hant`, and `sr-Latn-RS` those of `sr-Latn`,
+  when these exist. Before, both read the files of the plain language, which may
+  be in another script.
+- `GetTextLoader` skips the entries marked `fuzzy`, as `msgfmt` does. `msgmerge`
+  marks a translation that it took from a similar text, for a person to check; it
+  can say the opposite of the new text. After the update, such a message shows the
+  text of the fallback locale or, without one, the source text, and
+  `i18n:coverage` counts it as missing. To use a translation, check it and remove
+  the mark.
+- `GetTextLoader` keeps the first message of a file that starts with a UTF-8 byte
+  order mark, and skips an empty `msgstr[n]`, which gave an empty text instead of
+  the fallback. Files with thousands of entries load faster.
+- `Accept-Language: fr;q=0` no longer selects French: weight 0 means that the
+  client does not accept the language (RFC 9110 §12.4.2). `Q=0.5` counts as a
+  weight, and a parameter whose name only ends in `q` does not.
+- `UrlDetector` reads the tag of a `request_uri` such as `/pt-BR?page=2`. A query
+  right after the tag hid it.
+- `transChoice()` fills numbered arguments such as `{1}`, as `trans()` does. They
+  stayed in the text.
+- When ext-intl refuses a pattern that uses one argument with two types
+  (`$intlCode` 65804), such as `{count}` inside the plural of `count`, the message
+  of `InvalidIcuPatternException` names the rule: write `#` or `{count, number}`.
+- Without ext-intl, a plural with a selector of digits, `1 {…}` where `=1 {…}` was
+  meant, uses the `other` branch, as ext-intl does. It ended in a `TypeError`.
+- `i18n:coverage` exits 1 and says so when the reference locale has no key in the
+  domain. A misspelled `--domain` passed with 100% before.
+- `CoverageReport::passes()` compares the exact share, not the rounded percentage.
+  One missing key in a catalog of 20,001 passed as 100%. A `--min` with decimals
+  that you copied from a summary may lie above the exact share: take the next
+  lower value.
+- `i18n:coverage` lists the keys whose text is empty beside the missing ones, and
+  says when `supported_locales` has no other locale to compare. A missing key made
+  of digits, such as `404`, ended the command with a `TypeError`.
+
+### Documentation
+
+- `LocaleMiddleware` names `Accept-Language` in `Vary`, never the cookie. When
+  your chain reads a cookie, as the provider's does, and a shared cache serves
+  your pages, mark them `Cache-Control: private` or add `Cookie` to their `Vary`;
+  otherwise the cache can give the language of one visitor to another.
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101), and its first example runs as it
+  is. So does the example in the docblock of every public type.
+- SECURITY.md sets the time in which a confirmed vulnerability is corrected: 7, 30, 90 or 180
+  days, by its severity (ASVS 5.0 V15.1.1).
+- The README names more limits: one type for an argument with ext-intl, 20 nested
+  `plural` or `select` arguments without it, empty texts, which do not fall back,
+  and the plural rule of a message that comes from a fallback locale.
+
 ## [6.2.2] — 2026-12-21
 
 ### Added

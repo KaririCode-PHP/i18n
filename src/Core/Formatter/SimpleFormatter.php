@@ -27,7 +27,16 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $text = (new SimpleFormatter())->format('Hello, {name}!', ['name' => 'Ana'], Locale::of('en'));
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\SimpleFormatter;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new SimpleFormatter();
+ * $template = 'Hello, {name}! Your table is at 19:30, :name.';
+ * $text = $formatter->format($template, ['name' => 'Ana'], Locale::of('en'));
+ *
+ * assert($text === 'Hello, Ana! Your table is at 19:30, Ana.');
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency.
  *

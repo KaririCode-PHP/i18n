@@ -11,6 +11,7 @@ use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\UnknownOptionException;
 use KaririCode\I18n\Exception\InvalidLocaleException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,7 @@ final class I18nConfigurationTest extends TestCase
         );
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownOptionIsRejected(): void
     {
@@ -71,6 +73,7 @@ final class I18nConfigurationTest extends TestCase
      * @param array<string, mixed> $config
      */
     #[DataProvider('malformedOptions')]
+    #[Group('fail-closed')]
     #[Test]
     public function malformedOptionIsRejected(array $config): void
     {
@@ -106,6 +109,7 @@ final class I18nConfigurationTest extends TestCase
         yield 'listeners not an array' => [['event_listeners' => 'strlen']];
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function malformedLocaleTagIsRejected(): void
     {

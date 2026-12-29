@@ -17,15 +17,18 @@ use Psr\Http\Server\RequestHandlerInterface;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * PSR-15 middleware for the framework's Localization slot. It hands the
- * detector the parts of the request the detectors read (the header map,
+ * Chooses the language of each HTTP request and says in the response which
+ * language it is in: PSR-15 middleware for the framework's Localization slot.
+ * It hands the detector the parts of the request the detectors read (the header map,
  * the path, the query and the cookies), puts the locale it finds, or the
  * default, on the `locale` attribute, and labels the response the handler
  * returns: `Content-Language` with the locale's tag, unless the handler
  * set one or the response has no content (204, 304), and `Accept-Language`
- * in `Vary`, so a cache keeps one copy per language instead of serving
- * the first one to every client (RFC 9110 §12.5.5). A failure thrown past
- * it reaches the error boundary unlabelled.
+ * in `Vary`, so a cache keeps apart the languages that this field chose
+ * instead of serving the first one to every client (RFC 9110 §12.5.5).
+ * `Vary` does not name the cookie: when the detector reads one, the
+ * application marks the response private or adds `Cookie`. A failure thrown
+ * past it reaches the error boundary unlabelled.
  *
  * Preconditions: the detector answers with supported locales (the
  * detectors negotiate against the supported set); `$vary` is false only
@@ -37,12 +40,33 @@ use Psr\Http\Server\RequestHandlerInterface;
  *
  * Example:
  *
- *     $default = Locale::of('en');
- *     $chain = (new DetectorChain())
- *         ->add(new UrlDetector(['pt-BR', 'en']))
- *         ->add(new HeaderDetector(new LocaleNegotiator($default), [Locale::of('pt-BR'), $default]));
- *     $middleware = new LocaleMiddleware($chain, $default);
- *     // GET /orders, Accept-Language: pt-BR, en;q=0.5 → Content-Language: pt-BR, Vary: Accept-Language
+ * ```php
+ * use KaririCode\I18n\Core\Detector\DetectorChain;
+ * use KaririCode\I18n\Core\Detector\HeaderDetector;
+ * use KaririCode\I18n\Core\LocaleNegotiator;
+ * use KaririCode\I18n\Integration\LocaleMiddleware;
+ * use KaririCode\I18n\ValueObject\Locale;
+ * use Nyholm\Psr7\Response;
+ * use Nyholm\Psr7\ServerRequest;
+ * use Psr\Http\Message\ResponseInterface;
+ * use Psr\Http\Message\ServerRequestInterface;
+ * use Psr\Http\Server\RequestHandlerInterface;
+ *
+ * $default = Locale::of('en');
+ * $chain = new DetectorChain()
+ *     ->add(new HeaderDetector(new LocaleNegotiator($default), [Locale::of('pt-BR'), $default]));
+ * $handler = new class implements RequestHandlerInterface {
+ *     public function handle(ServerRequestInterface $request): ResponseInterface
+ *     {
+ *         return new Response();
+ *     }
+ * };
+ * $request = new ServerRequest('GET', '/orders', ['Accept-Language' => 'pt-BR, en;q=0.5']);
+ * $response = new LocaleMiddleware($chain, $default)->process($request, $handler);
+ *
+ * assert($response->getHeaderLine('Content-Language') === 'pt-BR');
+ * assert($response->getHeaderLine('Vary') === 'Accept-Language');
+ * ```
  *
  * References: RFC 9110 §8.5, §12.5.4, §12.5.5, §15.4.5; RFC 4647 §3.4;
  * SPEC-I18N-003; ADR-I18N-011. ARFA 1.3 P4: the HTTP types stay in this

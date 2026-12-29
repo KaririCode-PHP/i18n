@@ -44,11 +44,19 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     try {
- *         $locale = Locale::of($tag);
- *     } catch (InvalidLocaleException $e) {
- *         $malformed = $e->errorCode === I18nCode::MalformedLocaleTag;
- *     }
+ * ```php
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\MalformedLocaleTagException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * try {
+ *     Locale::of('en US');
+ * } catch (MalformedLocaleTagException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::MalformedLocaleTag);
+ * assert(I18nCode::prefix() === 'I18N' && I18nCode::MalformedLocaleTag->value === 9100);
+ * ```
  *
  * References: ADR-I18N-008; Spec V4.3.3 §8.4; the registry of record,
  * CODE-BLOCKS.md of kariricode/exception. ARFA 1.3 P5: stable,

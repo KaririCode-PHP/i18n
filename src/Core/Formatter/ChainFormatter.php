@@ -27,8 +27,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $formatter = ChainFormatter::create();
- *     $text = $formatter->format('{n, plural, one {# item} other {# items}}', ['n' => 3], $locale);
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\ChainFormatter;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = ChainFormatter::create();
+ * $locale = Locale::of('en');
+ *
+ * $items = '{n, plural, one {# item} other {# items}}';
+ *
+ * assert($formatter->format($items, ['n' => 3], $locale) === '3 items');
+ * assert($formatter->format('Order :id', ['id' => 'A-17'], $locale) === 'Order A-17');
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no transport in
  * formatting.
@@ -80,7 +90,7 @@ final class ChainFormatter implements Formatter
      * With ext-intl: IcuFormatter handles the full ICU grammar (plural, select,
      * selectordinal, number, date, time, spellout).
      * Without ext-intl: CldrMessageFormatter handles plural/select in pure PHP
-     * (via CldrPluralEngine), so transChoice() plurals work identically either way.
+     * (via CldrPluralEngine), so transChoice() plurals work either way.
      * SimpleFormatter is always the final fallback for plain {name} / :name.
      */
     public static function create(): self

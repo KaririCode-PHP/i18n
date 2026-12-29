@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 
 use KaririCode\I18n\Core\LocaleNegotiator;
 use KaririCode\I18n\ValueObject\Locale;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -108,5 +109,33 @@ final class LocaleNegotiatorTest extends TestCase
         self::assertContains('en', $tags);
         self::assertContains('pt-BR', $tags);
         self::assertNotContains('INVALID_!!', $tags);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function weights(): iterable
+    {
+        yield 'zero: not acceptable' => ['fr;q=0, pt-BR;q=0.1', ['pt-BR']];
+        yield 'zero with decimals' => ['fr;q=0.000', []];
+        yield 'zero beside the wildcard' => ['fr;q=0, *', []];
+        yield 'a language behind the wildcard' => ['*;q=0.5, fr;q=0.3', ['fr']];
+        yield 'an upper-case name' => ['fr;Q=0.1, pt-BR;q=0.9', ['pt-BR', 'fr']];
+        yield 'a parameter that only ends in q' => ['fr;xq=0.1, pt-BR;q=0.9', ['fr', 'pt-BR']];
+        yield 'after another parameter' => ['fr;level=1;q=0.1, pt-BR;q=0.9', ['pt-BR', 'fr']];
+        yield 'with spaces' => ['fr ; q = 0.1, pt-BR;q=0.9', ['pt-BR', 'fr']];
+    }
+
+    /**
+     * RFC 9110 §12.4.2: parameter names have no case, and the weight 0 means
+     * "not acceptable".
+     *
+     * @param list<string> $expected
+     */
+    #[DataProvider('weights')]
+    #[Test]
+    public function theWeightOrdersOrExcludesALanguage(string $header, array $expected): void
+    {
+        self::assertSame($expected, array_map(static fn(Locale $locale): string => $locale->tag, $this->negotiator->parseHeader($header)));
     }
 }

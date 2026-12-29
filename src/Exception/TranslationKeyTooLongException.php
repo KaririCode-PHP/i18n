@@ -23,7 +23,19 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `TranslationKey::of(str_repeat('k', 300))` throws beyond(256).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Exception\TranslationKeyTooLongException;
+ * use KaririCode\I18n\ValueObject\TranslationKey;
+ *
+ * try {
+ *     TranslationKey::of(str_repeat('k', 300));
+ * } catch (TranslationKeyTooLongException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->max === 256);
+ * ```
  *
  * References: ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4 (Validation
  * family).

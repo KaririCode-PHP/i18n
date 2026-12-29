@@ -25,8 +25,20 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $detector = new HeaderDetector(new LocaleNegotiator($default), $supported);
- *     $locale = $detector->detect(['headers' => $request->getHeaders()]);
+ * ```php
+ * use KaririCode\I18n\Core\Detector\HeaderDetector;
+ * use KaririCode\I18n\Core\LocaleNegotiator;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $detector = new HeaderDetector(
+ *     new LocaleNegotiator(Locale::of('en')),
+ *     [Locale::of('en'), Locale::of('pt')],
+ * );
+ * $locale = $detector->detect(['headers' => ['Accept-Language' => ['pt-BR,pt;q=0.9']]]);
+ *
+ * assert($locale?->tag === 'pt');
+ * assert($detector->detect(['accept_language' => 'ja']) === null);
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5; RFC 9110 §12.5.4. ARFA 1.3 P4:
  * plain or PSR-7 maps, no HTTP types. Priority 30.

@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted — V6.0.0 · Completes ADR-I18N-009 (codes and families stay as ADR-I18N-008 set them)
+Accepted — V6.0.0 · Completes ADR-I18N-009 (codes and families stay as ADR-I18N-008 set them) · Revised V6.3.0
 
 ## Date
 
-2026-12-17
+2026-12-17 · revised 2026-12-28
 
 ## Context
 
@@ -81,6 +81,23 @@ carried an `Impl` suffix to tell them from the contracts they implement.
 - `ExceptionShapeTest` lists no deviation; `ArfaConformanceTest` checks
   that each of the 16 concrete exceptions belongs to exactly one family.
 - 78 public types tagged `@api`, 14 more than in 5.1.0.
+
+### Revision: what 6.3.0 refuses
+
+Within a major version a method does not narrow what it accepts (KaririCode Specification
+4.11.0 §32.3). 6.3.0 makes two exceptions, both for security:
+
+1. **`XliffLoader` refuses a file with a document type declaration** (9111). Its entities
+   could make a small file take gigabytes of memory while the texts were read. The loader
+   refuses every declaration, also one without entities: that is one rule, checked before
+   any text is read, and no version of XLIFF that the loader reads needs a declaration.
+   A file that has one is saved without it.
+2. **Without ext-intl, a message with more than 20 `plural` or `select` arguments inside
+   one another is refused** (9120, ADR-I18N-004). A small message could keep a process busy
+   for seconds. With ext-intl nothing changes.
+
+Both failures use a class and a code that the loader and the formatter already had. No
+other catalog or message that 6.2.2 accepted is refused.
 
 ## Alternatives Considered
 

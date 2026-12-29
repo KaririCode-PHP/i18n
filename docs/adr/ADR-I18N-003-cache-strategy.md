@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted — V4.0.0 · Revised V4.0.1
+Accepted — V4.0.0 · Revised V4.0.1, V6.3.0
 
 ## Date
 
-2026-03-07 · revised 2026-11-28
+2026-03-07 · revised 2026-11-28, 2026-12-28
 
 ## Context
 
@@ -43,6 +43,31 @@ tag, domain, flat messages) and rebuilt through `MessageCatalogImpl`, which vali
 message again; an entry of another format, locale or domain, or that fails validation, is a
 miss. Entries written by 4.0.x are serialized strings, so they are misses and get replaced.
 
+### Revision: portable keys and generations (format 2)
+
+The keys are `i18n.{posix tag}.{domain}`, or `i18n.` and 40 characters of a SHA-256 digest
+when the readable key has a character or a length that PSR-16 does not guarantee. The key
+`i18n.{posix tag}`, without a TTL, holds the generation of the locale, a random text that each
+of its entries repeats. `invalidateLocale()` deletes it, and the catalogs of the locale become
+misses in every domain for every process. The price is one more read for each `get()` that
+finds an entry and for each `set()`.
+
+### Revision: one catalog for the variants of a language
+
+A locale without a path of its own read the files of its language, but kept the result under
+its own tag. The catalogs in memory and in the cache then grew with the number of tags in
+use, and `invalidateLocale()` of the locale whose files had changed missed the copies of its
+variants. Such a locale now reads the catalog of the nearest locale that has a path in the
+domain: its language with its script, then its language alone. The catalog is loaded, cached
+and invalidated once, under the tag of the path, which is also the locale that the loader and
+`CatalogLoaded` get. The formatter still gets the locale that was asked for, so its plural
+rule and its number formats stay.
+
+The price is a look at the registered paths for each message of a variant. A catalog that the
+application stores in the cache for a variant is read only when its language has no path in
+the domain. A variant with texts of its own needs a path, or a catalog given to
+`MessageResolver::addCatalog()`.
+
 ## Consequences
 
 **Positive:**
@@ -50,8 +75,8 @@ miss. Entries written by 4.0.x are serialized strings, so they are misses and ge
 - `CatalogStats.fromCache` surfaces cache effectiveness in observability dashboards (P5).
 
 **Negative:**
-- Cache invalidation requires explicit call to `CatalogCache::invalidate()`.
-  Translation deploys must flush the persistent cache layer.
+- Cache invalidation requires an explicit call to `CatalogCache::invalidateLocale()` or
+  `invalidate()`, which a deployment of new translations must make.
 
 ## Alternatives Considered
 

@@ -6,6 +6,7 @@ namespace KaririCode\I18n\Tests\Unit\ValueObject;
 
 use KaririCode\I18n\Exception\InvalidTranslationKeyException;
 use KaririCode\I18n\ValueObject\TranslationKey;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +41,7 @@ final class TranslationKeyTest extends TestCase
         self::assertSame('emails:welcome.subject', $key->cacheKey());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function emptyKeyThrows(): void
     {
@@ -47,6 +49,7 @@ final class TranslationKeyTest extends TestCase
         TranslationKey::of('');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function tooLongKeyThrows(): void
     {
@@ -54,6 +57,7 @@ final class TranslationKeyTest extends TestCase
         TranslationKey::of(str_repeat('a', 257));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function tooDeepKeyThrows(): void
     {

@@ -24,8 +24,15 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $detector = new CookieDetector('locale', [Locale::of('en'), Locale::of('pt-BR')]);
- *     $locale = $detector->detect(['cookies' => $_COOKIE]);
+ * ```php
+ * use KaririCode\I18n\Core\Detector\CookieDetector;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $detector = new CookieDetector('locale', [Locale::of('en'), Locale::of('pt-BR')]);
+ *
+ * assert($detector->detect(['cookies' => ['locale' => 'pt-BR']])?->tag === 'pt-BR');
+ * assert($detector->detect(['cookies' => ['locale' => 'ru']]) === null);
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5, §20.1 (input is hostile until
  * validated). ARFA 1.3 P4: a context bag. Priority 40.

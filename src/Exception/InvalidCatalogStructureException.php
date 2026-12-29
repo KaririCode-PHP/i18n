@@ -23,9 +23,24 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `(new PhpLoader())->load('lang/pt.php', Locale::of('pt'),
- * 'messages')` on a file that returns 'x' throws
- * phpCatalogNotAnArray('lang/pt.php', 'string').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Core\Loader\PhpLoader;
+ * use KaririCode\I18n\Exception\InvalidCatalogStructureException;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-shape-' . getmypid() . '.php';
+ * file_put_contents($path, "<?php return 'x';");
+ *
+ * try {
+ *     new PhpLoader()->load($path, Locale::of('pt'), 'messages');
+ * } catch (InvalidCatalogStructureException $refused) {
+ * }
+ * unlink($path);
+ *
+ * assert(isset($refused) && $refused->type === 'string');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4
  * (Configuration family).

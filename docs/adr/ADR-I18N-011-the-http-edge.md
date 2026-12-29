@@ -47,7 +47,8 @@ and serves it to every client (RFC 9110 §12.5.5).
 ### Positive
 
 - The Localization slot has a middleware; handlers read the locale from
-  one attribute, and caches never mix languages.
+  one attribute, and caches keep apart the languages that Accept-Language
+  chose.
 
 ### Negative
 
@@ -56,6 +57,9 @@ and serves it to every client (RFC 9110 §12.5.5).
   no Accept-Language turns it off.
 - `Content-Language` states the negotiated locale; a handler that answers
   in another language sets the field itself.
+- A language that a cookie chose is not in `Vary`. The application marks such
+  a response `Cache-Control: private` or adds `Cookie`; otherwise a shared
+  cache gives the language of one visitor to another.
 
 ## Alternatives Considered
 

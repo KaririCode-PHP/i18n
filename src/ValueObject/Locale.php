@@ -27,8 +27,14 @@ use KaririCode\I18n\Enum\TextDirection;
  *
  * Example:
  *
- *     $locale = Locale::of('pt_br');
- *     $tag = $locale->tag;
+ * ```php
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $locale = Locale::of('pt_br');
+ *
+ * assert($locale->tag === 'pt-BR' && $locale->toPosix() === 'pt_BR');
+ * assert($locale->language === 'pt' && $locale->region === 'BR' && !$locale->isRtl());
+ * ```
  *
  * References: ADR-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P1: an immutable
  * value.

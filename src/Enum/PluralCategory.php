@@ -21,7 +21,12 @@ namespace KaririCode\I18n\Enum;
  *
  * Example:
  *
- *     $selector = PluralCategory::Few->cldrKeyword();
+ * ```php
+ * use KaririCode\I18n\Enum\PluralCategory;
+ *
+ * assert(PluralCategory::Few->cldrKeyword() === 'few');
+ * assert(PluralCategory::Other->isDefault() && !PluralCategory::One->isDefault());
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5 (pure enums, E-003). ARFA 1.3
  * P4: a closed set independent of transport.

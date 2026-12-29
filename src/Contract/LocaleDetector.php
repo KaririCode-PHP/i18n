@@ -22,7 +22,21 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $locale = $detector->detect(['path' => '/pt-BR/home']) ?? Locale::of('en');
+ * ```php
+ * use KaririCode\I18n\Contract\LocaleDetector;
+ * use KaririCode\I18n\Core\Detector\UrlDetector;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * function localeOf(LocaleDetector $detector, string $path): string
+ * {
+ *     return ($detector->detect(['path' => $path]) ?? Locale::of('en'))->tag;
+ * }
+ *
+ * $detector = new UrlDetector(['en', 'pt-BR']);
+ *
+ * assert(localeOf($detector, '/pt-BR/orders') === 'pt-BR');
+ * assert(localeOf($detector, '/orders') === 'en');
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: a context bag,
  * no HTTP types.

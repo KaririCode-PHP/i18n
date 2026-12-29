@@ -19,9 +19,23 @@ namespace KaririCode\I18n\ValueObject;
  *
  * Example:
  *
- *     if (!$report->passes(95.0)) {
- *         fwrite(STDERR, $report->summary() . PHP_EOL);
- *     }
+ * ```php
+ * use KaririCode\I18n\ValueObject\CoverageReport;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $report = new CoverageReport(
+ *     Locale::of('pt-BR'),
+ *     Locale::of('en'),
+ *     'messages',
+ *     missingKeys: ['back'],
+ *     extraKeys: [],
+ *     emptyKeys: [],
+ *     totalReferenceKeys: 20,
+ *     generatedAtMs: 0.4,
+ * );
+ *
+ * assert($report->coveragePercent() === 95.0 && $report->passes(95.0) && $report->hasGaps());
+ * ```
  *
  * References: SPEC-I18N-001; Spec V4.3.3 §5.2. ARFA 1.3 P5: coverage as
  * data.
@@ -49,27 +63,22 @@ final readonly class CoverageReport
     ) {}
 
     /**
-     * Percentage of reference keys translated (0–100).
+     * Percentage of reference keys translated (0–100), rounded to two
+     * decimals: 100.0 can hide a gap in a large catalog.
      */
     public function coveragePercent(): float
     {
-        if ($this->totalReferenceKeys === 0) {
-            return 100.0;
-        }
-
-        $translated = $this->totalReferenceKeys
-            - count($this->missingKeys)
-            - count($this->emptyKeys);
-
-        return round(max(0.0, (float) $translated / (float) $this->totalReferenceKeys * 100.0), 2);
+        return round($this->share(), 2);
     }
 
     /**
-     * Whether coverage meets the given threshold (default 100%).
+     * Whether coverage meets the given threshold (default 100%). The exact
+     * share counts, not coveragePercent(): with a gap, 100 never passes.
      */
     public function passes(float $threshold = 100.0): bool
     {
-        return $this->coveragePercent() >= $threshold;
+        // Nine decimals drop the noise of the division (28.999999999999996), never a key.
+        return round($this->share(), 9) >= $threshold;
     }
 
     /**
@@ -95,5 +104,22 @@ final readonly class CoverageReport
             count($this->emptyKeys),
             count($this->extraKeys),
         );
+    }
+
+    /**
+     * The covered share in percent, not rounded; 100 when the reference has
+     * no keys.
+     */
+    private function share(): float
+    {
+        if ($this->totalReferenceKeys === 0) {
+            return 100.0;
+        }
+
+        $translated = $this->totalReferenceKeys
+            - count($this->missingKeys)
+            - count($this->emptyKeys);
+
+        return max(0.0, (float) $translated / (float) $this->totalReferenceKeys * 100.0);
     }
 }

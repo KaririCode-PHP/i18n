@@ -32,7 +32,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $catalog = (new JsonLoader())->load(__DIR__ . '/lang/pt-BR.json', Locale::of('pt-BR'), 'messages');
+ * ```php
+ * use KaririCode\I18n\Core\Loader\JsonLoader;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $path = sys_get_temp_dir() . '/i18n-' . getmypid() . '.json';
+ * file_put_contents($path, '{"checkout": {"pay": "Pagar"}}');
+ *
+ * $catalog = new JsonLoader()->load($path, Locale::of('pt-BR'), 'messages');
+ * unlink($path);
+ *
+ * assert($catalog->get('checkout.pay') === 'Pagar');
+ * ```
  *
  * References: SPEC-I18N-002; Spec V4.3.3 §5. ARFA 1.3 P4: a portable
  * format.

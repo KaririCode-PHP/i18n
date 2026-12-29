@@ -47,11 +47,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $translator = I18nServiceProvider::create([
- *         'default_locale' => 'en',
- *         'supported_locales' => ['en', 'pt-BR'],
- *         'translation_paths' => ['pt-BR' => ['messages' => __DIR__ . '/lang/pt-BR.php']],
- *     ])->translator();
+ * ```php
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $provider = I18nServiceProvider::create([
+ *     'default_locale' => 'en',
+ *     'supported_locales' => ['en', 'pt-BR'],
+ * ]);
+ * $locale = $provider->detectorChain()->detect(['path' => '/pt-BR/home']);
+ *
+ * assert($locale?->tag === 'pt-BR');
+ * assert($provider->translator()->trans('Hi, {name}', ['name' => 'Ana']) === 'Hi, Ana');
+ * ```
  *
  * References: ADR-I18N-005; Spec V4.3.3 §5. ARFA 1.3 P4: no container
  * required.

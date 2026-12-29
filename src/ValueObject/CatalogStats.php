@@ -18,7 +18,16 @@ namespace KaririCode\I18n\ValueObject;
  *
  * Example:
  *
- *     $line = $catalog->stats()->summary();
+ * ```php
+ * use KaririCode\I18n\Core\MessageCatalog;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $catalog = new MessageCatalog(Locale::of('en'), 'messages', ['pay' => 'Pay', 'back' => '']);
+ * $stats = $catalog->stats();
+ *
+ * assert($stats->emptyRatio() === 0.5);
+ * assert(str_starts_with($stats->summary(), '2 keys, 1 empty (50.0%)'));
+ * ```
  *
  * References: ADR-I18N-003; Spec V4.3.3 §5.2. ARFA 1.3 P5: catalog
  * telemetry.

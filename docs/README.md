@@ -13,6 +13,7 @@ MessageTranslator (Translator)
                            | CldrMessageFormatter → IcuMessageRenderer → CldrPluralEngine
                            + SimpleFormatter
 DetectorChain              Url(10) → Header(30) → Cookie(40) → Default(90)
+LocaleMiddleware           PSR-15 edge over the detector chain
 I18nServiceProvider        wires the graph from I18nConfiguration
 ```
 
@@ -31,9 +32,10 @@ src/
 │   └── Plural/    ( 1)
 ├── Enum/          ( 3)
 ├── Event/         ( 4)
-├── Exception/     ( 9)
-├── Integration/   ( 3)
-├── Provider/      ( 1)
+├── Exception/     (23)
+├── Integration/   ( 4)
+│   └── Console/   ( 1)
+├── Provider/      ( 2)
 └── ValueObject/   ( 5)
 ```
 
@@ -60,12 +62,15 @@ src/
 | [ADR-I18N-009](adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: One Rule per Named Constructor, Typed Failure Data, a Translate Lane |
 | [ADR-I18N-010](adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One Class per Failure, an Interface per Block, Names of the Domain |
 | [ADR-I18N-011](adr/ADR-I18N-011-the-http-edge.md) | The HTTP Edge: a PSR-15 Middleware for the Localization Slot |
+| [ADR-I18N-012](adr/ADR-I18N-012-coverage-command-and-recipe.md) | `i18n:coverage` for kariricode/console and a Recipe for `kcli add` |
 
 ## Quality
 
 | Document | Description |
 |---|---|
+| [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 6.3.0 against Specification 4.11.0 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 5.1.0 against Specification 4.8.1 |
+| [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Measured record against Specification 4.6.0 |
 | [QD-V433](quality/QD-V433-COMPLIANCE.md) | Measured KaririCode Spec V4.3.3 / ARFA 1.3 conformance record |
 | [Security](../SECURITY.md) | Threat model, ASVS 5.0 controls, supply chain |
 | [Competitive analysis](COMPETITIVE-ANALYSIS.md) | Symfony Translation, Laravel, ICU/CLDR, gettext |

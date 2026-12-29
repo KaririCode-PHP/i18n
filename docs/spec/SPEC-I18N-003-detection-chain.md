@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Status:** Approved
 **Date:** 2026-03-08  
-**Revised:** 2026-12-18 (6.1.0: §7, the HTTP edge)
+**Revised:** 2026-12-18 (6.1.0: §7, the HTTP edge), 2026-12-28 (6.3.0: `request_uri` in §2, weights in §5)
 
 ---
 
@@ -28,6 +28,7 @@ For HTTP requests, `Integration\LocaleMiddleware` (§7) populates `path`,
 | Key | Type | Source |
 |---|---|---|
 | `path` | `string` | Request URI path |
+| `request_uri` | `string` | Request target, read when there is no `path`: `/pt-BR/list` or `/pt-BR?page=2` |
 | `query` | `array<string, string>` | Query parameters |
 | `headers` | `array<string, string>` | HTTP headers (lowercase keys) |
 | `accept_language` | `string` | `Accept-Language` header value |
@@ -83,7 +84,9 @@ The chain short-circuits on the first non-null result.
 
 > **4.0.1:** the header name is matched case-insensitively; PSR-7 maps (`name => list<string>`) are accepted and multiple lines are joined with `,` (RFC 9110 §5.3). A match through subtag pruning (`pt-BR` → `pt`) counts as a match.
 
-1. Parse `Accept-Language` header into weighted locale list.
+1. Parse `Accept-Language` header into weighted locale list. The name of the weight
+   has no case (`Q=0.5`), and an entry with weight 0 is dropped: it is not
+   acceptable to the client (RFC 9110 §12.4.2).
 2. Sort by q-factor descending (stable sort preserves order for equal q).
 3. For each candidate, attempt exact match against supported locales.
 4. If no exact match, progressively prune subtags (`en-US` → `en`).
@@ -121,7 +124,9 @@ Localization slot (ADR-I18N-011). Per request it MUST:
    (RFC 9110 §8.5, §15.4.5);
 5. add `Accept-Language` to `Vary`, unless `Vary` lists it or is `*`
    (RFC 9110 §12.5.5); an application whose chain reads no Accept-Language
-   turns this off with `vary: false`.
+   turns this off with `vary: false`. `Vary` never names the cookie: an
+   application whose chain reads one marks the response private or adds
+   `Cookie` itself.
 
 A failure thrown past the middleware reaches the error boundary
 unlabelled. The HTTP types stay in `Integration`: the core and the

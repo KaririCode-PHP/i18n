@@ -21,7 +21,18 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $chain->add(new DefaultDetector(Locale::of('en')));
+ * ```php
+ * use KaririCode\I18n\Core\Detector\DefaultDetector;
+ * use KaririCode\I18n\Core\Detector\DetectorChain;
+ * use KaririCode\I18n\Core\Detector\UrlDetector;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $chain = new DetectorChain()
+ *     ->add(new UrlDetector(['pt-BR']))
+ *     ->add(new DefaultDetector(Locale::of('en')));
+ *
+ * assert($chain->detect(['path' => '/orders'])?->tag === 'en');
+ * ```
  *
  * References: SPEC-I18N-003; Spec V4.3.3 §5. ARFA 1.3 P4: ignores the
  * context's transport.

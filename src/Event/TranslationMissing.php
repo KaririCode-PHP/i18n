@@ -24,11 +24,21 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $listener = static function (object $event) use ($logger): void {
- *         if ($event instanceof TranslationMissing) {
- *             $logger->notice('missing translation', ['key' => $event->key]);
- *         }
- *     };
+ * ```php
+ * use KaririCode\I18n\Event\TranslationMissing;
+ * use KaririCode\I18n\Provider\I18nServiceProvider;
+ *
+ * $missing = [];
+ * $listener = static function (object $event) use (&$missing): void {
+ *     if ($event instanceof TranslationMissing) {
+ *         $missing[] = $event->key;
+ *     }
+ * };
+ * $provider = I18nServiceProvider::create(['event_listeners' => [$listener]]);
+ * $provider->translator()->trans('checkout.title');
+ *
+ * assert($missing === ['checkout.title']);
+ * ```
  *
  * References: ADR-I18N-006; Spec V4.3.3 §5. ARFA 1.3 P5: observability
  * events.

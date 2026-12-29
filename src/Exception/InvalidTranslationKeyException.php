@@ -25,11 +25,18 @@ namespace KaririCode\I18n\Exception;
  *
  * Example:
  *
- *     try {
- *         $key = TranslationKey::of($input);
- *     } catch (InvalidTranslationKeyException $e) {
- *         $e->errorCode; // I18nCode::EmptyTranslationKey, …TooLong or …TooDeep
- *     }
+ * ```php
+ * use KaririCode\I18n\Exception\I18nCode;
+ * use KaririCode\I18n\Exception\InvalidTranslationKeyException;
+ * use KaririCode\I18n\ValueObject\TranslationKey;
+ *
+ * try {
+ *     TranslationKey::of(str_repeat('k', 300));
+ * } catch (InvalidTranslationKeyException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->errorCode === I18nCode::TranslationKeyTooLong);
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-010; Spec V4.3.3 §8.4.
  *

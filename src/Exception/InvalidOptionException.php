@@ -23,8 +23,19 @@ use KaririCode\Exception\ConfigurationException as ConfigurationBase;
  *
  * Side effects: none.
  *
- * Example: `I18nConfiguration::fromConfig(['default_locale' => 42])` throws
- * notANonEmptyString('default_locale', 42).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\I18n\Configuration\I18nConfiguration;
+ * use KaririCode\I18n\Exception\InvalidOptionException;
+ *
+ * try {
+ *     I18nConfiguration::fromConfig(['default_locale' => 42]);
+ * } catch (InvalidOptionException $refused) {
+ * }
+ *
+ * assert(isset($refused) && $refused->option === 'default_locale' && $refused->givenType === 'int');
+ * ```
  *
  * References: ADR-I18N-008, ADR-I18N-009, ADR-I18N-010; Spec V4.3.3 §8.4
  * (Configuration family).

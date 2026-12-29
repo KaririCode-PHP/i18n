@@ -34,10 +34,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $configuration = I18nConfiguration::fromConfig([
- *         'default_locale' => 'en',
- *         'supported_locales' => ['en', 'pt-BR'],
- *     ]);
+ * ```php
+ * use KaririCode\I18n\Configuration\I18nConfiguration;
+ *
+ * $configuration = I18nConfiguration::fromConfig([
+ *     'default_locale' => 'en',
+ *     'supported_locales' => ['en', 'pt_br'],
+ * ]);
+ *
+ * assert($configuration->supportedLocales[1]->tag === 'pt-BR');
+ * assert($configuration->defaultDomain === 'messages' && $configuration->cookieName === 'locale');
+ * ```
  *
  * References: ADR-I18N-005, ADR-I18N-008; Spec V4.3.3 §5.2 (validated
  * construction), §8. ARFA 1.3 P1: an immutable value.

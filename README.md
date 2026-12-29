@@ -6,20 +6,23 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Translation with ICU MessageFormat, CLDR plural rules, locale negotiation and PHP, JSON, XLIFF and gettext catalogs.
 
-ICU MessageFormat · pure PHP CLDR plural rules · RFC 5646 locales · XLIFF 2.0 ·
-GNU gettext · RTL detection · a coverage auditor · interface-only dependencies.
+An application that serves people in several languages has to choose the
+language of each request, find the message, apply the plural rules of that
+language and notice which translations are still missing. This library does the
+four. Use it to publish a site in several languages, send e-mail and
+notifications in the language of the recipient, take XLIFF or gettext files back
+from translators, and fail a build when a locale is incomplete.
 
-**ARFA 1.3:** Level 1 (structural) — P1 immutable locales, catalogs and
-translators, P4 detection over a plain context bag, P5 events, statistics and
-coverage reports. **KaririCode Spec:** 4.8.1, measured by the gates in
-[Development](#development).
+It works in any PHP 8.4 project, without a framework or a running service.
+ext-intl is optional: plurals and choices work without it.
 
 ## Contents
 
+- [Overview](#overview)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -31,6 +34,7 @@ coverage reports. **KaririCode Spec:** 4.8.1, measured by the gates in
 - [Locale detection](#locale-detection)
 - [Fallback chain](#fallback-chain)
 - [Coverage auditor](#coverage-auditor)
+- [From the console](#from-the-console)
 - [Limits](#limits)
 - [Ecosystem](#ecosystem)
 - [Errors](#errors)
@@ -43,25 +47,110 @@ coverage reports. **KaririCode Spec:** 4.8.1, measured by the gates in
 - [Changelog](#changelog)
 - [License](#license)
 
+## Overview
+
+Messages live in catalogs, one per locale and domain (`messages`,
+`validators`…). `I18nServiceProvider` takes one configuration array and builds
+the translator, the locale detection and the coverage auditor over them. A
+translator is bound to one locale: `withLocale()` returns another translator, so
+two requests in one long-running worker never change the language of each other.
+A catalog file is read when a message first needs it.
+
+| You want to | Use | See |
+|---|---|---|
+| show an interface in the language of the visitor | the detector chain, or `LocaleMiddleware` in a PSR-15 application | [Locale detection](#locale-detection) |
+| write "1 item" and "5 items" correctly in Russian or Arabic | ICU plural messages with `transChoice()` | [Formatters](#formatters) |
+| send an e-mail or run a job in the language of its recipient | `withLocale()` | [Usage](#using-application-files) |
+| exchange files with translators | XLIFF or gettext catalogs | [Translation loaders](#translation-loaders) |
+| show a language before it is fully translated | the fallback chain and its events | [Fallback chain](#fallback-chain) |
+| stop a release with missing translations | `CoverageReport::passes()`, or `i18n:coverage` | [Coverage auditor](#coverage-auditor) |
+| lay out a page from right to left | `Locale::textDirection()` | [Locale value object](#locale-value-object) |
+
+**Boundaries.** The application writes the messages, stores the preference of
+each user, passes the detected locale to the translator and escapes the
+translated text for HTML. The library does not translate text by machine and
+does not extract keys from source code. Declaring the routes that carry a
+language prefix is the work of the router, such as
+[`kariricode/router`](https://github.com/KaririCode-PHP/router).
+
 ## Features
 
-- **RFC 5646 / BCP-47 Locale** — canonical value object; POSIX normalisation; RTL auto-detection for Arabic, Hebrew, Farsi, Urdu and more
-- **ICU MessageFormat** — `{count, plural, one {# item} other {# items}}`; the **plural/select** sub-grammar works with *or without* ext-intl (pure-PHP `CldrMessageFormatter`). With ext-intl, the full grammar (selectordinal/number/date/spellout) is available
-- **Pure PHP CLDR Plural Engine** — 43 CLDR 47 locale rules (incl. `pt-PT`), zero ext-intl; a parity suite compares them with ext-intl (0 mismatches on 11,911 (locale, number) pairs with ICU 77.1 in the review)
-- **Five loader formats** — PHP array (OPcache), JSON, XLIFF 1.2/2.0, GNU Gettext (.po), in-memory array
-- **RFC 4647 locale negotiation** — Accept-Language header parsing with progressive subtag pruning
-- **Priority-ordered detection chain** — URL → Accept-Language → Cookie → default
-- **Fallback chain** — region → language → application default, with custom chain overrides
-- **Coverage auditor** — missing/extra/empty-value gap analysis; CI-friendly `passes($threshold)`
-- **PSR-16 cache adapter** — `CacheBridge` for Redis/APCu via kariricode/cache
-- **PSR-14 event dispatch** — `TranslationMissing`, `FallbackTriggered`, `CatalogLoaded`
-- **Interface-only dependencies** — `psr/simple-cache`, `psr/event-dispatcher`, `kariricode/contract` and `kariricode/exception` (the exception bases); ext-intl and a concrete event dispatcher are optional
+**Messages**
+
+| Message syntax | Without ext-intl | With ext-intl |
+|---|---|---|
+| `{name}` placeholders | yes | yes |
+| `:name` placeholders, in messages without ICU syntax | yes | yes |
+| ICU `plural` and `select`, nested | yes, 43 locale rules ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)) | yes, the ICU data |
+| ICU `selectordinal`, `number`, `date`, `time`, `spellout` | no | yes |
+
+- **Formatter choice.** The default chain picks the formatter from the message
+  and the extension; a class that implements `Formatter` adds another syntax.
+  [Formatters](#formatters)
+- **Plural rules on their own.** Ask for the CLDR cardinal category of a number
+  in a locale. [Plural rules](#plural-rules)
+- **Domains.** Separate catalogs for validation, e-mail or a module, chosen per
+  call or with `withDomain()`. [Usage](#using-application-files)
+
+**Catalogs**
+
+| Format | Files | Notes |
+|---|---|---|
+| PHP array | `.php` | compiled by OPcache; the file is executed, so never load an upload |
+| JSON | `.json` | flat or nested keys |
+| XLIFF 1.2 and 2.x | `.xlf`, `.xliff` | needs ext-simplexml and ext-dom; a unit without a target gives its source text |
+| gettext | `.po` | no ext-gettext; `.mo` files are not read |
+| Array in memory | none | catalogs that come from a database or an API; also for tests |
+
+A class that implements `Loader` adds a source of your own.
+[Translation loaders](#translation-loaders)
+
+**Locales**
+
+- **Locale tags.** One value object that accepts `pt-BR` and `pt_BR`, rejects
+  malformed tags and knows the writing direction.
+  [Locale value object](#locale-value-object)
+- **Detection.** URL path or query parameter, then `Accept-Language`, then a
+  cookie, then the default; build another chain, or write a detector, to change
+  that. Detectors read a plain array, so they also serve commands and queue jobs.
+  [Locale detection](#locale-detection)
+- **Negotiation.** RFC 4647 Lookup between what the client accepts and what the
+  application supports. [Locale detection](#locale-detection)
+
+**Missing translations**
+
+- **Fallback.** `pt-BR`, then `pt`, then the application default, or a chain of
+  your own per locale. [Fallback chain](#fallback-chain)
+- **Policy.** When no locale has the key: return the key, return an empty
+  string, throw, or return the key and raise an event (the default).
+  [Fallback chain](#when-no-locale-has-the-key)
+- **Coverage.** Missing, empty and extra keys of each locale against a reference
+  locale, with a percentage and a threshold. [Coverage auditor](#coverage-auditor)
+- **Key markers.** The `Translatable` and `TranslationDomain` attributes mark
+  the properties and classes that hold keys, for a tool of yours; the library
+  itself does not read them. [Reference](src/Attribute)
+
+**Integrations**
+
+- **PSR-15**: a middleware that puts the locale on the request and sets
+  `Content-Language` and `Vary`. [In the HTTP pipeline](#in-the-http-pipeline)
+- **PSR-16**: share parsed catalogs between workers, through any PSR-16 cache,
+  such as `kariricode/cache`. Without a shared cache, they stay in process
+  memory. [Ecosystem](#ecosystem)
+- **PSR-14**: events for a loaded catalog, a fallback and a missing key.
+  [Ecosystem](#ecosystem)
+- **Containers and the console**: a service provider for the containers of
+  `kariricode/contract`, and `i18n:coverage` for `kariricode/console`.
+  [From the console](#from-the-console)
+- **KaririCode applications**: `kcli add i18n` writes the configuration and
+  sample catalogs; a `kariricode/configurator` section builds the translator.
+  [From kariricode/configurator](#from-kariricodeconfigurator)
 
 ## Requirements
 
 - PHP ^8.4
 - [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
-- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.0.2
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^3.0
 - [psr/event-dispatcher](https://packagist.org/packages/psr/event-dispatcher)
   ^1.0
 - [psr/simple-cache](https://packagist.org/packages/psr/simple-cache) ^3.0
@@ -78,11 +167,11 @@ composer require kariricode/i18n
 | Requirement | Needed by |
 |---|---|
 | PHP >= 8.4 | everything |
-| `kariricode/contract` ^2.11, `kariricode/exception` ^2.0.2 | the exception families and `I18nCode` |
+| `kariricode/contract` ^2.11, `kariricode/exception` ^3.0 | the exception families and `I18nCode`; the container provider |
 | `psr/event-dispatcher` ^1.0 | `EventDispatcherBridge` |
 | `psr/simple-cache` ^3.0 | `CacheBridge` |
 | ext-intl (optional) | `IcuFormatter`: selectordinal, number, date and spellout |
-| ext-simplexml (bundled) | `XliffLoader` |
+| ext-simplexml and ext-dom (bundled) | `XliffLoader` |
 
 For full ICU MessageFormat support:
 
@@ -92,6 +181,43 @@ extension=intl
 ```
 
 ## Usage
+
+Save this as `demo.php` beside `composer.json` and run `php demo.php`: it
+prints `Welcome, Alice!`. The example creates its own temporary JSON catalog and
+removes it afterward.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use KaririCode\I18n\Provider\I18nServiceProvider;
+
+$catalog = sys_get_temp_dir() . '/messages-' . bin2hex(random_bytes(8)) . '.json';
+try {
+    file_put_contents($catalog, json_encode([
+        'welcome' => 'Welcome, {name}!',
+        'items' => '{count, plural, one {# item} other {# items}}',
+    ], JSON_THROW_ON_ERROR));
+
+    $translator = I18nServiceProvider::create([
+        'default_locale' => 'en',
+        'supported_locales' => ['en'],
+        'translation_paths' => ['en' => ['messages' => $catalog]],
+    ])->translator();
+
+    $message = $translator->trans('welcome', ['name' => 'Alice']);
+    assert($message === 'Welcome, Alice!');
+    assert($translator->transChoice('items', 3) === '3 items');
+    echo $message, PHP_EOL;
+} finally {
+    unlink($catalog);
+}
+```
+
+### Using application files
 
 ```php
 // illustrative — reads files of your application
@@ -113,7 +239,7 @@ $translator = $provider->translator();
 echo $translator->trans('app.welcome', ['name' => 'Alice']);
 // → "Welcome, Alice!"
 
-// Locale switch (returns new instance — ARFA 1.3 P1)
+// Another locale: a new translator; the first one keeps its own
 $ptTranslator = $translator->withLocale(Locale::of('pt-BR'));
 echo $ptTranslator->trans('app.welcome', ['name' => 'Alice']);
 // → "Bem-vindo, Alice!"
@@ -127,6 +253,11 @@ $validatorTranslator = $translator->withDomain('validators');
 echo $validatorTranslator->trans('required', ['field' => 'email']);
 // → "email is required."
 ```
+
+A locale without files of its own in a domain reads those of the nearest locale
+that has them: `zh-Hant-TW` reads `zh-Hant`, else `zh`; `pt-PT` reads `pt`. All
+the variants of a language share that one catalog. The text is still formatted
+for the locale that was asked for, so `pt-PT` keeps its own plural rule.
 
 ### From kariricode/configurator
 
@@ -157,7 +288,8 @@ $locale->isRtl();         // false
 $locale->languageOnly();  // Locale("pt")
 $locale->textDirection()->htmlAttribute(); // "ltr" | "rtl"
 
-// RTL locales: ar, he, fa, ur, ps, yi, dv, ha, ku, sd
+// Right to left by language: ar, ckb, dv, fa, he, ks, lrc, mzn, nqo, ps, sd, syr, ug, ur, yi
+// A script subtag decides first: Locale::of('ku-Arab') is right to left, 'ku' is not
 Locale::of('ar')->isRtl(); // true
 ```
 
@@ -182,7 +314,11 @@ return [
 }
 ```
 
-### XLIFF 2.0 (professional translation workflow)
+### XLIFF 2.0
+
+The exchange format of translation tools. A unit that has no `<target>` yet
+answers with its source text. A file with a document type declaration
+(`<!DOCTYPE …>`) throws `UnparseableCatalogException`: XLIFF needs none, so remove it.
 
 ```xml
 <xliff version="2.0" srcLang="en" trgLang="pt-BR">
@@ -208,6 +344,12 @@ msgid_plural "%d items"
 msgstr[0] "%d item"
 msgstr[1] "%d itens"
 ```
+
+The key is the `msgid`. The plural forms are stored under `%d item[0]` and
+`%d item[1]`: `transChoice()` does not choose between them and does not replace
+`%d` (see [Limits](#limits)). For a plural, write an ICU message in `msgstr`.
+As with `msgfmt`, an entry marked `fuzzy` or without a translation is skipped, and
+the fallback chain gives the text.
 
 ### Custom loader
 
@@ -241,7 +383,8 @@ $translator->trans('greeting', ['name' => 'Alice', 'count' => 5]);
 
 The plural/select sub-grammar is handled in pure PHP by `CldrMessageFormatter`, so these
 work whether or not ext-intl is installed. With ext-intl, `IcuFormatter` additionally
-supports `selectordinal`, `number`, `date`, and `spellout` skeletons.
+supports `selectordinal`, `number`, `date`, and `spellout` skeletons. Inside a plural,
+write the count as `#` or `{count, number}`: ext-intl refuses a plain `{count}` there.
 
 ```php
 // illustrative — $translator comes from your application or an earlier example
@@ -304,9 +447,9 @@ $locale = $chain->detect($context); // → Locale("pt-BR") — URL wins
 `Integration\LocaleMiddleware` runs the chain for each request, in the
 framework's Localization slot: it builds the context bag from the request
 (headers, path, query, cookies), puts the `Locale` on the `locale`
-attribute, and labels the response with `Content-Language` and
-`Vary: Accept-Language`, so a cache keeps one copy per language
-([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
+attribute (pass it to `withLocale()`), and labels the response with `Content-Language` and
+`Vary: Accept-Language`, so a cache keeps apart the languages that this header
+chose ([ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md)):
 
 ```php
 use KaririCode\I18n\Core\Detector\{DefaultDetector, DetectorChain, HeaderDetector};
@@ -343,7 +486,9 @@ echo $response->getHeaderLine('Vary'), "\n";              // Accept-Language
 
 A `Content-Language` the handler set is kept; 204 and 304 get none, and
 the 304 keeps the Vary. With a chain that reads no Accept-Language, pass
-`vary: false`.
+`vary: false`. `Vary` does not name the cookie: when the chain reads one, as the
+provider's does, mark the page `Cache-Control: private` or add `Cookie` to its
+`Vary`, or a shared cache gives the language of one visitor to another.
 
 ## Fallback chain
 
@@ -361,6 +506,21 @@ $fallback->fallbacksFor(Locale::of('pt-BR'));
 // Custom chain for Norwegian Bokmål:
 $fallback->addCustomChain('nb', [Locale::of('no'), Locale::of('da'), Locale::of('en')]);
 ```
+
+### When no locale has the key
+
+The `fallback_mode` option decides what the caller gets after the whole chain
+was tried ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)):
+
+| `FallbackMode` | Result | `TranslationMissing` event |
+|---|---|---|
+| `ReturnKeyAndDispatchEvent` (default) | the key | yes |
+| `ReturnKey`, `UseFallbackLocale` | the key | no |
+| `ReturnEmpty` | an empty string | no |
+| `ThrowException` | `TranslationNotFoundException` | yes |
+
+The chain runs in every mode. A message found in a fallback locale raises
+`FallbackTriggered`.
 
 ## Coverage auditor
 
@@ -399,26 +559,47 @@ php bin/console i18n:coverage --reference=en --domain=messages --min=100
 #   pass  [pt-BR/en] messages: 100.00% coverage — 0 missing, 0 empty, 0 extra
 ```
 
-A locale under `--min` lists its missing keys and the command exits 1.
-Elsewhere, register `TranslationServiceProvider` with a configured
-`I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
+A locale under `--min` lists its missing and empty keys, and the command exits 1. It
+also exits 1 when the reference locale has no key in the domain, such as a misspelled
+`--domain`. When `supported_locales` has no other locale, nothing is compared: the
+command says so and exits 0.
+Elsewhere, install `kariricode/console` ^7.1 and register `TranslationServiceProvider`
+with a configured `I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md)).
 
 ## Limits
 
 - The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
-- Every public API takes a `Locale`, not a string: build one with `Locale::of()` ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
+- Without ext-intl, `number`, `date`, `time`, `spellout` and `selectordinal` do not work: outside a plural or select the pattern comes back as written, and inside one a number gets no locale formatting. A message with more than 20 `plural` or `select` arguments inside one another throws `InvalidIcuPatternException`. A language without a rule in the table uses the `other` form for every number ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
+- With ext-intl, an argument has one type in the whole message: `{count, plural, other {{count} items}}` works without the extension and throws `InvalidIcuPatternException` with it (`$intlCode` 65804). Inside a plural, write `#` or `{count, number}` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
+- The plural forms of a gettext entry are not selected by `transChoice()`, `msgctxt` is not part of the key and `.mo` files are not read ([SPEC-I18N-002](docs/spec/SPEC-I18N-002-loader-formats.md)).
+- A message that comes from a fallback locale is formatted with the plural rules of the locale that was asked for, so an English text shown to a Russian reader can say "21 item" ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)).
+- The translated text is not escaped, and a missing key comes back as text, with the parameters filled in: escape the output, and never use request data as a key ([SECURITY.md](SECURITY.md#threat-model)).
+- Coverage compares keys, not texts. An XLIFF unit without a target counts as translated, because its source text is used. An empty `<target/>`, like an empty text in a JSON or PHP catalog, counts as empty, and `trans()` returns the empty text without a fallback. When the reference locale has no key in the domain there is nothing to compare: `CoverageReport` says 100%, so check `totalReferenceKeys`; `i18n:coverage` fails ([SPEC-I18N-001](docs/spec/SPEC-I18N-001-coverage-auditor.md)).
+- The default detection reads `Accept-Language` before the cookie, so a language saved in a cookie does not win over a browser that sends a supported one. Put the saved choice in the URL, or build a chain without `HeaderDetector` or with a detector of your own ([SPEC-I18N-003](docs/spec/SPEC-I18N-003-detection-chain.md)).
+- A long-running worker keeps the catalogs it has loaded; after a change to the files, invalidate the shared cache and restart the worker ([ADR-I18N-003](docs/adr/ADR-I18N-003-cache-strategy.md)).
+- Most methods take a `Locale`, built with `Locale::of()`; the optional `locale` argument of `trans()`, `transChoice()` and `has()` is a string tag, and it is not checked against the supported locales ([ADR-I18N-001](docs/adr/ADR-I18N-001-locale-value-object.md)).
 
 ## Ecosystem
 
-### PSR-16 Cache (kariricode/cache)
+### PSR-16 cache
+
+Any PSR-16 cache serves: the keys, such as `i18n.pt_BR.messages`, have only the
+characters and the length that the standard guarantees. After a change to the
+files of a locale, `invalidateLocale()` makes its stored catalogs misses in every
+domain, for all the processes that share the cache; the variants that read those
+files, such as `pt-PT` for `pt`, are included. A failing cache is a miss and
+reports no error.
 
 ```php
 // illustrative — $psrCache comes from your application or an earlier example
 use KaririCode\I18n\Integration\CacheBridge;
 use KaririCode\I18n\Provider\I18nServiceProvider;
+use KaririCode\I18n\ValueObject\Locale;
 
 $cache = new CacheBridge($psrCache, defaultTtl: 3600);
 $provider = I18nServiceProvider::create($config, $cache);
+
+$cache->invalidateLocale(Locale::of('pt-BR'));
 
 // Catalogs are stored as plain arrays and validated again on read; nothing
 // is unserialized. Entries that do not match are misses (ADR-I18N-003).
@@ -463,11 +644,11 @@ block implement its interface, so one `catch` takes them all (ADR-I18N-010).
 | 9100 | `MalformedLocaleTagException` | `InvalidLocaleException` | Validation | Malformed BCP-47 tag (the tag is in `$tag`, not the message) |
 | 9101 | `UnsupportedLocaleException` | `InvalidLocaleException` | Validation | Locale not supported |
 | 9110 | `CatalogNotFoundException` | — | NotFound | Catalog file not found |
-| 9111 | `UnparseableCatalogException` | `LoaderException` | Configuration | Catalog does not parse |
+| 9111 | `UnparseableCatalogException` | `LoaderException` | Configuration | Catalog does not parse, or an XLIFF file declares a document type |
 | 9113 | `InvalidCatalogStructureException` | `LoaderException` | Configuration | Catalog is not a message map |
 | 9114 | `LoaderNotFoundException` | `LoaderException` | Configuration | No loader supports the resource |
 | 9115 | `InvalidCatalogMessageException` | `LoaderException` | Configuration | A message is not text |
-| 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse |
+| 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse, or without ext-intl nests more than 20 `plural` or `select` arguments |
 | 9122 | `IntlExtensionMissingException` | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
 | 9123 | `FormatterNotFoundException` | `FormatterException` | Configuration | No formatter supports the template |
 | 9130 | `TranslationNotFoundException` | — | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
@@ -481,11 +662,13 @@ Retired codes (never thrown, not reused): 9102, 9112, 9121, 9131, 9132.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+
+The records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | I18N 9100–9199 |
@@ -504,24 +687,29 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 79 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
+The public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). A member to be removed is deprecated first, in a minor release, and goes in the next major ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) lists what 6.0.0 removed and renamed). Message texts, performance and cache or serialized formats are not part of the promise.
+
+6.3.0 makes two exceptions, both for security: `XliffLoader` refuses a file with a document type declaration (`<!DOCTYPE …>`), and without ext-intl a message with more than 20 `plural` or `select` arguments inside one another is refused ([ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md)).
 
 ## Development
 
-The toolchain comes from `devkit.php` through
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-I18N-007):
+The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
+(`kcode`), which installs the versions that `devkit.php` pins
+([ADR-I18N-007](docs/adr/ADR-I18N-007-toolchain-through-kcode.md)). Install once
+the `kcode` release that [ci.yml](.github/workflows/ci.yml) pins by version and
+SHA-256, then:
 
 ```bash
 composer install     # the runtime, from composer.lock
 kcode init           # the pinned toolchain, into .kcode/
 composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
-composer security    # validate, audit of both locks, secret scan
+composer security    # validate, audit of both locks, secret scan, the fail-closed tests
 composer perf-cachegrind  # the instructions of a translation, where Valgrind is installed (ADR-I18N-009)
 ```
 
-Results are in [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md);
 CI runs the same gates on PHP 8.4, and the suites on PHP 8.5 with the
-lowest dependencies, both with ext-intl so the ICU parity suites run.
+lowest dependencies, both with ext-intl so the ICU parity suites run. The
+values each gate measured are in the [quality records](docs/quality).
 Security: [SECURITY.md](SECURITY.md). Contributing:
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -542,6 +730,7 @@ Full index: [docs/README.md](docs/README.md)
 | [ADR-I18N-009](docs/adr/ADR-I18N-009-specification-4.8.1-failures-and-a-translate-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a translate lane |
 | [ADR-I18N-010](docs/adr/ADR-I18N-010-one-class-per-failure-and-names-of-the-domain.md) | One class per failure, an interface per block, names of the domain |
 | [ADR-I18N-011](docs/adr/ADR-I18N-011-the-http-edge.md) | The HTTP edge: a PSR-15 middleware for the Localization slot |
+| [ADR-I18N-012](docs/adr/ADR-I18N-012-coverage-command-and-recipe.md) | The `i18n:coverage` command and the recipe for `kcli add` |
 
 ## Security
 

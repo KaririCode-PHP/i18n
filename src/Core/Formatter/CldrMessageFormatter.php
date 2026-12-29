@@ -15,8 +15,9 @@ use KaririCode\I18n\ValueObject\Locale;
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Renders ICU MessageFormat plural and select patterns without ext-intl,
- * so the same catalog gives the same text with or without the extension:
+ * Renders ICU MessageFormat plural and select patterns without ext-intl. In
+ * the languages of CldrPluralEngine, a plural or select that IcuFormatter
+ * accepts gives the same text here, with plain digits:
  *
  *   {count, plural, one {# item} other {# items}}
  *   {count, plural, offset:1 =0 {nobody} one {# other} other {# others}}
@@ -30,10 +31,13 @@ use KaririCode\I18n\ValueObject\Locale;
  * missing argument renders as "{name}"; numeric strings count as numbers,
  * other plural values as 0; plural and select need an "other" branch.
  * Numbers render as plain digits ("1000", "1.5", at most three fraction
- * digits): locale grouping and decimal symbols need ICU data. selectordinal
- * needs ordinal rules: supports() declines it and format() rejects it.
+ * digits), and a typed argument such as {d, date} as its plain value: the
+ * formats of a locale need ICU data. selectordinal needs ordinal rules:
+ * supports() declines it and format() rejects it.
  *
- * Preconditions: format() receives templates supports() accepts.
+ * Preconditions: format() receives templates supports() accepts, with at
+ * most 20 plural or select arguments inside one another; a deeper template
+ * raises FormatterException (9120). ext-intl has no such limit.
  *
  * Thread-safety: holds only its plural rule; each call parses with its own
  * IcuMessageRenderer.
@@ -42,8 +46,17 @@ use KaririCode\I18n\ValueObject\Locale;
  *
  * Example:
  *
- *     $formatter = new CldrMessageFormatter(new CldrPluralEngine());
- *     $text = $formatter->format('{n, plural, one {# file} other {# files}}', ['n' => 2], Locale::of('en'));
+ * ```php
+ * use KaririCode\I18n\Core\Formatter\CldrMessageFormatter;
+ * use KaririCode\I18n\Core\Plural\CldrPluralEngine;
+ * use KaririCode\I18n\ValueObject\Locale;
+ *
+ * $formatter = new CldrMessageFormatter(new CldrPluralEngine());
+ * $pattern = '{n, plural, =0 {no files} one {# file} other {# files}}';
+ *
+ * assert($formatter->format($pattern, ['n' => 0], Locale::of('en')) === 'no files');
+ * assert($formatter->format($pattern, ['n' => 2], Locale::of('en')) === '2 files');
+ * ```
  *
  * References: ADR-I18N-004; Spec V4.3.3 §5. ARFA 1.3 P4: no dependency on
  * ext-intl or transport.

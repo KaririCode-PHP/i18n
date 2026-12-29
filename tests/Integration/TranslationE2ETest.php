@@ -234,6 +234,22 @@ final class TranslationE2ETest extends TestCase
         self::assertSame('You have 3 items.', $result);
     }
 
+    #[Test]
+    public function transChoiceFillsTheNumberedArguments(): void
+    {
+        $translator = $this->buildTranslator($this->enLocale);
+
+        self::assertSame('3 files of Ana', $translator->transChoice('{count} files of {1}', 3, [1 => 'Ana']));
+    }
+
+    #[Test]
+    public function transChoiceCountsWithItsOwnCount(): void
+    {
+        $translator = $this->buildTranslator($this->enLocale);
+
+        self::assertSame('You have 3 items.', $translator->transChoice('app.items', 3, ['count' => 1]));
+    }
+
     // ── Cache ────────────────────────────────────────────────────────────
 
     #[Test]

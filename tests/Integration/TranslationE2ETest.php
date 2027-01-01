@@ -6,16 +6,18 @@ namespace KaririCode\I18n\Tests\Integration;
 
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
+use KaririCode\I18n\Core\Formatter\ChainFormatter;
+use KaririCode\I18n\Core\Formatter\SimpleFormatter;
+use KaririCode\I18n\Core\Loader\ArrayLoader;
+use KaririCode\I18n\Core\Loader\GetTextLoader;
 use KaririCode\I18n\Core\LocaleContext;
+use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Core\MessageTranslator;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\FallbackTriggered;
 use KaririCode\I18n\Event\TranslationMissing;
 use KaririCode\I18n\Exception\TranslationNotFoundException;
-use KaririCode\I18n\Core\Formatter\ChainFormatter;
-use KaririCode\I18n\Core\Formatter\SimpleFormatter;
-use KaririCode\I18n\Core\Loader\ArrayLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -264,5 +266,71 @@ final class TranslationE2ETest extends TestCase
 
         // No exception = double access works correctly
         $this->addToAssertionCount(1);
+    }
+
+    /** An English text was formatted with the Russian rule: "21 item". */
+    #[Test]
+    public function aFallbackTextIsFormattedWithThePluralRuleOfItsOwnLanguage(): void
+    {
+        $translator = $this->russianReader(['ru' => "msgid \"a\"\nmsgstr \"b\"\n"], ['items' => '{count, plural, one {# item} other {# items}}']);
+
+        self::assertSame(['21 items', '1 item', '5 items'], array_map(static fn(int $count): string => $translator->transChoice('items', $count), [21, 1, 5]));
+        self::assertSame('21 items', $translator->trans('items', ['count' => 21]));
+    }
+
+    #[Test]
+    public function transChoiceChoosesTheFormOfAGettextEntryByTheRuleOfItsFile(): void
+    {
+        $po = <<<'PO'
+            msgid ""
+            msgstr ""
+            "Language: ru\n"
+            "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 "
+            "&& (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+            msgid "{count} file"
+            msgid_plural "{count} files"
+            msgstr[0] "{count} файл"
+            msgstr[1] "{count} файла"
+            msgstr[2] "{count} файлов"
+
+            msgctxt "printf"
+            msgid "%d file"
+            msgid_plural "%d files"
+            msgstr[0] "%d файл"
+            msgstr[1] "%d файла"
+            PO;
+        $translator = $this->russianReader(['ru' => $po], ['{count} page' => '{count} page']);
+
+        self::assertSame(
+            ['1 файл', '2 файла', '5 файлов', '11 файлов', '21 файл', '104 файла'],
+            array_map(static fn(int $count): string => $translator->transChoice('{count} file', $count), [1, 2, 5, 11, 21, 104]),
+        );
+        self::assertSame('%d файла', $translator->transChoice("printf\u{4}%d file", 3), 'the caller puts the number in with sprintf()');
+        self::assertSame('%d файл', $translator->transChoice("printf\u{4}%d file", 5), 'a form that the file lacks gives the first one');
+        self::assertSame('{count} файл', $translator->trans('{count} file'), 'trans() gives the first form, as before');
+        self::assertSame('7 page', $translator->transChoice('{count} page', 7));
+    }
+
+    /**
+     * @param array<string, string> $files  the text of a .po file, by locale
+     * @param array<string, string> $english the messages of the fallback locale
+     */
+    private function russianReader(array $files, array $english): MessageTranslator
+    {
+        $resolver = new MessageResolver(new GetTextLoader(), new InMemoryCatalogCache(), new FallbackChain($this->enLocale));
+
+        foreach ($files as $locale => $content) {
+            $file = (string) tempnam(sys_get_temp_dir(), 'i18n-') . '.po';
+            file_put_contents($file, $content);
+            $resolver->addPath($locale, 'messages', $file);
+            $resolver->catalog(Locale::of($locale), 'messages');
+            array_map(unlink(...), [$file, substr($file, 0, -3)]);
+        }
+
+        $resolver->addCatalog(new MessageCatalog($this->enLocale, 'messages', $english));
+        $russian = Locale::of('ru-RU');
+
+        return new MessageTranslator($resolver, ChainFormatter::create(), new LocaleContext($this->enLocale, [$this->enLocale, $russian], $this->enLocale))->withLocale($russian);
     }
 }

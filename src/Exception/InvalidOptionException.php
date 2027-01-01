@@ -126,4 +126,13 @@ final class InvalidOptionException extends ConfigurationBase implements Configur
 
         return $invalid;
     }
+
+    public static function varyNotFieldNames(mixed $given): self
+    {
+        $invalid = new self('Invalid i18n option "vary": expected true, false or a list of HTTP field names, got ' . get_debug_type($given));
+        $invalid->option = 'vary';
+        $invalid->givenType = get_debug_type($given);
+
+        return $invalid;
+    }
 }

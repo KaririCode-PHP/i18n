@@ -7,6 +7,7 @@ namespace KaririCode\I18n\Core;
 use KaririCode\I18n\Contract\Formatter;
 use KaririCode\I18n\Contract\Translator;
 use KaririCode\I18n\ValueObject\Locale;
+use KaririCode\I18n\ValueObject\ResolvedMessage;
 
 // ── Core: MessageTranslator ──────────────────────────────────────────
 // ARFA 1.3 P1 — immutable context binding: withLocale() and
@@ -15,7 +16,8 @@ use KaririCode\I18n\ValueObject\Locale;
 
 /**
  * The Translator: asks MessageResolver for the template and the formatter
- * for the text, with the plural count passed as the "count" parameter.
+ * for the text, with the plural count passed as the "count" parameter and
+ * the plural rule of the language that the template is written in.
  * withLocale() and withDomain() return new translators bound to another
  * locale or domain.
  *
@@ -80,19 +82,10 @@ final class MessageTranslator implements Translator
         ?string $domain = null,
         ?string $locale = null,
     ): string {
-        $resolvedLocale = $locale !== null
-            ? Locale::of($locale)
-            : $this->localeContext->current;
-
-        $resolvedDomain = $domain ?? $this->defaultDomain;
-
-        $template = $this->resolver->resolve(key: $key, locale: $resolvedLocale, domain: $resolvedDomain);
-
-        if ($parameters === [] || !$this->formatter->supports($template)) {
-            return $template;
-        }
-
-        return $this->formatter->format(template: $template, parameters: $parameters, locale: $resolvedLocale);
+        return $this->formatted(
+            $this->resolver->resolveMessage(key: $key, locale: $this->localeOr($locale), domain: $domain ?? $this->defaultDomain),
+            $parameters,
+        );
     }
 
     #[\Override]
@@ -103,25 +96,17 @@ final class MessageTranslator implements Translator
         ?string $domain = null,
         ?string $locale = null,
     ): string {
-        return $this->trans(
-            key: $key,
-            parameters: ['count' => $count] + $parameters,
-            domain: $domain,
-            locale: $locale,
+        return $this->formatted(
+            $this->resolver->resolveMessage(key: $key, locale: $this->localeOr($locale), domain: $domain ?? $this->defaultDomain, count: $count),
+            ['count' => $count] + $parameters,
         );
     }
 
     #[\Override]
     public function has(string $key, ?string $domain = null, ?string $locale = null): bool
     {
-        $resolvedLocale = $locale !== null
-            ? Locale::of($locale)
-            : $this->localeContext->current;
-
-        $resolvedDomain = $domain ?? $this->defaultDomain;
-
         // peek() checks the primary catalog only — no fallback, no events (pure predicate).
-        return $this->resolver->peek(key: $key, locale: $resolvedLocale, domain: $resolvedDomain);
+        return $this->resolver->peek(key: $key, locale: $this->localeOr($locale), domain: $domain ?? $this->defaultDomain);
     }
 
     #[\Override]
@@ -150,5 +135,22 @@ final class MessageTranslator implements Translator
             localeContext: $this->localeContext->withLocale($locale),
             defaultDomain: $this->defaultDomain,
         );
+    }
+
+    // ── Internal ─────────────────────────────────────────────────────────
+
+    private function localeOr(?string $tag): Locale
+    {
+        return $tag !== null ? Locale::of($tag) : $this->localeContext->current;
+    }
+
+    /** @param array<array-key, mixed> $parameters */
+    private function formatted(ResolvedMessage $message, array $parameters): string
+    {
+        if ($parameters === [] || !$this->formatter->supports($message->text)) {
+            return $message->text;
+        }
+
+        return $this->formatter->format(template: $message->text, parameters: $parameters, locale: $message->locale);
     }
 }

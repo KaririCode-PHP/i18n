@@ -7,14 +7,14 @@ namespace KaririCode\I18n\Tests\Unit\Core;
 use KaririCode\I18n\Contract\CatalogCache;
 use KaririCode\I18n\Core\Cache\InMemoryCatalogCache;
 use KaririCode\I18n\Core\FallbackChain;
+use KaririCode\I18n\Core\Loader\ArrayLoader;
+use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\Core\MessageCatalog;
 use KaririCode\I18n\Core\MessageResolver;
 use KaririCode\I18n\Enum\FallbackMode;
 use KaririCode\I18n\Event\CatalogLoaded;
 use KaririCode\I18n\Exception\I18nCode;
 use KaririCode\I18n\Exception\LoaderException;
-use KaririCode\I18n\Core\Loader\ArrayLoader;
-use KaririCode\I18n\Core\Loader\ChainLoader;
 use KaririCode\I18n\ValueObject\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -162,16 +162,18 @@ final class MessageResolverTest extends TestCase
      * cache that fails for a moment answers like one without the catalog.
      */
     #[Test]
-    public function aCatalogThatOnlyTheCacheHoldsIsFoundAfterAMiss(): void
+    public function aCatalogThatOnlyTheCacheHoldsIsFoundWhenItsMissIsOver(): void
     {
         $fr = Locale::of('fr');
         $cache = new InMemoryCatalogCache();
-        $resolver = $this->resolver(new ArrayLoader(), $cache);
+        $resolver = new MessageResolver(new ArrayLoader(), $cache, new FallbackChain(Locale::of('en')), FallbackMode::ReturnKey, missSeconds: 0.05);
         $resolver->addPath('fr', 'messages', 'memory://fr/messages');
         self::assertSame('banner', $resolver->resolve('banner', $fr, 'campaign'));
 
         $cache->set(new MessageCatalog($fr, 'campaign', ['banner' => 'Soldes']));
+        self::assertSame('banner', $resolver->resolve('banner', $fr, 'campaign'), 'the miss is still kept');
 
+        usleep(60_000);
         self::assertSame('Soldes', $resolver->resolve('banner', $fr, 'campaign'));
     }
 
@@ -194,22 +196,89 @@ final class MessageResolverTest extends TestCase
         self::assertSame('from the catalog', $resolver->resolve('b', Locale::of('fr'), 'mail'));
     }
 
-    /**
-     * The number of variants in use has no limit, so the resolver keeps
-     * nothing for one without files: not even that it has none.
-     */
-    #[Group('fail-closed')]
+    /** Each of the 200 messages of a page asked a shared cache, over the network, for the same catalog. */
     #[Test]
-    public function nothingIsKeptForAVariantWithoutFiles(): void
+    public function aPageAsksTheCacheOnceForADomainThatItsLocaleLacks(): void
     {
         $asked = [];
         $resolver = $this->resolver(new ArrayLoader(), $this->emptyCache($asked));
-        $resolver->addPath('fr', 'messages', 'memory://fr/messages');
+        $resolver->addCatalog(new MessageCatalog(Locale::of('en'), 'help', ['a' => 'A', 'b' => 'B']));
 
-        $resolver->peek('a', Locale::of('fr-CA'), 'admin');
-        $resolver->peek('a', Locale::of('fr-CA'), 'admin');
+        foreach (['a', 'b', 'a'] as $key) {
+            self::assertSame(strtoupper($key), $resolver->resolve($key, Locale::of('pt'), 'help'));
+        }
 
-        self::assertSame(['fr-CA:admin', 'fr-CA:admin'], $asked);
+        self::assertNull($resolver->findCatalog(Locale::of('pt'), 'help'));
+        self::assertSame(['pt:help'], $asked);
+    }
+
+    #[Test]
+    public function withoutTimeForAMissTheCacheIsAskedEachTime(): void
+    {
+        $asked = [];
+        $resolver = new MessageResolver(new ArrayLoader(), $this->emptyCache($asked), new FallbackChain(Locale::of('en')), missSeconds: 0.0);
+
+        $resolver->peek('a', Locale::of('fr'), 'admin');
+        $resolver->peek('a', Locale::of('fr'), 'admin');
+
+        self::assertSame(['fr:admin', 'fr:admin'], $asked);
+    }
+
+    /**
+     * A locale may come from a request, so the number of variants in use has
+     * no limit; the resolver keeps the last 256 misses.
+     */
+    #[Group('fail-closed')]
+    #[Test]
+    public function theNumberOfMissesThatAreKeptHasALimit(): void
+    {
+        $asked = [];
+        $resolver = $this->resolver(new ArrayLoader(), $this->emptyCache($asked));
+
+        for ($domain = 0; $domain <= 256; ++$domain) {
+            $resolver->peek('a', Locale::of('fr'), "d{$domain}");
+        }
+
+        self::assertCount(257, $asked);
+        $resolver->peek('a', Locale::of('fr'), 'd1');
+        self::assertCount(257, $asked, 'the last 256 are kept');
+        $resolver->peek('a', Locale::of('fr'), 'd0');
+        self::assertSame('fr:d0', $asked[257] ?? null, 'the oldest made room');
+    }
+
+    /** @return iterable<string, array{string, string, string}> the reader, the locale of the text, and what formats it */
+    public static function fallbackTexts(): iterable
+    {
+        yield 'another language without a region takes that of the reader' => ['ru-RU', 'en', 'en-RU'];
+        yield 'another language with a script' => ['ru-RU', 'sr-Latn', 'sr-Latn-RU'];
+        yield 'another language with a region keeps it' => ['es-AR', 'pt-PT', 'pt-PT'];
+        yield 'another language with a variant keeps it' => ['ru-RU', 'en-oxendict', 'en-oxendict'];
+        yield 'a reader without a region' => ['ru', 'en', 'en'];
+        yield 'the same language' => ['pt-BR', 'pt', 'pt-BR'];
+        yield 'a text without a language' => ['ru-RU', 'und', 'ru-RU'];
+    }
+
+    #[DataProvider('fallbackTexts')]
+    #[Test]
+    public function aFallbackTextComesWithTheLocaleOfItsLanguage(string $reader, string $fallback, string $expected): void
+    {
+        $resolver = new MessageResolver(new ArrayLoader(), new InMemoryCatalogCache(), new FallbackChain(Locale::of($fallback)));
+        $resolver->addCatalog(new MessageCatalog(Locale::of($fallback), 'messages', ['a' => 'text']));
+
+        $message = $resolver->resolveMessage('a', Locale::of($reader), 'messages');
+
+        self::assertSame(['text', $expected], [$message->text, $message->locale->tag]);
+        self::assertSame($reader, $resolver->resolveMessage('missing', Locale::of($reader), 'messages')->locale->tag);
+    }
+
+    /** As gettext does: what a reader may see is the text, without the context that tells two of them apart. */
+    #[Test]
+    public function aMissingKeyComesBackWithoutItsContext(): void
+    {
+        $resolver = $this->resolver(new ArrayLoader(), new InMemoryCatalogCache());
+
+        self::assertSame('Open', $resolver->resolve("menu\u{4}Open", Locale::of('fr'), 'messages'));
+        self::assertSame('Open', $resolver->resolve('Open', Locale::of('fr'), 'messages'));
     }
 
     /**

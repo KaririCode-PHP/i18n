@@ -10,12 +10,14 @@ use KaririCode\I18n\Core\Detector\DetectorChain;
 use KaririCode\I18n\Core\Detector\HeaderDetector;
 use KaririCode\I18n\Core\Detector\UrlDetector;
 use KaririCode\I18n\Core\LocaleNegotiator;
+use KaririCode\I18n\Exception\InvalidOptionException;
 use KaririCode\I18n\Integration\LocaleMiddleware;
 use KaririCode\I18n\ValueObject\Locale;
 use Nyholm\Psr7\Response;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +57,8 @@ final class LocaleMiddlewareTest extends TestCase
         };
     }
 
-    private static function middleware(bool $vary = true): LocaleMiddleware
+    /** @param bool|list<string> $vary */
+    private static function middleware(bool|array $vary = true): LocaleMiddleware
     {
         $default = Locale::of('en');
         $supported = [Locale::of('pt-BR'), Locale::of('es'), $default];
@@ -176,5 +179,50 @@ final class LocaleMiddlewareTest extends TestCase
         parse_str($request->getUri()->getQuery(), $query);
 
         return array_filter($query, static fn(mixed $value, int|string $key): bool => is_string($key) && is_string($value), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** @return iterable<string, array{list<string>, string, list<string>}> the fields, the Vary of the handler, and that of the response */
+    public static function fieldsOfTheLanguage(): iterable
+    {
+        yield 'the cookie too' => [['Accept-Language', 'Cookie'], '', ['Accept-Language, Cookie']];
+        yield 'one that is listed' => [['Accept-Language', 'Cookie'], 'accept, COOKIE', ['accept, COOKIE', 'Accept-Language']];
+        yield 'all listed' => [['Cookie'], 'cookie', ['cookie']];
+        yield 'any field' => [['Cookie'], '*', ['*']];
+        yield 'the star itself' => [['*'], '', ['*']];
+        yield 'none' => [[], 'Accept', ['Accept']];
+    }
+
+    /**
+     * @param list<string> $fields
+     * @param list<string> $expected
+     */
+    #[Test]
+    #[DataProvider('fieldsOfTheLanguage')]
+    public function varyNamesTheFieldsThatTheApplicationGives(array $fields, string $vary, array $expected): void
+    {
+        $headers = $vary === '' ? [] : ['Vary' => $vary];
+        $response = self::middleware($fields)->process(new ServerRequest('GET', '/orders'), $this->handler(new Response(200, $headers)));
+
+        self::assertSame($expected, $response->getHeader('Vary'));
+    }
+
+    /** @return iterable<string, array{list<string>}> */
+    public static function namesThatAreNoField(): iterable
+    {
+        yield 'two in one' => [['Accept-Language, Cookie']];
+        yield 'a line break' => [["Cookie\r\nX-Injected: 1"]];
+        yield 'a line break at the end' => [["Cookie\n"]];
+        yield 'empty' => [['Accept-Language', '']];
+    }
+
+    /** @param list<string> $fields */
+    #[Test]
+    #[Group('fail-closed')]
+    #[DataProvider('namesThatAreNoField')]
+    public function aListWithSomethingElseThanFieldNamesIsRefused(array $fields): void
+    {
+        $this->expectExceptionObject(InvalidOptionException::varyNotFieldNames($fields));
+
+        self::middleware($fields);
     }
 }

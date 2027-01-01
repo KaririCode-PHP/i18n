@@ -296,7 +296,7 @@ final class ArfaConformanceTest extends TestCase
             $codes[$case->value] = $case->name;
         }
 
-        self::assertCount(16, $codes);
+        self::assertCount(17, $codes);
         self::assertSame('I18N', I18nCode::prefix());
         self::assertSame([self::ERROR_CODE_MIN, self::ERROR_CODE_MAX], [I18nCode::block()->first, I18nCode::block()->last]);
     }
@@ -332,7 +332,7 @@ final class ArfaConformanceTest extends TestCase
             self::assertCount(1, $families, $relative);
         }
 
-        self::assertSame(16, $checked);
+        self::assertSame(17, $checked);
     }
 
     // ── Package metadata and supply chain ────────────────────────────────

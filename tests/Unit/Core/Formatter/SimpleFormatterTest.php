@@ -121,4 +121,13 @@ final class SimpleFormatterTest extends TestCase
             $this->formatter->format('{ user.id } :missing {missing}', ['user.id' => 7], $this->locale),
         );
     }
+
+    /** It was written as nothing at all; the plural formatters write ISO 8601. */
+    #[Test]
+    public function aDateIsWrittenInIso8601(): void
+    {
+        $text = $this->formatter->format('Due {date}', ['date' => new \DateTimeImmutable('2027-01-02T00:00:00+00:00')], Locale::of('en'));
+
+        self::assertSame('Due 2027-01-02T00:00:00+00:00', $text);
+    }
 }

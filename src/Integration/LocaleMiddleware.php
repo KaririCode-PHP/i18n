@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\I18n\Integration;
 
 use KaririCode\I18n\Contract\LocaleDetector;
+use KaririCode\I18n\Exception\InvalidOptionException;
 use KaririCode\I18n\ValueObject\Locale;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -25,14 +26,15 @@ use Psr\Http\Server\RequestHandlerInterface;
  * returns: `Content-Language` with the locale's tag, unless the handler
  * set one or the response has no content (204, 304), and `Accept-Language`
  * in `Vary`, so a cache keeps apart the languages that this field chose
- * instead of serving the first one to every client (RFC 9110 §12.5.5).
- * `Vary` does not name the cookie: when the detector reads one, the
- * application marks the response private or adds `Cookie`. A failure thrown
- * past it reaches the error boundary unlabelled.
+ * instead of serving the first one to every client (RFC 9110 §12.5.5). When
+ * the detector reads a cookie too, `$vary` lists both fields, or the
+ * application marks the response private. A failure thrown past it reaches
+ * the error boundary unlabelled.
  *
  * Preconditions: the detector answers with supported locales (the
  * detectors negotiate against the supported set); `$vary` is false only
- * when no detector reads Accept-Language.
+ * when no detector reads a field of the request, and a list of it names HTTP
+ * fields, or InvalidOptionException (9160).
  *
  * Thread-safety: immutable; safe to share when the detector is.
  *
@@ -82,16 +84,33 @@ final readonly class LocaleMiddleware implements MiddlewareInterface
     /** Statuses whose responses carry no content to label (RFC 9110 §15.3.5, §15.4.5). */
     private const array WITHOUT_CONTENT = [204, 304];
 
+    /** A field name of HTTP, or the "*" of Vary (RFC 9110 §5.6.2, §12.5.5). */
+    private const string FIELD_NAME = '/\A[A-Za-z0-9!#$%&\'*+.^_`|~-]+\z/';
+
+    /** @var list<string> The fields that the language of a response depends on */
+    private array $fields;
+
     /**
-     * @param LocaleDetector $detector a DetectorChain, usually
-     * @param Locale         $default  the locale when the detector has no opinion
-     * @param bool           $vary     whether the response depends on Accept-Language
+     * @param LocaleDetector     $detector a DetectorChain, usually
+     * @param Locale             $default  the locale when the detector has no opinion
+     * @param bool|list<string>  $vary     whether the response depends on Accept-Language, or the fields it
+     *                                     depends on, such as ['Accept-Language', 'Cookie']
+     *
+     * @throws InvalidOptionException when a list holds something else than names of HTTP fields
      */
     public function __construct(
         private LocaleDetector $detector,
         private Locale $default,
-        private bool $vary = true,
-    ) {}
+        bool|array $vary = true,
+    ) {
+        $fields = is_array($vary) ? $vary : ($vary ? ['Accept-Language'] : []);
+
+        if (!array_all($fields, static fn(string $field): bool => preg_match(self::FIELD_NAME, $field) === 1)) {
+            throw InvalidOptionException::varyNotFieldNames($vary);
+        }
+
+        $this->fields = $fields;
+    }
 
     #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -103,7 +122,7 @@ final readonly class LocaleMiddleware implements MiddlewareInterface
             $response = $response->withHeader('Content-Language', $locale->tag);
         }
 
-        return $this->vary ? self::varied($response) : $response;
+        return $this->varied($response);
     }
 
     /**
@@ -121,13 +140,14 @@ final readonly class LocaleMiddleware implements MiddlewareInterface
         ];
     }
 
-    /** The response with Accept-Language in Vary, unless it is there or Vary is "*". */
-    private static function varied(ResponseInterface $response): ResponseInterface
+    /** The response with the fields in Vary that are not there, unless Vary is "*". */
+    private function varied(ResponseInterface $response): ResponseInterface
     {
         $listed = array_map(static fn(string $name): string => strtolower(trim($name)), explode(',', $response->getHeaderLine('Vary')));
+        $missing = array_filter($this->fields, static fn(string $field): bool => !in_array(needle: strtolower($field), haystack: $listed, strict: true));
 
-        return in_array(needle: '*', haystack: $listed, strict: true) || in_array(needle: 'accept-language', haystack: $listed, strict: true)
+        return $missing === [] || in_array(needle: '*', haystack: $listed, strict: true)
             ? $response
-            : $response->withAddedHeader('Vary', 'Accept-Language');
+            : $response->withAddedHeader('Vary', implode(', ', $missing));
     }
 }

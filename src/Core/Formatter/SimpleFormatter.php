@@ -86,6 +86,7 @@ final class SimpleFormatter implements Formatter
             is_string($value) => $value,
             is_bool($value) => $value ? 'true' : 'false',
             is_int($value), is_float($value) => (string) $value,
+            $value instanceof \DateTimeInterface => $value->format(\DATE_ATOM),
             $value instanceof \Stringable => (string) $value,
             is_array($value) => implode(', ', array_map($this->stringify(...), $value)),
             default => '',

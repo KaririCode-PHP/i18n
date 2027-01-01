@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Loader;
 
-use KaririCode\I18n\Exception\UnparseableCatalogException;
 use KaririCode\I18n\Contract\Loader;
 use KaririCode\I18n\Contract\MessageCatalog as MessageCatalogContract;
 use KaririCode\I18n\Core\MessageCatalog;
+use KaririCode\I18n\Core\Plural\GettextPluralRule;
 use KaririCode\I18n\Exception\CatalogNotFoundException;
 use KaririCode\I18n\Exception\LoaderException;
+use KaririCode\I18n\Exception\UnparseableCatalogException;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Loader: GetTextLoader ────────────────────────────────────────────
@@ -20,11 +21,16 @@ use KaririCode\I18n\ValueObject\Locale;
 /**
  * Reads GNU gettext .po source files in pure PHP (no ext-gettext). String
  * literals are C-escaped as gettext writes them; plural forms are stored as
- * "msgid[0]", "msgid[1]"…, and the first one also under the msgid. The
- * header, texts without a translation and entries marked "fuzzy" are
+ * "msgid[0]", "msgid[1]"…, and the first one also under the msgid. The rule
+ * of the Plural-Forms header goes under "msgid[n]": transChoice() chooses the
+ * form by it, and returns the first one when the file gives no rule that can be read.
+ * The header, texts without a translation and entries marked "fuzzy" are
  * skipped, as in msgfmt: msgmerge marks a translation that a person has to
- * check. msgctxt is read but not part of the key. Binary .mo files are not
- * supported.
+ * check. Binary .mo files are not supported.
+ *
+ * An entry with a msgctxt has the context, CONTEXT_SEPARATOR and the msgid as
+ * its key, as in a .mo file. It is found under the msgid alone too, unless
+ * the file has an entry without a context for it.
  *
  *   msgid "%d item"
  *   msgid_plural "%d items"
@@ -63,6 +69,12 @@ use KaririCode\I18n\ValueObject\Locale;
  */
 final class GetTextLoader implements Loader
 {
+    /** Between the context and the msgid in the key of an entry with a msgctxt, as gettext writes them: "menu\u{4}Open". */
+    public const string CONTEXT_SEPARATOR = "\u{4}";
+
+    /** What follows the msgid in the key that holds the plural rule of its file. */
+    public const string PLURAL_RULE = '[n]';
+
     /**
      * An entry: the text of each keyword (msgid, msgid_plural, msgstr, msgctxt)
      * and of each msgstr[n], and whether a comment above it says "fuzzy".
@@ -110,15 +122,56 @@ final class GetTextLoader implements Loader
      */
     private static function parsePo(string $content, string $resource): array
     {
-        $messages = [];
+        $plain = [];
+        $lastInContext = [];
+        $inContext = [];
+        $rule = null;
 
         foreach (self::entries($content, $resource) as $entry) {
-            foreach (self::translations($entry) as $key => $text) {
-                $messages[$key] = $text;
+            $rule ??= self::pluralRule($entry);
+            $texts = self::translations($entry);
+            $msgid = $entry['texts']['msgid'] ?? '';
+            $context = $entry['texts']['msgctxt'] ?? null;
+
+            if ($texts === []) {
+                continue;
+            }
+
+            if ($context === null) {
+                $plain[$msgid] = $texts;
+            } else {
+                $lastInContext[$msgid] = $texts;
+                $inContext[$context . self::CONTEXT_SEPARATOR . $msgid] = $texts;
+            }
+        }
+
+        $messages = [];
+
+        foreach ($plain + $lastInContext + $inContext as $key => $texts) {
+            foreach ($texts as $form => $text) {
+                $messages[$key . $form] = $text;
+            }
+
+            if ($rule !== null && isset($texts['[0]'])) {
+                $messages[$key . self::PLURAL_RULE] = $rule;
             }
         }
 
         return $messages;
+    }
+
+    /**
+     * The Plural-Forms line of the header entry, when its rule can be read.
+     *
+     * @param array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool} $entry
+     */
+    private static function pluralRule(array $entry): ?string
+    {
+        $header = ($entry['texts']['msgid'] ?? null) === '' ? $entry['texts']['msgstr'] ?? '' : '';
+
+        return preg_match(pattern: '/(?:\A|\n)Plural-Forms:([^\n]+)/i', subject: $header, matches: $line) === 1 && GettextPluralRule::of($line[1]) !== null
+            ? trim($line[1])
+            : null;
     }
 
     /**
@@ -232,10 +285,10 @@ final class GetTextLoader implements Loader
     }
 
     /**
-     * The translations of a finished entry, by key: plural forms as
-     * "msgid[n]", and the first one also under the msgid itself. The header
-     * (empty msgid), a fuzzy entry and an empty text give none, so the
-     * fallback chain applies.
+     * The translations of a finished entry, by what follows its msgid in the
+     * key: each plural form under "[n]", and the first one, or the only text,
+     * under "". A fuzzy entry, the header (empty msgid) and an empty text
+     * give none, so the fallback chain applies.
      *
      * @param array{texts: array<string, string>, plurals: array<int, string>, fuzzy: bool} $entry
      *
@@ -243,19 +296,17 @@ final class GetTextLoader implements Loader
      */
     private static function translations(array $entry): array
     {
-        $msgid = $entry['texts']['msgid'] ?? '';
-
-        if ($msgid === '' || $entry['fuzzy']) {
+        if (($entry['texts']['msgid'] ?? '') === '' || $entry['fuzzy']) {
             return [];
         }
 
-        $texts = [$msgid => $entry['texts']['msgstr'] ?? ''];
+        $texts = ['' => $entry['texts']['msgstr'] ?? ''];
 
         if ($entry['plurals'] !== [] && isset($entry['texts']['msgid_plural'])) {
-            foreach ($entry['plurals'] as $index => $plural) {
-                $texts["{$msgid}[{$index}]"] = $plural;
+            foreach ($entry['plurals'] as $form => $text) {
+                $texts["[{$form}]"] = $text;
             }
-            $texts[$msgid] = $entry['plurals'][0] ?? '';
+            $texts[''] = $entry['plurals'][0] ?? '';
         }
 
         return array_filter($texts, static fn(string $text): bool => $text !== '');

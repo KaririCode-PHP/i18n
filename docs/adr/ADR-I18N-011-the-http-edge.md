@@ -75,3 +75,12 @@ and serves it to every client (RFC 9110 §12.5.5).
   (Vary), §15.4.5 (304); RFC 4647 §3.4.
 - PHP-FIG PSR-7 and PSR-15.
 - SPEC-I18N-003 §2, §7; ADR-I18N-005 (ARFA conformance).
+
+## Amendment — 6.4.0 (2027-01-01): `vary` names the fields
+
+`vary` also takes a list of field names, such as `['Accept-Language', 'Cookie']`, and the
+middleware adds each one that `Vary` does not list. A chain that reads the cookie made every
+application add `Cookie` itself, and one that forgot it let a shared cache serve the language
+of one visitor to another. True and false keep their meaning. A list with anything else than
+field names is refused when the middleware is built, because a name with a line break would
+write a header of its own.

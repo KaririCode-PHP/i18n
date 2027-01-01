@@ -7,6 +7,32 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `transChoice()` chooses the plural form of a gettext entry by the `Plural-Forms` header of its file. It always gave
+  the first form. `trans()` and the keys `msgid[0]`, `msgid[1]` stay as they were.
+- The `msgctxt` of a gettext entry is part of its key: the context, `GetTextLoader::CONTEXT_SEPARATOR` and the
+  `msgid`. The `msgid` alone now gives the entry without a context; before, the last entry of the file won.
+- `vary` of `LocaleMiddleware` takes a list of header fields, such as `['Accept-Language', 'Cookie']`. Pass it when a
+  detector reads a cookie, and the application no longer has to add `Cookie` itself.
+- `MessageResolver::resolveMessage()` returns a `ResolvedMessage`: the text and the locale to format it with.
+- `ParameterNotUtf8Exception` (9124) names a parameter that is not UTF-8 text. With ext-intl it was reported as a
+  pattern that does not parse (9120).
+
+### Changed
+
+- `MessageResolver` keeps a miss of the cache for 5 seconds when no path names the catalog, so a page asks a shared
+  cache once for a domain that its locale lacks, and not once for each message. `$missSeconds` in its constructor
+  changes the time; 0 asks each time.
+
+### Fixed
+
+- A text from a fallback locale in another language is formatted with the plural rule of its own language: an English
+  text no longer says "21 item" to a Russian reader.
+- A date for a plain `{due}` is written in ISO 8601 by every formatter. With ext-intl PHP ended in an `Error` when the
+  message had a plural, and a message without one showed nothing.
+- A missing gettext key with a context comes back without it.
+
 ## [6.3.0] — 2026-12-28
 
 ### Security

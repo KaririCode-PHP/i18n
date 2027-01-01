@@ -58,3 +58,16 @@ translation — regardless of `FallbackMode`. This is an informational event
 
 - ARFA 1.3 P5 — Continuous Observability
 - ADR-I18N-005 — conformance level and error codes
+
+## Amendment — 6.4.0 (2027-01-01): the language that formats a fallback text
+
+A text from a fallback locale was formatted with the plural rule of the reader: an English
+text said "21 item" to a Russian. `MessageResolver::resolveMessage()` returns the text
+together with the locale to format it with (`ResolvedMessage`), and `MessageTranslator`
+passes that one to the formatter. `resolve()` still returns the text alone.
+
+- In the language of the reader, the reader's own locale: the region decides number formats
+  and the currency.
+- In another language, the locale of the catalog. When it names no region, that of the
+  reader is added (`en` for `ru-RU` gives `en-RU`), so `{price, number, currency}` keeps the
+  currency that it had.

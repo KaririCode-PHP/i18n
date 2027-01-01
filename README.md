@@ -345,9 +345,20 @@ msgstr[0] "%d item"
 msgstr[1] "%d itens"
 ```
 
-The key is the `msgid`. The plural forms are stored under `%d item[0]` and
-`%d item[1]`: `transChoice()` does not choose between them and does not replace
-`%d` (see [Limits](#limits)). For a plural, write an ICU message in `msgstr`.
+The key is the `msgid`. `transChoice('%d item', 3)` gives the plural form that the
+`Plural-Forms` header of the file names for the count, for instance
+`Plural-Forms: nplurals=2; plural=(n > 1);`. Write `{count}` where the number goes, or
+put it in for `%d` with `sprintf()`. Without such a header the first form is given.
+`trans()` gives the first form, and each one is under `%d item[0]`, `%d item[1]` and so on.
+
+Two entries that differ in their `msgctxt` have two keys: the context, the character
+U+0004 and the `msgid`, as in a `.mo` file:
+
+```php
+// illustrative — msgctxt "menu", msgid "Open"
+$translator->trans('menu' . GetTextLoader::CONTEXT_SEPARATOR . 'Open');
+```
+
 As with `msgfmt`, an entry marked `fuzzy` or without a translation is skipped, and
 the fallback chain gives the text.
 
@@ -486,9 +497,9 @@ echo $response->getHeaderLine('Vary'), "\n";              // Accept-Language
 
 A `Content-Language` the handler set is kept; 204 and 304 get none, and
 the 304 keeps the Vary. With a chain that reads no Accept-Language, pass
-`vary: false`. `Vary` does not name the cookie: when the chain reads one, as the
-provider's does, mark the page `Cache-Control: private` or add `Cookie` to its
-`Vary`, or a shared cache gives the language of one visitor to another.
+`vary: false`. When the chain reads a cookie too, as the provider's does, pass
+`vary: ['Accept-Language', 'Cookie']`, or mark the page `Cache-Control: private`, or a
+shared cache gives the language of one visitor to another.
 
 ## Fallback chain
 
@@ -571,8 +582,8 @@ with a configured `I18nServiceProvider` ([ADR-I18N-012](docs/adr/ADR-I18N-012-co
 - The pure-PHP plural formatter reads ICU `{name}` placeholders inside branches but not the `:name` syntax, which stays with `SimpleFormatter` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
 - Without ext-intl, `number`, `date`, `time`, `spellout` and `selectordinal` do not work: outside a plural or select the pattern comes back as written, and inside one a number gets no locale formatting. A message with more than 20 `plural` or `select` arguments inside one another throws `InvalidIcuPatternException`. A language without a rule in the table uses the `other` form for every number ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
 - With ext-intl, an argument has one type in the whole message: `{count, plural, other {{count} items}}` works without the extension and throws `InvalidIcuPatternException` with it (`$intlCode` 65804). Inside a plural, write `#` or `{count, number}` ([ADR-I18N-004](docs/adr/ADR-I18N-004-plural-engine.md)).
-- The plural forms of a gettext entry are not selected by `transChoice()`, `msgctxt` is not part of the key and `.mo` files are not read ([SPEC-I18N-002](docs/spec/SPEC-I18N-002-loader-formats.md)).
-- A message that comes from a fallback locale is formatted with the plural rules of the locale that was asked for, so an English text shown to a Russian reader can say "21 item" ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)).
+- The plural rule of a gettext file is made for whole numbers; a count with a fraction goes through the same comparisons, which is right for `n != 1` and not for every language. `.mo` files are not read ([SPEC-I18N-002](docs/spec/SPEC-I18N-002-loader-formats.md)).
+- A text from a fallback locale in another language is formatted in that language, with the region of the reader when its locale names none. When it names one, as `en-US` does, `{price, number, currency}` takes the currency of that region ([ADR-I18N-006](docs/adr/ADR-I18N-006-fallback-event-policy.md)).
 - The translated text is not escaped, and a missing key comes back as text, with the parameters filled in: escape the output, and never use request data as a key ([SECURITY.md](SECURITY.md#threat-model)).
 - Coverage compares keys, not texts. An XLIFF unit without a target counts as translated, because its source text is used. An empty `<target/>`, like an empty text in a JSON or PHP catalog, counts as empty, and `trans()` returns the empty text without a fallback. When the reference locale has no key in the domain there is nothing to compare: `CoverageReport` says 100%, so check `totalReferenceKeys`; `i18n:coverage` fails ([SPEC-I18N-001](docs/spec/SPEC-I18N-001-coverage-auditor.md)).
 - The default detection reads `Accept-Language` before the cookie, so a language saved in a cookie does not win over a browser that sends a supported one. Put the saved choice in the URL, or build a chain without `HeaderDetector` or with a detector of your own ([SPEC-I18N-003](docs/spec/SPEC-I18N-003-detection-chain.md)).
@@ -651,6 +662,7 @@ block implement its interface, so one `catch` takes them all (ADR-I18N-010).
 | 9120 | `InvalidIcuPatternException` | `FormatterException` | Configuration | ICU pattern does not parse, or without ext-intl nests more than 20 `plural` or `select` arguments |
 | 9122 | `IntlExtensionMissingException` | `FormatterException` | Configuration | `IcuFormatter` without ext-intl |
 | 9123 | `FormatterNotFoundException` | `FormatterException` | Configuration | No formatter supports the template |
+| 9124 | `ParameterNotUtf8Exception` | `FormatterException` | Validation | A parameter is not UTF-8 text, with ext-intl (its name is in `$parameter`) |
 | 9130 | `TranslationNotFoundException` | — | NotFound | Key missing everywhere (`FallbackMode::ThrowException`) |
 | 9133 | `EmptyTranslationKeyException` | `InvalidTranslationKeyException` | Validation | Key empty |
 | 9134 | `TranslationKeyTooLongException` | `InvalidTranslationKeyException` | Validation | Key over 256 characters |

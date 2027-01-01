@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\I18n\Core\Formatter;
 
-use KaririCode\I18n\Exception\InvalidIcuPatternException;
-use KaririCode\I18n\Exception\IntlExtensionMissingException;
 use KaririCode\I18n\Contract\Formatter;
 use KaririCode\I18n\Exception\FormatterException;
+use KaririCode\I18n\Exception\IntlExtensionMissingException;
+use KaririCode\I18n\Exception\InvalidIcuPatternException;
+use KaririCode\I18n\Exception\ParameterNotUtf8Exception;
 use KaririCode\I18n\ValueObject\Locale;
 
 // ── Formatter: IcuFormatter ──────────────────────────────────────────
@@ -31,6 +32,8 @@ use KaririCode\I18n\ValueObject\Locale;
  * Preconditions: ext-intl is loaded, or construction raises
  * FormatterException (9122). An argument has one type in a pattern: inside a
  * plural of `n`, write `#` or `{n, number}`; a plain `{n}` is refused (9120).
+ * A date for a plain `{due}` is written in ISO 8601, as without ext-intl. A
+ * text that is not UTF-8 is refused (9124).
  *
  * Thread-safety: holds no state.
  *
@@ -76,12 +79,11 @@ final class IcuFormatter implements Formatter
         $result = \MessageFormatter::formatMessage(
             locale: $locale->toPosix(),
             pattern: $template,
-            values: $parameters,
+            values: self::withPlainDates($template, $parameters),
         );
 
         if ($result === false) {
-            // ext-intl's message repeats parts of the pattern; the code says what failed (E-047).
-            throw InvalidIcuPatternException::rejectedByIntl(intl_get_error_code());
+            self::refuse(intl_get_error_code(), $parameters);
         }
 
         return $result;
@@ -92,5 +94,43 @@ final class IcuFormatter implements Formatter
     {
         // Claim ICU-style patterns: {name, type, style} or {name, plural, ...}
         return (bool) preg_match('/\{\s*\w+\s*,\s*(plural|select|selectordinal|number|date|time|spellout|duration)\s*/u', $template);
+    }
+
+    /**
+     * The parameters with each date as text that the pattern writes as a
+     * plain {name}: ext-intl formats a date for {name, date} only, and PHP
+     * cannot turn one into text.
+     *
+     * @param array<array-key, mixed> $parameters
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function withPlainDates(string $template, array $parameters): array
+    {
+        /** @var mixed $value Psalm reports MixedAssignment for any mixed value, even one narrowed next; parameters are untyped (E-077). */
+        foreach ($parameters as $name => $value) {
+            if ($value instanceof \DateTimeInterface && preg_match('/\{\s*' . preg_quote((string) $name, '/') . '\s*,/', $template) !== 1) {
+                $parameters[$name] = $value->format(\DATE_ATOM);
+            }
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * ext-intl's message repeats parts of the pattern; its code says what failed (E-047).
+     *
+     * @param array<array-key, mixed> $parameters
+     */
+    private static function refuse(int $intlCode, array $parameters): never
+    {
+        /** @var mixed $value Psalm reports MixedAssignment for any mixed value, even one narrowed next; parameters are untyped (E-077). */
+        foreach ($intlCode === \U_INVALID_CHAR_FOUND ? $parameters : [] as $name => $value) {
+            if ((is_string($value) || $value instanceof \Stringable) && preg_match('//u', (string) $value) !== 1) {
+                throw ParameterNotUtf8Exception::named((string) $name);
+            }
+        }
+
+        throw InvalidIcuPatternException::rejectedByIntl($intlCode);
     }
 }

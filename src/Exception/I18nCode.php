@@ -78,6 +78,7 @@ enum I18nCode: int implements ErrorCode
     case IcuPatternError = 9120;
     case IntlExtensionRequired = 9122;
     case NoFormatterFound = 9123;
+    case ParameterNotUtf8 = 9124;
     case TranslationMissing = 9130;
     case EmptyTranslationKey = 9133;
     case TranslationKeyTooLong = 9134;

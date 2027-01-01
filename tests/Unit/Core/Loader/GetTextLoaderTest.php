@@ -198,7 +198,7 @@ final class GetTextLoaderTest extends TestCase
         $catalog = $this->loader->load($file, $this->locale, 'messages');
 
         self::assertSame('Arquivo', $catalog->get('File'));
-        self::assertSame(['File'], $catalog->keys());
+        self::assertSame(['File', "menubar\u{4}File"], $catalog->keys());
     }
 
     #[Group('fail-closed')]
@@ -362,5 +362,86 @@ final class GetTextLoaderTest extends TestCase
         }
 
         return $messages;
+    }
+
+    /** Of two entries that differ in their context only, the last one took the place of the other. */
+    #[Test]
+    public function theContextOfAnEntryIsPartOfItsKey(): void
+    {
+        $messages = $this->load(<<<'PO'
+            msgctxt "menu"
+            msgid "Open"
+            msgstr "Abrir"
+
+            msgid "Open"
+            msgstr "Aberto"
+
+            msgctxt "door"
+            msgid "Open"
+            msgstr "Aberta"
+
+            msgctxt "a"
+            msgid "Close"
+            msgstr "Fechar"
+
+            msgctxt "b"
+            msgid "Close"
+            msgstr "Fechado"
+            PO);
+
+        self::assertSame([
+            'Open' => 'Aberto',
+            'Close' => 'Fechado',
+            'menu' . GetTextLoader::CONTEXT_SEPARATOR . 'Open' => 'Abrir',
+            "door\u{4}Open" => 'Aberta',
+            "a\u{4}Close" => 'Fechar',
+            "b\u{4}Close" => 'Fechado',
+        ], $messages);
+    }
+
+    /** An entry in a context lends its plural forms to no other entry. */
+    #[Test]
+    public function aTextWithoutAContextKeepsItsOwnForms(): void
+    {
+        $messages = $this->load(<<<'PO'
+            msgid ""
+            msgstr "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+            msgid "file"
+            msgstr "arquivo"
+
+            msgctxt "x"
+            msgid "file"
+            msgid_plural "files"
+            msgstr[0] "um"
+            msgstr[1] "dois"
+            PO);
+
+        self::assertSame([
+            'file' => 'arquivo',
+            "x\u{4}file" => 'um',
+            "x\u{4}file[0]" => 'um',
+            "x\u{4}file[1]" => 'dois',
+            "x\u{4}file[n]" => 'nplurals=2; plural=(n > 1);',
+        ], $messages);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function headersWithoutARule(): iterable
+    {
+        yield 'the text of a template' => ['Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n'];
+        yield 'a call' => ['Plural-Forms: nplurals=2; plural=system(n);\n'];
+        yield 'another line' => ['X-Plural-Forms: nplurals=2; plural=n>1;\n'];
+        yield 'no such line' => ['Language: pt_BR\n'];
+    }
+
+    #[DataProvider('headersWithoutARule')]
+    #[Group('fail-closed')]
+    #[Test]
+    public function aHeaderWithoutARuleThatCanBeReadGivesNone(string $header): void
+    {
+        $messages = $this->load("msgid \"\"\nmsgstr \"{$header}\"\n\nmsgid \"a\"\nmsgid_plural \"b\"\nmsgstr[0] \"x\"\nmsgstr[1] \"y\"\n");
+
+        self::assertSame(['a' => 'x', 'a[0]' => 'x', 'a[1]' => 'y'], $messages);
     }
 }

@@ -101,3 +101,16 @@ ext-intl.
 - CLDR language plural rules — https://www.unicode.org/cldr/charts/47/supplemental/language_plural_rules.html
 - ICU MessageFormat — https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - KaririCode Specification V4.3.3 §5. ARFA 1.3 P4.
+
+## Amendment — 6.4.0 (2027-01-01): dates, text that is not UTF-8, and gettext
+
+- `IcuFormatter` writes a date that a pattern names as a plain `{due}` in ISO 8601, as the
+  formatters without ext-intl do. PHP ended in an `Error`, because it cannot turn a date into
+  text. `SimpleFormatter`, which wrote nothing, does the same.
+- A parameter that is not UTF-8 raises `ParameterNotUtf8Exception` (9124) with its name.
+  ext-intl reports it like a broken pattern, which sent people to the wrong place.
+- The plural forms of a gettext file are chosen by the expression in its own header
+  (`GettextPluralRule`), not by CLDR. A translator writes the forms for that expression, and
+  it may split the numbers in another way than CLDR does: an ICU message built from the forms
+  would need an exception for each such number. The expression is worked out on a stack, never
+  with `eval()`.

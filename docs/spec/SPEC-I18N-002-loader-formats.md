@@ -112,7 +112,8 @@ msgstr[0] "%d item"
 msgstr[1] "%d itens"
 ```
 
-Plural forms stored as `key[0]`, `key[1]`... variants.
+Plural forms stored as `key[0]`, `key[1]`... variants, and the rule of the
+`Plural-Forms` header as `key[n]` (6.4.0).
 Base key maps to `msgstr[0]` for simple lookups.
 
 ext-gettext is **not** required — pure PHP parser.
@@ -127,6 +128,15 @@ ext-gettext is **not** required — pure PHP parser.
 > comments and blank lines may stand between. Each empty `msgstr[n]` is skipped, and the
 > base key with it when `msgstr[0]` is empty or absent, so the fallback chain applies. A
 > UTF-8 BOM is tolerated.
+
+> **6.4.0:** `transChoice()` works out the C expression of `key[n]` for the count, without
+> `eval()`, and returns `key[<form>]`, or the base key when the file lacks that form. The
+> header is read for `nplurals` and `plural` only. One that is missing, does not parse or
+> has more than 1,000 characters gives no `key[n]`, and `transChoice()` returns the base key
+> as before. `trans()` is not changed. An entry with a `msgctxt` has the key
+> `<context>U+0004<msgid>`, as in a `.mo` file. The `msgid` alone is the key of the entry
+> without a context, or of the last one when all have one. `FallbackMode` gives back a missing
+> key without its context.
 
 ---
 

@@ -89,3 +89,15 @@ the domain. A variant with texts of its own needs a path, or a catalog given to
 
 - PSR-16, Common Interface for Caching Libraries — https://www.php-fig.org/psr/psr-16/
 - KaririCode Specification V4.3.3 §23.4 (no `unserialize()` of data the package does not control). ARFA 1.3 P5.
+
+## Amendment — 6.4.0 (2027-01-01): a miss is kept for a few seconds
+
+`MessageResolver` asked the shared cache once for each message of a domain that a locale
+lacks. It now keeps such a miss for 5 seconds, or for the `$missSeconds` of its constructor,
+when no path names the catalog. A catalog that another process stores later is found after
+that time, and so is one that a cache did not give while it failed. A locale or a domain may
+come from a request, so only the last 256 misses are kept.
+
+With a cache that takes 1 ms to answer, 200 messages of a domain that only the English
+fallback has took 442 ms and 400 reads for a reader of pt-BR, and take 3.5 ms and 2 reads
+(PHP 8.4.29).
